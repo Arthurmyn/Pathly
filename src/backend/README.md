@@ -2,7 +2,18 @@
 
 FastAPI backend on plain PostgreSQL (psycopg 3, versioned SQL migrations, no ORM, no pgvector).
 
-Current state (task DIP-22): the smallest runnable skeleton: health endpoints, a connection pool, one migration (`universities`) with a repository, and tests. It is not the MVP.
+Current state: the runnable skeleton from DIP-22 (health endpoints, a connection pool, the `universities` table with a repository) plus the catalogue schema from DIP-24: `sources`, `programmes`, `requirements` and `deadlines`, with database constraints and tests. The new tables have no repositories or endpoints yet. It is not the MVP.
+
+## Catalogue schema (DIP-24)
+| Table | Holds | Rules the database enforces |
+|---|---|---|
+| `sources` | Where a record comes from: URL, title, tier 1 (official) to 3 | URL is `http(s)` and unique; tier is 1, 2 or 3 |
+| `programmes` | A programme of a university: slug, level, field, language, format, official URL | Level is bachelor, master or phd; slug is unique; a university with programmes cannot be deleted |
+| `requirements` | Type (`kind`), `operator`, `value` (JSONB), `pathway`, `status`, `verified_at`, `valid_until`, `source_id` | Every requirement has a source and a status; the value fits the operator (`gte`/`lte` a number, `in` a non-empty list, `eq` one value); the value is NULL exactly when the status is Missing; Verified needs `verified_at`; `valid_until` is not before `verified_at`; Conflict needs a note; a language requirement names its test |
+| `deadlines` | `kind`, `label`, `operator`, `due_date`, `pathway`, `status`, `verified_at`, `valid_until`, `source_id` | The same source and status rules; the date is NULL exactly when the status is Missing |
+
+Deleting a programme deletes its requirements and deadlines. A source still used by any of them cannot be deleted.
+Not enforced by the database yet: only a Tier 1 source can make a record Verified. The application's status rules (`effectiveStatus`) apply it when a record is read.
 
 ## Layout
 | Path | Content |

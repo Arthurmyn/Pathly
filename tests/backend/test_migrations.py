@@ -3,6 +3,8 @@ import pytest
 
 from helpers import load_migrations, migrate_down, migrate_up
 
+TABLES = {"universities", "sources", "programmes", "requirements", "deadlines"}
+
 
 def _tables(conn, schema):
     rows = conn.execute(
@@ -25,13 +27,25 @@ def test_migrations_apply_to_an_empty_database_and_roll_back(database_url, make_
         assert _tables(conn, schema) == set()
 
         migrate_up(conn)
-        assert "universities" in _tables(conn, schema)
+        assert _tables(conn, schema) == TABLES
 
         migrate_down(conn)
         assert _tables(conn, schema) == set()
 
         migrate_up(conn)  # can be applied again after a rollback
-        assert "universities" in _tables(conn, schema)
+        assert _tables(conn, schema) == TABLES
+
+
+def test_each_migration_rolls_back_on_its_own(database_url, make_schema):
+    """Apply and undo each migration in turn: each down part restores the state before its up."""
+    schema = make_schema()
+    with psycopg.connect(database_url, options="-c search_path=%s" % schema) as conn:
+        for _, up, down in load_migrations():
+            before = _tables(conn, schema)
+            conn.execute(up)
+            conn.execute(down)
+            assert _tables(conn, schema) == before
+            conn.execute(up)  # keep it applied for the next migration
 
 
 def test_database_rejects_an_empty_university_name(conn):
