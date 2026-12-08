@@ -1,0 +1,24 @@
+stateDiagram-v2
+  direction LR
+  [*] --> Missing : record expected, no value
+  [*] --> Unverified : value entered from a source
+  Missing --> Unverified : value entered
+  Unverified --> Verified : checked on a Tier 1 source
+  Unverified --> Conflict : sources disagree (note)
+  Unverified --> Missing : value withdrawn
+  Verified --> Verified : re-verified, dates move on
+  Verified --> Stale : validity passed or source changed
+  Verified --> Conflict : sources disagree (note)
+  Verified --> Unverified : value or source edited
+  Stale --> Verified : re-checked on a Tier 1 source
+  Stale --> Unverified : new value from a source
+  Stale --> Conflict : sources disagree (note)
+  Stale --> Missing : no longer published
+  Conflict --> Verified : resolved on a Tier 1 source
+  Conflict --> Unverified : resolved, source not Tier 1
+  Conflict --> Missing : value withdrawn
+  note right of Verified
+    Only Tier 1 sources lead to Verified.
+    Every change is written to verification_log
+    with the administrator and the time.
+  end note

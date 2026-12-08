@@ -46,6 +46,7 @@ The language model helps with language: it reads the applicant's answers and pro
 | Entity-relationship | [erd.mmd](../diagrams/erd.mmd) | [svg](img/erd.svg), [png](img/erd.png) | Planned data model. Requirements and deadlines carry source, status, verification date and validity date; knowledge chunks are plain text. |
 | Activity | [activity.mmd](../diagrams/activity.mmd) | [svg](img/activity.svg), [png](img/activity.png) | From registration to a personalised roadmap, including Unknown outcomes and undated tasks. |
 | Sequence | [sequence.mmd](../diagrams/sequence.mmd) | [svg](img/sequence.svg), [png](img/sequence.png) | Onboarding, eligibility analysis, advisor with refusal, administrator verification. |
+| State | [record-status.mmd](../diagrams/record-status.mmd) | [svg](img/record-status.svg), [png](img/record-status.png) | Allowed status transitions of a record; only a Tier 1 source leads to Verified. |
 
 ## 5. Alignment of components, requirements, data and tests
 
@@ -58,7 +59,7 @@ The language model helps with language: it reads the applicant's answers and pro
 | Reminders | Application checklist, deadline tracking, email reminders (Should) | REMINDERS | None yet | components, erd | Settings in the demo only |
 | AI onboarding | O3 | CONVERSATIONS, MESSAGES, APPLICANT_PROFILES | Onboarding scenario; evaluation in [evaluation.md](evaluation.md) | sequence, components | Scripted replies in the demo; AI layer not started |
 | Retriever and advisor | AI advisor grounded in verified sources | KNOWLEDGE_CHUNKS, SOURCES, MESSAGES | Advisor scenario with refusal; evaluation in [evaluation.md](evaluation.md); `tests/backend/test_knowledge_schema.py` (ranked full-text search) | sequence, components, erd | `knowledge_chunks` with a generated tsvector and GIN index in PostgreSQL; scripted replies in the demo; AI layer not started |
-| Administrator workflow | Verification of data | REQUIREMENTS, VERIFICATION_LOG | Verification scenario; `tests/backend/test_knowledge_schema.py` | sequence, use-cases, erd | Implemented in the demo (queue, audit log); `verification_log` table in PostgreSQL |
+| Administrator workflow | Verification of data | REQUIREMENTS, VERIFICATION_LOG | Verification scenario; `tests/backend/test_knowledge_schema.py`, `test_verification_rules.py`, `test_verification_service.py` | sequence, use-cases, erd, record-status | Implemented in the demo (queue, audit log); backend verification service with transition rules and `verification_log`, no endpoint yet |
 
 ## 6. Consistency check: open questions
 The consistency pass (DIP-10) found the points below in the proposal text. The proposal belongs to Dinara Medeubek, so the text is not changed here; each point has an owner.

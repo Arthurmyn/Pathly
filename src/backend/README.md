@@ -81,12 +81,36 @@ Public routes: `/health`, `/health/db`, `POST /auth/register`, `POST /auth/login
 
 The constructors refuse what the database refuses: unknown status, kind or operator, a blank label or pathway, a value (or date) that is empty when the status is not Missing and present when it is, a Verified record without `verified_at`, `valid_until` before `verified_at`, a Conflict without a note, a language requirement without its test. `tests/backend/test_domain_records.py` covers every status and the validity boundary for both classes. Nothing loads these classes from the database yet.
 
+## Verification service (DIP-30)
+The allowed status changes are in `app/domain/verification.py` (`ALLOWED_TRANSITIONS`, `check_transition`) and drawn in [diagrams/record-status.mmd](../../diagrams/record-status.mmd):
+
+| From | Allowed to |
+|---|---|
+| Missing | Unverified |
+| Unverified | Verified, Conflict, Missing |
+| Verified | Verified (re-verification), Stale, Conflict, Unverified |
+| Stale | Verified, Unverified, Conflict, Missing |
+| Conflict | Verified, Unverified, Missing |
+
+Every other change is refused with `TransitionError`. Also refused: Verified when the source is not Tier 1, any status except Missing without a value, Conflict without a note.
+
+`VerificationService(conn).change_status(requirement_id, target, admin_id, note=None, value=..., valid_until=None, today=None)` in `app/services/verification.py`, in one transaction:
+1. checks that `admin_id` is an administrator (`NotAdministrator` otherwise);
+2. locks the requirement row (`SELECT ... FOR UPDATE`), so concurrent changes run one after the other;
+3. checks the transition against the stored status and the tier of the requirement's source;
+4. updates the requirement: Verified sets `verified_at` to today and `valid_until` to the given date or today plus 180 days; Unverified and Missing clear the dates; Missing clears the value; Conflict stores the note;
+5. writes one `verification_log` row with the administrator, old and new status, note and time.
+
+A refused change writes nothing. There is no HTTP endpoint yet. `tests/backend/test_verification_rules.py` covers all 25 status pairs in the rules; `tests/backend/test_verification_service.py` covers all 25 through the service on PostgreSQL, plus the Tier 1, value, note, date, role and logging rules.
+
 ## Layout
 | Path | Content |
 |---|---|
 | `app/main.py` | FastAPI app, `GET /health` (liveness) and `GET /health/db` (readiness) |
 | `app/config.py` | Settings from environment variables |
 | `app/domain/records.py` | `Requirement`, `Deadline`, `Source` and the status rules |
+| `app/domain/verification.py` | Allowed status transitions and their rules |
+| `app/services/verification.py` | `VerificationService`: status change and `verification_log` entry in one transaction |
 | `app/security.py` | Password hashing and JWT creation and checking |
 | `app/routers/auth.py` | `/auth/register`, `/auth/login`, `/auth/me`, `get_current_user`, `require_roles` |
 | `app/routers/admin.py` | `/admin/users`, administrator only |
