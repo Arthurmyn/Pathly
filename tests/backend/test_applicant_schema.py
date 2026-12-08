@@ -176,9 +176,9 @@ def test_an_empty_profile_is_accepted_with_defaults(conn, ids):
 def test_a_full_profile_is_accepted(conn, ids):
     conn.execute(
         "INSERT INTO applicant_profiles (user_id, current_degree, field, target_level, "
-        "target_countries, gpa, language_tests, exams, work_years, work_field, funding, "
-        "documents_ready) VALUES (%s, 'bachelor', 'Computer science', 'master', "
-        "ARRAY['Kazakhstan', 'Germany'], 3.45, %s, %s, 2.5, 'related', 'scholarship', false)",
+        "target_countries, gpa, gpa_scale, language_tests, exams, work_years, work_field, "
+        "funding, documents_ready) VALUES (%s, 'bachelor', 'Computer science', 'master', "
+        "ARRAY['Kazakhstan', 'Germany'], 3.45, 4, %s, %s, 2.5, 'related', 'scholarship', false)",
         (
             ids["user"],
             Jsonb({"ielts": {"score": 6.5, "sections": {"writing": 6.0}}}),

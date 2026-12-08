@@ -170,6 +170,22 @@ Tests: `tests/backend/test_freshness_job.py` (time travel to Stale for requireme
 
 Tracing: `requirements.snapshot_id` points to a snapshot of the requirement's own source (composite foreign key), and a CHECK makes it required for every Verified requirement. `VerificationService` sets it to the latest snapshot of the source when verifying, and refuses when the source has no snapshot or the daily job has seen a newer version of the page. Stale and Conflict keep the snapshot; Unverified and Missing drop it. Storing a snapshot also sets the source's `last_hash`. Tests: `tests/backend/test_source_archive.py`.
 
+## Applicant profile API and eligibility recomputation (DIP-36)
+`GET /profile` and `PUT /profile`, applicant role only (administrators get 403). GET returns the stored profile, or an empty one with `updated_at: null`. PUT replaces the whole profile (a field left out becomes empty) and answers with the stored profile.
+
+| Field | Accepted values (anything else is 422) |
+|---|---|
+| `current_degree` / `target_level` | `high_school`, `bachelor`, `master` / `bachelor`, `master`, `phd` |
+| `gpa` | `{"value", "scale"}`; scale 4, 4.3, 5, 10, 20 or 100; 0 ≤ value ≤ scale |
+| `language_tests` | Up to one entry per test: `{"test": "ielts" or "toefl", "score", "planned", "sections"}`; a score or `planned`; IELTS 0–9 in steps of 0.5; TOEFL iBT whole numbers 0–120, sections 0–30 |
+| `target_countries`, `field` | 2–100 characters per country (trimmed, duplicates dropped, at most 20); field 1–200 characters |
+| `intake`, `budget_usd` | `"Spring 2027"`, `"Summer 2027"`, `"Fall 2027"`; whole USD 0–10,000,000 |
+| `exams`, `work_years`, `work_field`, `funding`, `documents_ready` | `{"name", "state": passed or planned}` once per name; 0–60 with one decimal; `same`, `related`, `other`; `self`, `scholarship`, `unsure`; true or false |
+
+Unknown keys are refused. A 422 lists the field and the reason, without the submitted values. The table enforces the GPA scale as well (`gpa` and `gpa_scale` together, value within the scale).
+
+In the same transaction PUT recomputes `eligibility_results` for every application of the applicant (`app/services/eligibility.py`) with the rules in `app/domain/eligibility.py`, a port of `src/frontend/lib/eligibility.ts`: a record that is not Verified today is Unknown with the reason; otherwise Met, Not met, Pending or Unknown with an explanation. New in the backend: a GPA on a scale other than 4.0 is Unknown, because scales are not converted automatically (like IELTS and TOEFL). Tests: `tests/backend/test_profile_api.py`, `tests/backend/test_eligibility_rules.py`.
+
 ## Layout
 | Path | Content |
 |---|---|
@@ -181,6 +197,9 @@ Tracing: `requirements.snapshot_id` points to a snapshot of the requirement's ow
 | `app/jobs/freshness.py` | Daily job: expiry to Stale and source change flags (`python -m app.jobs.freshness`) |
 | `app/jobs/fetch.py` | Safe page download for the source check |
 | `app/services/source_archive.py` | `SourceArchive`: snapshots of source pages and the evidence behind a requirement |
+| `app/domain/eligibility.py` | Eligibility rules (port of the frontend rules) |
+| `app/schemas/profile.py`, `app/repositories/profiles.py`, `app/routers/profile.py` | Profile API: validation, storage, `GET`/`PUT /profile` |
+| `app/services/eligibility.py` | Recomputes `eligibility_results` for a user's applications |
 | `app/services/verification.py` | `VerificationService`: status change and `verification_log` entry in one transaction |
 | `app/security.py` | Password hashing and JWT creation and checking |
 | `app/routers/auth.py` | `/auth/register`, `/auth/login`, `/auth/me`, `get_current_user`, `require_roles` |
