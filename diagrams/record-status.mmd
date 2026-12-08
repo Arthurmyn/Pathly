@@ -7,7 +7,7 @@ stateDiagram-v2
   Unverified --> Conflict : sources disagree (note)
   Unverified --> Missing : value withdrawn
   Verified --> Verified : re-verified, dates move on
-  Verified --> Stale : validity passed or source changed
+  Verified --> Stale : validity passed (daily job)
   Verified --> Conflict : sources disagree (note)
   Verified --> Unverified : value or source edited
   Stale --> Verified : re-checked on a Tier 1 source

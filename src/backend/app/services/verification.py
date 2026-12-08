@@ -64,6 +64,8 @@ class VerificationService:
           the verification dates are cleared.
         - Conflict: `note` is required and is stored as the conflict note.
         - Missing: the value and the verification dates are cleared.
+        Every change clears the record's `source_changed_at` flag (the administrator reviewed
+        it). Verifying also makes the source's last checked version its archived snapshot.
         """
         target = DataStatus(target)
         today = today or date.today()
@@ -76,7 +78,7 @@ class VerificationService:
         with self._conn.transaction(), self._conn.cursor(row_factory=dict_row) as cur:
             self._require_administrator(cur, admin_id)
             record = cur.execute(
-                "SELECT r.status, r.value, r.verified_at, r.valid_until, s.tier "
+                "SELECT r.status, r.value, r.verified_at, r.valid_until, r.source_id, s.tier "
                 "FROM requirements r JOIN sources s ON s.id = r.source_id "
                 "WHERE r.id = %s FOR UPDATE OF r",
                 (requirement_id,),
@@ -93,7 +95,7 @@ class VerificationService:
             verified_at, until = self._dates(target, record, valid_until, today)
             cur.execute(
                 "UPDATE requirements SET status = %s, value = %s, verified_at = %s, "
-                "valid_until = %s, conflict_note = %s WHERE id = %s",
+                "valid_until = %s, conflict_note = %s, source_changed_at = NULL WHERE id = %s",
                 (
                     target.value,
                     None if new_value is None else Jsonb(new_value),
@@ -103,6 +105,14 @@ class VerificationService:
                     requirement_id,
                 ),
             )
+            if target is DataStatus.VERIFIED:
+                # Verified against the page as it is now: that version becomes the snapshot.
+                cur.execute(
+                    "UPDATE sources SET snapshot_hash = last_hash, snapshot_at = now() "
+                    "WHERE id = %s AND last_hash IS NOT NULL "
+                    "AND last_hash IS DISTINCT FROM snapshot_hash",
+                    (record["source_id"],),
+                )
             row = cur.execute(
                 "INSERT INTO verification_log "
                 "(requirement_id, admin_id, from_status, to_status, note) "
