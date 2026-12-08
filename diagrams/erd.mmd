@@ -38,13 +38,16 @@ erDiagram
     text field
     text target_level
     text target_countries "array; empty means any"
-    numeric gpa
+    numeric gpa "on gpa_scale"
+    numeric gpa_scale "4, 4.3, 5, 10, 20 or 100"
     jsonb language_tests
     jsonb exams
     numeric work_years
     text work_field
     text funding
     boolean documents_ready
+    text intake "Spring, Summer or Fall and a year"
+    int budget_usd
     timestamptz updated_at
   }
   UNIVERSITIES {
