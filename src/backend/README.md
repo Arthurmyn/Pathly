@@ -71,11 +71,22 @@ Public routes: `/health`, `/health/db`, `POST /auth/register`, `POST /auth/login
 
 - Not built yet: refresh tokens, logout and revocation, password reset, e-mail confirmation, rate limiting of login attempts, an endpoint to create administrators.
 
+## Domain models and status rules (DIP-29)
+`app/domain/records.py` holds `Requirement`, `Deadline` and `Source` as immutable dataclasses with no database or framework code. They mirror `effectiveStatus` in `src/frontend/lib/status.ts` and the table constraints.
+| Method | Rule |
+|---|---|
+| `effective_status(today)` | The stored status, except that a Verified record without a Tier 1 source is Unverified, and one past its `valid_until` is Stale |
+| `is_usable(today)` | True only when the effective status is Verified. `valid_until` is the last valid day: usable the day before and on it, not the day after. No `valid_until` means no expiry |
+| `expire(today)` | A Verified record past `valid_until` comes back as a copy with status Stale; any other record is returned unchanged |
+
+The constructors refuse what the database refuses: unknown status, kind or operator, a blank label or pathway, a value (or date) that is empty when the status is not Missing and present when it is, a Verified record without `verified_at`, `valid_until` before `verified_at`, a Conflict without a note, a language requirement without its test. `tests/backend/test_domain_records.py` covers every status and the validity boundary for both classes. Nothing loads these classes from the database yet.
+
 ## Layout
 | Path | Content |
 |---|---|
 | `app/main.py` | FastAPI app, `GET /health` (liveness) and `GET /health/db` (readiness) |
 | `app/config.py` | Settings from environment variables |
+| `app/domain/records.py` | `Requirement`, `Deadline`, `Source` and the status rules |
 | `app/security.py` | Password hashing and JWT creation and checking |
 | `app/routers/auth.py` | `/auth/register`, `/auth/login`, `/auth/me`, `get_current_user`, `require_roles` |
 | `app/routers/admin.py` | `/admin/users`, administrator only |
