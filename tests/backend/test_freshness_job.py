@@ -10,8 +10,10 @@ from psycopg.types.json import Jsonb
 from app.domain.freshness import snapshot_hash
 from app.jobs import freshness
 from app.jobs.fetch import FetchError
+from app.domain.verification import TransitionError
+from app.services.source_archive import SourceArchive
 from app.services.verification import VerificationService
-from helpers import migrate_up
+from helpers import add_snapshot, migrate_up
 
 TODAY = date(2026, 12, 10)
 PAGE = b"<html><body><h1>MSc Data Science</h1><p>IELTS 6.5, GPA 3.0</p></body></html>"
@@ -24,20 +26,24 @@ def _one(conn, query, params=()):
 
 
 def add_source(conn, url, snapshot=None):
-    return _one(
+    """A Tier 1 source; `snapshot` is the archived page content (DIP-32), if any."""
+    source = _one(
         conn,
-        "INSERT INTO sources (url, title, tier, snapshot_hash, snapshot_at) "
-        "VALUES (%s, 'Official page', 1, %s, %s) RETURNING id",
-        (url, snapshot, None if snapshot is None else "2026-12-01T10:00:00Z"),
+        "INSERT INTO sources (url, title, tier) VALUES (%s, 'Official page', 1) RETURNING id",
+        (url,),
     )["id"]
+    if snapshot is not None:
+        add_snapshot(conn, source, snapshot)
+    return source
 
 
 def add_requirement(conn, ids, status="verified", verified_at=TODAY, valid_until=None, source=None):
     return _one(
         conn,
         "INSERT INTO requirements (programme_id, source_id, kind, label, operator, value, "
-        "pathway, status, verified_at, valid_until, conflict_note) VALUES "
-        "(%s, %s, 'gpa_min', 'Minimum GPA', 'gte', %s, 'Standard entry', %s, %s, %s, %s) "
+        "pathway, status, verified_at, valid_until, conflict_note, snapshot_id) VALUES "
+        "(%s, %s, 'gpa_min', 'Minimum GPA', 'gte', %s, 'Standard entry', %s, %s, %s, %s, "
+        "CASE WHEN %s THEN (SELECT max(id) FROM source_snapshots WHERE source_id = %s) END) "
         "RETURNING id",
         (
             ids["programme"],
@@ -47,6 +53,8 @@ def add_requirement(conn, ids, status="verified", verified_at=TODAY, valid_until
             verified_at if status in ("verified", "stale") else None,
             valid_until,
             "Two pages disagree." if status == "conflict" else None,
+            status in ("verified", "stale"),
+            source or ids["source"],
         ),
     )["id"]
 
@@ -126,7 +134,7 @@ def ids(conn):
         "INSERT INTO users (email, role) VALUES ('admin@example.com', 'administrator') "
         "RETURNING id",
     )["id"]
-    source = add_source(conn, "https://example.edu/msc-ds/admission", snapshot_hash(PAGE))
+    source = add_source(conn, "https://example.edu/msc-ds/admission", PAGE)
     return {"programme": programme, "admin": admin, "source": source}
 
 
@@ -213,7 +221,7 @@ def test_running_twice_on_the_same_day_changes_nothing_more(conn, ids):
 
 
 def test_a_changed_hash_flags_the_records_of_that_source(conn, ids):
-    other_source = add_source(conn, "https://example.edu/other", snapshot_hash(PAGE))
+    other_source = add_source(conn, "https://example.edu/other", PAGE)
     requirement = add_requirement(conn, ids)
     deadline = add_deadline(conn, ids, status="unverified")
     missing = add_requirement(conn, ids, status="missing")
@@ -235,11 +243,9 @@ def test_a_changed_hash_flags_the_records_of_that_source(conn, ids):
     assert flag(conn, "requirements", missing) is None
     assert flag(conn, "requirements", elsewhere) is None
     source = _one(
-        conn,
-        "SELECT snapshot_hash, last_hash, last_checked_at FROM sources WHERE id = %s",
-        (ids["source"],),
+        conn, "SELECT last_hash, last_checked_at FROM sources WHERE id = %s", (ids["source"],)
     )
-    assert source["last_hash"] == snapshot_hash(CHANGED_PAGE) != source["snapshot_hash"]
+    assert source["last_hash"] == snapshot_hash(CHANGED_PAGE) != snapshot_hash(PAGE)
     assert source["last_checked_at"] is not None
 
 
@@ -272,7 +278,7 @@ def test_an_unreachable_page_flags_nothing(conn, ids):
     assert report.unreachable_sources == [ids["source"]]
     assert flag(conn, "requirements", requirement) is None
     last = _one(conn, "SELECT last_hash FROM sources WHERE id = %s", (ids["source"],))
-    assert last["last_hash"] is None
+    assert last["last_hash"] is None  # nothing was archived through the service in this test
 
 
 def test_sources_without_a_snapshot_are_not_downloaded(conn, ids):
@@ -282,17 +288,23 @@ def test_sources_without_a_snapshot_are_not_downloaded(conn, ids):
     assert web.requested == ["https://example.edu/msc-ds/admission"]
 
 
-def test_re_verifying_clears_the_flag_and_archives_the_new_page(conn, ids):
+def test_a_changed_page_is_archived_before_re_verifying(conn, ids):
     requirement = add_requirement(conn, ids)
     web = FakeWeb({"https://example.edu/msc-ds/admission": CHANGED_PAGE})
     freshness.run(conn, TODAY, fetch=web)
     assert flag(conn, "requirements", requirement) is not None
+    service = VerificationService(conn)
 
-    VerificationService(conn).change_status(requirement, "verified", ids["admin"], today=TODAY)
+    # The latest snapshot is older than the change the job saw: archive the page first.
+    with pytest.raises(TransitionError, match="archive it again"):
+        service.change_status(requirement, "verified", ids["admin"], today=TODAY)
+    assert flag(conn, "requirements", requirement) is not None
+
+    snapshot = SourceArchive(conn).store(ids["source"], CHANGED_PAGE, "text/html")
+    service.change_status(requirement, "verified", ids["admin"], today=TODAY)
 
     assert flag(conn, "requirements", requirement) is None
-    source = _one(conn, "SELECT snapshot_hash FROM sources WHERE id = %s", (ids["source"],))
-    assert source["snapshot_hash"] == snapshot_hash(CHANGED_PAGE)
+    assert SourceArchive(conn).evidence(requirement).snapshot.id == snapshot.id
     report = freshness.run(conn, TODAY, fetch=web)  # the same page is no longer a change
     assert report.flagged_requirements == []
 
@@ -327,11 +339,10 @@ def test_a_system_log_row_has_no_administrator_and_an_admin_row_has_one(conn, id
 @pytest.mark.parametrize(
     "columns, values",
     [
-        ("snapshot_hash, snapshot_at", ("not-a-hash", "2026-12-01T10:00:00Z")),
-        ("snapshot_hash", (snapshot_hash(PAGE),)),
+        ("last_hash, last_checked_at", ("not-a-hash", "2026-12-01T10:00:00Z")),
         ("last_hash", (snapshot_hash(PAGE),)),
     ],
-    ids=["bad-hash", "snapshot-without-time", "check-without-time"],
+    ids=["bad-hash", "check-without-time"],
 )
 def test_invalid_source_snapshots_are_rejected(conn, columns, values):
     placeholders = ", ".join(["%s"] * len(values))
@@ -360,12 +371,15 @@ def test_the_command_line_job_commits_its_changes(database_url, make_schema, mon
             "official_url) SELECT id, 'p', 'P', 'master', 'F', 'English', 'online', "
             "'https://example.edu/p' FROM universities;"
             "INSERT INTO sources (url, title, tier) VALUES ('https://example.edu/s', 'S', 1);"
+            "INSERT INTO source_snapshots (source_id, content_type, content, content_sha256, "
+            "fingerprint) SELECT id, 'text/plain', 'x', encode(sha256('x'), 'hex'), "
+            "encode(sha256('x'), 'hex') FROM sources;"
         )
         conn.execute(
             "INSERT INTO requirements (programme_id, source_id, kind, label, operator, value, "
-            "pathway, status, verified_at, valid_until) SELECT p.id, s.id, 'gpa_min', 'GPA', "
-            "'gte', '3.0', 'Standard', 'verified', '2026-12-10', '2027-01-31' "
-            "FROM programmes p, sources s"
+            "pathway, status, verified_at, valid_until, snapshot_id) SELECT p.id, s.id, "
+            "'gpa_min', 'GPA', 'gte', '3.0', 'Standard', 'verified', '2026-12-10', '2027-01-31', "
+            "ss.id FROM programmes p, sources s JOIN source_snapshots ss ON ss.source_id = s.id"
         )
         conn.commit()
 

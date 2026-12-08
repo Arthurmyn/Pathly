@@ -6,6 +6,8 @@ import pytest
 from psycopg import errors
 from psycopg.types.json import Jsonb
 
+from helpers import add_snapshot
+
 REQUIREMENT_COLUMNS = (
     "programme_id",
     "source_id",
@@ -20,6 +22,7 @@ REQUIREMENT_COLUMNS = (
     "verified_at",
     "valid_until",
     "conflict_note",
+    "snapshot_id",
 )
 DEADLINE_COLUMNS = (
     "programme_id",
@@ -55,7 +58,13 @@ def ids(conn):
         "VALUES ('https://example.edu/msc-ds/requirements', 'Official requirements', 1) "
         "RETURNING id"
     ).fetchone()["id"]
-    return {"university": university, "programme": programme, "source": source}
+    snapshot = add_snapshot(conn, source)
+    return {
+        "university": university,
+        "programme": programme,
+        "source": source,
+        "snapshot": snapshot,
+    }
 
 
 def _insert(conn, table, columns, row):
@@ -82,6 +91,7 @@ def requirement(ids, **changes):
         "verified_at": date(2026, 9, 12),
         "valid_until": date(2027, 3, 11),
         "conflict_note": None,
+        "snapshot_id": ids["snapshot"],
     }
     row.update(changes)
     return row
@@ -305,21 +315,34 @@ def test_invalid_programmes_are_rejected(conn, ids, column, value, error):
 # --- deleting -----------------------------------------------------------------------------------
 
 
+def _source_without_snapshots(conn):
+    """A source that only the record under test uses (snapshots would also block a delete)."""
+    return conn.execute(
+        "INSERT INTO sources (url, title, tier) "
+        "VALUES ('https://example.edu/bare', 'Bare page', 1) RETURNING id"
+    ).fetchone()["id"]
+
+
 def test_a_source_in_use_cannot_be_deleted(conn, ids):
-    insert_requirement(conn, requirement(ids))
+    source = _source_without_snapshots(conn)
+    insert_requirement(
+        conn,
+        requirement(ids, source_id=source, status="unverified", verified_at=None, snapshot_id=None),
+    )
     rejects(
         conn,
         errors.ForeignKeyViolation,
-        lambda: conn.execute("DELETE FROM sources WHERE id = %s", (ids["source"],)),
+        lambda: conn.execute("DELETE FROM sources WHERE id = %s", (source,)),
     )
 
 
 def test_a_source_used_only_by_a_deadline_cannot_be_deleted(conn, ids):
-    insert_deadline(conn, deadline(ids))
+    source = _source_without_snapshots(conn)
+    insert_deadline(conn, deadline(ids, source_id=source))
     rejects(
         conn,
         errors.ForeignKeyViolation,
-        lambda: conn.execute("DELETE FROM sources WHERE id = %s", (ids["source"],)),
+        lambda: conn.execute("DELETE FROM sources WHERE id = %s", (source,)),
     )
 
 

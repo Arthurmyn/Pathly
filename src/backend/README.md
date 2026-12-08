@@ -107,13 +107,26 @@ A refused change writes nothing. There is no HTTP endpoint yet. `tests/backend/t
 `python -m app.jobs.freshness` runs once a day (the `jobs` service in `docker-compose.yml` loops it every 24 hours; in production use cron). Options: `--today YYYY-MM-DD` runs as if it were that day, `--skip-sources` skips the network part. It needs only `DATABASE_URL`.
 
 1. **Expiry.** A Verified record whose last valid day is before today becomes Stale. The last valid day is `valid_until`, or by default 180 days after `verified_at` for a requirement and the end of the admission cycle (31 August; a cycle runs 1 September to 31 August) for a deadline (`app/domain/freshness.py`). Each requirement change is written to `verification_log` with `actor = 'system'` and no `admin_id`; deadline changes are only reported, because the log has no place for deadlines yet.
-2. **Source change.** Every source with an archived `snapshot_hash` is downloaded and fingerprinted (SHA-256 of the visible text, so markup and whitespace changes do not count). The result is stored in `last_hash`. When it differs from the snapshot, every record of that source that is not Missing gets `source_changed_at`. An unreachable page changes nothing and is reported.
+2. **Source change.** Every source with an archived snapshot (`source_snapshots`, DIP-32) is downloaded and fingerprinted (SHA-256 of the visible text, so markup and whitespace changes do not count). The result is stored in `last_hash`. When it differs from the fingerprint of the latest snapshot, every record of that source that is not Missing gets `source_changed_at`. An unreachable page changes nothing and is reported.
 
-Any status change by an administrator clears `source_changed_at`. Verifying a record also makes the source's `last_hash` its new snapshot, so the same page is not flagged again. A second run on the same day changes nothing.
+Any status change by an administrator clears `source_changed_at`. To re-verify after a change, archive the page again (DIP-32); the new snapshot is then the baseline, so the same page is not flagged again. A second run on the same day changes nothing.
 
 The fetcher (`app/jobs/fetch.py`) only requests `http`/`https` URLs whose host resolves to public addresses, checks every redirect again, and stops after 15 seconds or 5 MB. DNS rebinding between the check and the request is not covered.
 
 Tests: `tests/backend/test_freshness_job.py` (time travel to Stale for requirements and deadlines, changed and unchanged hashes, unreachable pages, re-verification, the command line on its own connection) and `tests/backend/test_freshness_rules.py` (dates, fingerprints, address checks).
+
+## Source archive (DIP-32)
+`source_snapshots` stores a copy of each official page or document used as a source: the content as retrieved (`BYTEA`, up to 5 MB; HTML, PDF or plain text), `content_type`, `retrieved_at`, `content_sha256` and the text `fingerprint` the daily job compares with. The database checks that `content_sha256` is the SHA-256 of `content`. A source with snapshots cannot be deleted, and neither can a snapshot a requirement points to.
+
+`SourceArchive(conn)` in `app/services/source_archive.py`:
+| Method | Does |
+|---|---|
+| `archive(source_id)` | Downloads the source URL (same safe fetcher as the daily job) and stores it |
+| `store(source_id, content, content_type)` | Stores content the administrator already has, for example a PDF |
+| `latest(source_id)`, `content(snapshot_id)` | The newest snapshot; the stored bytes and media type |
+| `evidence(requirement_id)` | Source URL and tier, and the snapshot the requirement was verified against |
+
+Tracing: `requirements.snapshot_id` points to a snapshot of the requirement's own source (composite foreign key), and a CHECK makes it required for every Verified requirement. `VerificationService` sets it to the latest snapshot of the source when verifying, and refuses when the source has no snapshot or the daily job has seen a newer version of the page. Stale and Conflict keep the snapshot; Unverified and Missing drop it. Storing a snapshot also sets the source's `last_hash`. Tests: `tests/backend/test_source_archive.py`.
 
 ## Layout
 | Path | Content |
@@ -125,6 +138,7 @@ Tests: `tests/backend/test_freshness_job.py` (time travel to Stale for requireme
 | `app/domain/freshness.py` | Default validity, admission cycle end, page fingerprint |
 | `app/jobs/freshness.py` | Daily job: expiry to Stale and source change flags (`python -m app.jobs.freshness`) |
 | `app/jobs/fetch.py` | Safe page download for the source check |
+| `app/services/source_archive.py` | `SourceArchive`: snapshots of source pages and the evidence behind a requirement |
 | `app/services/verification.py` | `VerificationService`: status change and `verification_log` entry in one transaction |
 | `app/security.py` | Password hashing and JWT creation and checking |
 | `app/routers/auth.py` | `/auth/register`, `/auth/login`, `/auth/me`, `get_current_user`, `require_roles` |

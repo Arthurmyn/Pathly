@@ -1,4 +1,5 @@
 """Helpers that apply the plain SQL migrations (dbmate file format) in tests."""
+
 from pathlib import Path
 from typing import List, Tuple
 
@@ -29,3 +30,17 @@ def migrate_up(conn: psycopg.Connection) -> None:
 def migrate_down(conn: psycopg.Connection) -> None:
     for _, _, down in reversed(load_migrations()):
         conn.execute(down)
+
+
+def add_snapshot(conn: psycopg.Connection, source_id: int, content: bytes = b"<p>Page</p>") -> int:
+    """Store a snapshot of a source (DIP-32); a Verified requirement must point to one."""
+    import hashlib
+
+    from app.domain.freshness import snapshot_hash
+
+    row = conn.execute(
+        "INSERT INTO source_snapshots (source_id, content_type, content, content_sha256, "
+        "fingerprint) VALUES (%s, 'text/html', %s, %s, %s) RETURNING id",
+        (source_id, content, hashlib.sha256(content).hexdigest(), snapshot_hash(content)),
+    ).fetchone()
+    return row["id"] if isinstance(row, dict) else row[0]

@@ -4,6 +4,8 @@ import pytest
 from psycopg import errors
 from psycopg.types.json import Jsonb
 
+from helpers import add_snapshot
+
 # The retrieval query the advisor will use: verified chunks that match, best first.
 SEARCH = """
     SELECT id, ts_rank_cd(search, query) AS rank
@@ -38,10 +40,10 @@ def add_requirement(conn, programme, source):
     return _one(
         conn,
         "INSERT INTO requirements "
-        "(programme_id, source_id, kind, label, operator, value, pathway, status, verified_at) "
-        "VALUES (%s, %s, 'gpa_min', 'Minimum GPA', 'gte', %s, 'Standard entry', 'verified', "
-        "'2026-09-12') RETURNING id",
-        (programme, source, Jsonb(3.0)),
+        "(programme_id, source_id, kind, label, operator, value, pathway, status, verified_at, "
+        "snapshot_id) VALUES (%s, %s, 'gpa_min', 'Minimum GPA', 'gte', %s, 'Standard entry', "
+        "'verified', '2026-09-12', %s) RETURNING id",
+        (programme, source, Jsonb(3.0), add_snapshot(conn, source)),
     )["id"]
 
 
@@ -270,10 +272,15 @@ def test_deleting_the_programme_removes_its_chunks(conn, ids):
 
 
 def test_a_source_used_by_a_chunk_cannot_be_deleted(conn, ids):
-    conn.execute("DELETE FROM requirements WHERE id = %s", (ids["requirement"],))
-    add_chunk(conn, ids, "General admission rules.")
+    # A source used only by the chunk (the fixture's source also has a requirement and snapshot).
+    source = _one(
+        conn,
+        "INSERT INTO sources (url, title, tier) VALUES ('https://example.edu/bare', 'Bare', 1) "
+        "RETURNING id",
+    )["id"]
+    add_chunk(conn, dict(ids, source=source), "General admission rules.")
     rejects(
         conn,
         errors.ForeignKeyViolation,
-        lambda: conn.execute("DELETE FROM sources WHERE id = %s", (ids["source"],)),
+        lambda: conn.execute("DELETE FROM sources WHERE id = %s", (source,)),
     )

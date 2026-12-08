@@ -18,6 +18,7 @@ TABLES = {
     "roadmap_task_dependencies",
     "verification_log",
     "knowledge_chunks",
+    "source_snapshots",
 }
 
 

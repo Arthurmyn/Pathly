@@ -9,8 +9,8 @@ Run once a day, for example by the `jobs` service in docker-compose.yml or by cr
 1. Expiry. A Verified requirement or deadline whose last valid day (app/domain/freshness.py) is
    before today becomes Stale. Each requirement change is written to verification_log with actor
    'system'; the log has no place for deadlines yet, so those are only reported.
-2. Source check. Every source with an archived snapshot is downloaded and fingerprinted. When the
-   fingerprint differs from the snapshot, every record that uses the source and is not Missing
+2. Source check. Every source with an archived snapshot (source_snapshots, DIP-32) is downloaded
+   and fingerprinted. When the fingerprint differs from its latest snapshot, every record that uses the source and is not Missing
    gets `source_changed_at`; an administrator clears it by reviewing the record. A page that
    cannot be downloaded is reported and changes nothing.
 
@@ -102,7 +102,9 @@ def check_sources(conn: psycopg.Connection, fetch: Fetch, report: FreshnessRepor
     """
     with conn.cursor(row_factory=dict_row) as cur:
         sources = cur.execute(
-            "SELECT id, url, snapshot_hash FROM sources WHERE snapshot_hash IS NOT NULL ORDER BY id"
+            "SELECT DISTINCT ON (s.id) s.id, s.url, ss.fingerprint "
+            "FROM sources s JOIN source_snapshots ss ON ss.source_id = s.id "
+            "ORDER BY s.id, ss.retrieved_at DESC, ss.id DESC"
         ).fetchall()
 
     for source in sources:
@@ -118,7 +120,7 @@ def check_sources(conn: psycopg.Connection, fetch: Fetch, report: FreshnessRepor
                 "UPDATE sources SET last_hash = %s, last_checked_at = now() WHERE id = %s",
                 (current, source["id"]),
             )
-            if current == source["snapshot_hash"]:
+            if current == source["fingerprint"]:
                 continue
             report.changed_sources.append(source["id"])
             for table, flagged in (

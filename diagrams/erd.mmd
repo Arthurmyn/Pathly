@@ -9,6 +9,8 @@ erDiagram
   PROGRAMMES ||--o{ APPLICATIONS : "is chosen in"
   SOURCES ||--o{ REQUIREMENTS : supports
   SOURCES ||--o{ DEADLINES : supports
+  SOURCES ||--o{ SOURCE_SNAPSHOTS : "archived as"
+  SOURCE_SNAPSHOTS |o--o{ REQUIREMENTS : "verified against"
   REQUIREMENTS ||--o{ VERIFICATION_LOG : "changes recorded in"
   REQUIREMENTS ||--o{ ROADMAP_TASKS : "causes gap task"
   REQUIREMENTS ||--o{ ELIGIBILITY_RESULTS : "evaluated in"
@@ -68,8 +70,6 @@ erDiagram
     text url
     text title
     int tier "1 official, 2 or 3 secondary"
-    text snapshot_hash "SHA-256 of the archived page text"
-    timestamptz snapshot_at
     text last_hash "seen by the daily job"
     timestamptz last_checked_at
   }
@@ -85,6 +85,16 @@ erDiagram
     date valid_until
     text conflict_note
     timestamptz source_changed_at "flag: source page changed"
+    bigint snapshot_id FK "required when verified"
+  }
+  SOURCE_SNAPSHOTS {
+    bigint id PK
+    bigint source_id FK
+    timestamptz retrieved_at
+    text content_type "text/html, application/pdf, ..."
+    bytea content "page or file as retrieved"
+    text content_sha256 "checked against content"
+    text fingerprint "SHA-256 of the visible text"
   }
   DEADLINES {
     bigint id PK
