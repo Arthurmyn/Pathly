@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import List, Optional
 
 import psycopg
 from pydantic import BaseModel
@@ -42,6 +42,10 @@ class UserRepository:
             "SELECT " + _USER + " FROM users WHERE id = %s", (user_id,)
         ).fetchone()
         return User(**row) if row else None
+
+    def list_all(self) -> List[User]:
+        rows = self._conn.execute("SELECT " + _USER + " FROM users ORDER BY id").fetchall()
+        return [User(**row) for row in rows]
 
     def get_credentials(self, email: str) -> Optional[UserCredentials]:
         row = self._conn.execute(

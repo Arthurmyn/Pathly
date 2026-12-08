@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.db import close_pool, get_conn, open_pool
-from app.routers import auth
+from app.routers import admin, auth
 
 
 @asynccontextmanager
@@ -28,6 +28,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.include_router(auth.router)
+app.include_router(admin.router)
 
 
 @app.exception_handler(RequestValidationError)
