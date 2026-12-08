@@ -57,8 +57,8 @@ The language model helps with language: it reads the applicant's answers and pro
 | Roadmap generator | O5, FR-09 | APPLICATIONS, ROADMAPS, ROADMAP_TASKS, ROADMAP_TASK_DEPENDENCIES | `tests/frontend/roadmap.test.ts`; `tests/backend/test_applicant_schema.py` | activity, sequence, components, erd | Implemented in the demo; tables in PostgreSQL, generator not yet in the backend |
 | Reminders | Application checklist, deadline tracking, email reminders (Should) | REMINDERS | None yet | components, erd | Settings in the demo only |
 | AI onboarding | O3 | CONVERSATIONS, MESSAGES, APPLICANT_PROFILES | Onboarding scenario; evaluation in [evaluation.md](evaluation.md) | sequence, components | Scripted replies in the demo; AI layer not started |
-| Retriever and advisor | AI advisor grounded in verified sources | KNOWLEDGE_CHUNKS, SOURCES, MESSAGES | Advisor scenario with refusal; evaluation in [evaluation.md](evaluation.md) | sequence, components | Scripted replies in the demo; AI layer not started |
-| Administrator workflow | Verification of data | REQUIREMENTS, VERIFICATION_LOG | Verification scenario | sequence, use-cases | Implemented in the demo (queue, audit log) |
+| Retriever and advisor | AI advisor grounded in verified sources | KNOWLEDGE_CHUNKS, SOURCES, MESSAGES | Advisor scenario with refusal; evaluation in [evaluation.md](evaluation.md); `tests/backend/test_knowledge_schema.py` (ranked full-text search) | sequence, components, erd | `knowledge_chunks` with a generated tsvector and GIN index in PostgreSQL; scripted replies in the demo; AI layer not started |
+| Administrator workflow | Verification of data | REQUIREMENTS, VERIFICATION_LOG | Verification scenario; `tests/backend/test_knowledge_schema.py` | sequence, use-cases, erd | Implemented in the demo (queue, audit log); `verification_log` table in PostgreSQL |
 
 ## 6. Consistency check: open questions
 The consistency pass (DIP-10) found the points below in the proposal text. The proposal belongs to Dinara Medeubek, so the text is not changed here; each point has an owner.

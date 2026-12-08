@@ -2,7 +2,7 @@
 
 FastAPI backend on plain PostgreSQL (psycopg 3, versioned SQL migrations, no ORM, no pgvector).
 
-Current state: the runnable skeleton from DIP-22 (health endpoints, a connection pool, the `universities` table with a repository) plus the catalogue schema from DIP-24 (`sources`, `programmes`, `requirements`, `deadlines`) and the applicant schema from DIP-25 (`users`, `applicant_profiles`, `applications`, `eligibility_results`, `roadmaps`, `roadmap_tasks`, `roadmap_task_dependencies`), with database constraints and tests. The new tables have no repositories or endpoints yet. It is not the MVP.
+Current state: the runnable skeleton from DIP-22 (health endpoints, a connection pool, the `universities` table with a repository) plus the catalogue schema from DIP-24 (`sources`, `programmes`, `requirements`, `deadlines`), the applicant schema from DIP-25 (`users`, `applicant_profiles`, `applications`, `eligibility_results`, `roadmaps`, `roadmap_tasks`, `roadmap_task_dependencies`) and from DIP-26 `verification_log` and `knowledge_chunks` with full-text search, with database constraints and tests. The new tables have no repositories or endpoints yet. It is not the MVP.
 
 ## Catalogue schema (DIP-24)
 | Table | Holds | Rules the database enforces |
@@ -28,6 +28,22 @@ Not enforced by the database yet: only a Tier 1 source can make a record Verifie
 
 Deleting a user deletes their profile, applications, results and roadmaps. Every foreign key has an index (checked by a test).
 Not enforced by the database: that only applicants own applications, and that dependencies have no cycles. The application layer checks these.
+
+## Verification log and knowledge chunks (DIP-26)
+| Table | Holds | Rules the database enforces |
+|---|---|---|
+| `verification_log` | Requirement, administrator, old and new status, optional note, time | Both statuses are one of the five data statuses; a requirement or a user with history cannot be deleted (also blocks deleting its programme) |
+| `knowledge_chunks` | Plain-text passage, its source, optionally the programme and one of its requirements, status, generated `search` tsvector | Every chunk has a source; a linked requirement belongs to the linked programme; deleting the requirement clears only the link; a source in use cannot be deleted |
+
+Search uses PostgreSQL full-text search with the `english` configuration and a GIN index on `search` (no embeddings, no pgvector). The query the advisor will use, with ranking:
+```sql
+SELECT id, body, ts_rank_cd(search, query) AS rank
+FROM knowledge_chunks, websearch_to_tsquery('english', $1) AS query
+WHERE search @@ query AND status = 'verified'
+ORDER BY rank DESC
+LIMIT 5;
+```
+Not enforced by the database: that `admin_id` is a user with the administrator role. The application layer checks it.
 
 ## Layout
 | Path | Content |
