@@ -1,10 +1,14 @@
 from contextlib import asynccontextmanager
 
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.db import close_pool, get_conn, open_pool
+from app.routers import auth
 
 
 @asynccontextmanager
@@ -23,6 +27,14 @@ app = FastAPI(
     description="Verified admission requirements, eligibility analysis and roadmaps.",
     lifespan=lifespan,
 )
+app.include_router(auth.router)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """422 without the submitted values: FastAPI would echo them, and a password is one of them."""
+    errors = [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
+    return JSONResponse(status_code=422, content=jsonable_encoder({"detail": errors}))
 
 
 @app.get("/health", tags=["health"])

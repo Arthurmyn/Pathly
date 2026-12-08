@@ -2,7 +2,7 @@
 
 FastAPI backend on plain PostgreSQL (psycopg 3, versioned SQL migrations, no ORM, no pgvector).
 
-Current state: the runnable skeleton from DIP-22 (health endpoints, a connection pool, the `universities` table with a repository) plus the catalogue schema from DIP-24 (`sources`, `programmes`, `requirements`, `deadlines`), the applicant schema from DIP-25 (`users`, `applicant_profiles`, `applications`, `eligibility_results`, `roadmaps`, `roadmap_tasks`, `roadmap_task_dependencies`) and from DIP-26 `verification_log` and `knowledge_chunks` with full-text search, with database constraints and tests. The new tables have no repositories or endpoints yet. It is not the MVP.
+Current state: registration, login and JWT authentication from DIP-27, the runnable skeleton from DIP-22 (health endpoints, a connection pool, the `universities` table with a repository) plus the catalogue schema from DIP-24 (`sources`, `programmes`, `requirements`, `deadlines`), the applicant schema from DIP-25 (`users`, `applicant_profiles`, `applications`, `eligibility_results`, `roadmaps`, `roadmap_tasks`, `roadmap_task_dependencies`) and from DIP-26 `verification_log` and `knowledge_chunks` with full-text search, with database constraints and tests. Except for `users`, the new tables have no repositories or endpoints yet. It is not the MVP.
 
 ## Catalogue schema (DIP-24)
 | Table | Holds | Rules the database enforces |
@@ -45,11 +45,26 @@ LIMIT 5;
 ```
 Not enforced by the database: that `admin_id` is a user with the administrator role. The application layer checks it.
 
+## Authentication (DIP-27)
+| Endpoint | Does | Result |
+|---|---|---|
+| `POST /auth/register` `{email, password}` | Creates an applicant account (the role is never taken from the request) and signs it in | 201 with a token; 409 if the e-mail exists; 422 for an invalid e-mail or a password outside 8 to 128 characters |
+| `POST /auth/login` `{email, password}` | Checks the password | 200 with a token; 401 `Incorrect e-mail or password` for an unknown e-mail or a wrong password (the same answer, and the same hashing work) |
+| `GET /auth/me` | Returns the account of the bearer token | 200; 401 for a missing, malformed, expired or wrongly signed token or a deleted account |
+
+Both POST endpoints answer `{access_token, token_type: "bearer", expires_in, user}`. Send the token as `Authorization: Bearer <token>`. Protected endpoints use the `get_current_user` dependency from `app/routers/auth.py`.
+- Passwords: scrypt (N=2^15, r=8, p=3) with a random 16-byte salt per password, stored in `users.password_hash` as `scrypt$N$r$p$salt$hash`. The plain password is never stored, returned or logged: request models use `SecretStr`, and the 422 handler removes the submitted values from its answer.
+- Tokens: HS256 JWT with `sub` (user id), `role`, `iat` and `exp`; lifetime `ACCESS_TOKEN_MINUTES` (default 30). Only HS256 is accepted, so `alg: none` tokens are refused.
+- Secret: `JWT_SECRET` comes from the environment (`.env`, never committed). The backend does not start with a value shorter than 32 characters or one that starts with `change-me`. Generate one with `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`.
+- Not built yet: refresh tokens, logout and revocation, password reset, e-mail confirmation, rate limiting of login attempts, an endpoint to create administrators.
+
 ## Layout
 | Path | Content |
 |---|---|
 | `app/main.py` | FastAPI app, `GET /health` (liveness) and `GET /health/db` (readiness) |
 | `app/config.py` | Settings from environment variables |
+| `app/security.py` | Password hashing and JWT creation and checking |
+| `app/routers/auth.py` | `/auth/register`, `/auth/login`, `/auth/me`, `get_current_user` |
 | `app/db.py` | Connection pool and the `get_conn` request dependency |
 | `app/repositories/` | Plain SQL access that returns typed Pydantic models |
 | `db/migrations/` | Versioned `.sql` migrations with `-- migrate:up` and `-- migrate:down` parts |
