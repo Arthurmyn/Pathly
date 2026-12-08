@@ -33,6 +33,7 @@ services:
     build: ./src/backend
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     depends_on:

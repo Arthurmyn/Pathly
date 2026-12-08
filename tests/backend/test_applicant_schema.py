@@ -463,3 +463,9 @@ def test_deleting_a_task_removes_its_dependencies(conn, ids):
     add_dependency(conn, ids["roadmap"], second, first)
     conn.execute("DELETE FROM roadmap_tasks WHERE id = %s", (first,))
     assert _count(conn, "roadmap_task_dependencies") == 0
+
+
+def test_password_hash_is_optional_in_the_schema(conn):
+    # Added by DIP-27. The application always sets it; the database allows accounts without one.
+    add_user(conn, "nopassword@example.com")
+    assert _one(conn, "SELECT password_hash FROM users")["password_hash"] is None
