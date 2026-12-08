@@ -101,7 +101,20 @@ Every other change is refused with `TransitionError`. Also refused: Verified whe
 4. updates the requirement: Verified sets `verified_at` to today and `valid_until` to the given date or today plus 180 days; Unverified and Missing clear the dates; Missing clears the value; Conflict stores the note;
 5. writes one `verification_log` row with the administrator, old and new status, note and time.
 
-A refused change writes nothing. There is no HTTP endpoint yet. `tests/backend/test_verification_rules.py` covers all 25 status pairs in the rules; `tests/backend/test_verification_service.py` covers all 25 through the service on PostgreSQL, plus the Tier 1, value, note, date, role and logging rules.
+A refused change writes nothing. The administrator API (DIP-33, below) is the HTTP front of this service. `tests/backend/test_verification_rules.py` covers all 25 status pairs in the rules; `tests/backend/test_verification_service.py` covers all 25 through the service on PostgreSQL, plus the Tier 1, value, note, date, role and logging rules.
+
+## Administrator API: queues and status changes (DIP-33)
+All routes are administrator-only (401 without a token, 403 for an applicant; see `app/routers/admin.py`).
+| Route | Does |
+|---|---|
+| `GET /admin/queue?status=stale&status=conflict&limit=100&offset=0` | Records that cannot be used as facts today, in queue order: conflict, stale, missing, unverified. `status` is optional and may repeat (`stale`, `missing`, `unverified`, `conflict`; anything else is 422). The answer has `counts` per queue (ignoring the filter), `total` and `items` |
+| `PATCH /admin/requirements/{id}/status` `{status, note?, value?, valid_until?}` | Moves one requirement to a new status with `VerificationService` (the administrator is the account in the token). Answers with the log entry (`log_id`, `from_status`, `to_status`, `at`, ...) and the new `verified_at` and `valid_until` |
+| `GET /admin/requirements/{id}/log` | Every logged change of the requirement, oldest first, with the administrator's e-mail |
+
+- A queue item shows the status **on the day of the request**: a Verified record past `valid_until`, or one without a Tier 1 source, is already in the Stale or Unverified queue before the daily job runs (`status` is the effective status, `stored_status` what is stored). The rule is `Requirement.effective_status` from `app/domain/records.py`, not a second copy in SQL.
+- `PATCH` answers 404 for an unknown requirement and 409 for a refused change (a transition that is not allowed, no Tier 1 source, no value, a Conflict without a note, a past validity date, a value or date sent for the wrong status); nothing is written then. The 409 message says why. Every accepted change writes exactly one `verification_log` row in the same transaction.
+- `value` is only for Unverified (leaving Missing needs it); leave it out to keep the stored value. `valid_until` is only for Verified; the default is 180 days from today.
+- Not built: deadlines (the log has no place for them yet), editing anything but the status, a global audit-log route. `tests/backend/test_admin_queue.py` covers the queues, the filters, the whole life cycle through the API, every refusal and the roles.
 
 ## Freshness job (DIP-31)
 `python -m app.jobs.freshness` runs once a day (the `jobs` service in `docker-compose.yml` loops it every 24 hours; in production use cron). Options: `--today YYYY-MM-DD` runs as if it were that day, `--skip-sources` skips the network part. It needs only `DATABASE_URL`.
@@ -142,7 +155,8 @@ Tracing: `requirements.snapshot_id` points to a snapshot of the requirement's ow
 | `app/services/verification.py` | `VerificationService`: status change and `verification_log` entry in one transaction |
 | `app/security.py` | Password hashing and JWT creation and checking |
 | `app/routers/auth.py` | `/auth/register`, `/auth/login`, `/auth/me`, `get_current_user`, `require_roles` |
-| `app/routers/admin.py` | `/admin/users`, administrator only |
+| `app/routers/admin.py` | `/admin/users`, `/admin/queue`, `/admin/requirements/{id}/status` and `/log`, administrator only |
+| `app/repositories/verification_queue.py` | Reads for the queue and the history of one requirement |
 | `app/db.py` | Connection pool and the `get_conn` request dependency |
 | `app/repositories/` | Plain SQL access that returns typed Pydantic models |
 | `db/migrations/` | Versioned `.sql` migrations with `-- migrate:up` and `-- migrate:down` parts |

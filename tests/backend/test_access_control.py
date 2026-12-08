@@ -71,7 +71,13 @@ def test_public_routes_are_not_guarded():
 
 
 def test_the_routes_this_task_protects_are_covered():
-    assert {(m, p) for m, p, _ in PROTECTED} == {("GET", "/auth/me"), ("GET", "/admin/users")}
+    assert {(m, p) for m, p, _ in PROTECTED} == {
+        ("GET", "/auth/me"),
+        ("GET", "/admin/users"),
+        ("GET", "/admin/queue"),
+        ("PATCH", "/admin/requirements/{requirement_id}/status"),
+        ("GET", "/admin/requirements/{requirement_id}/log"),
+    }
 
 
 @pytest.fixture
@@ -110,7 +116,13 @@ def test_no_token_is_401_wrong_role_is_403_allowed_role_is_200(
     assert call(client, method, path, "not-a-token").status_code == 401
     for role in ROLES:
         status = call(client, method, path, tokens[role]).status_code
-        assert status == (200 if role in allowed else 403), "%s %s as %s" % (method, path, role)
+        if "{" in path:
+            # The path is called as written, so an allowed role gets past the guard and is then
+            # refused for the invalid id; what matters here is 403 or not 403. The behaviour of
+            # these routes is tested in test_admin_queue.py.
+            assert (status == 403) is (role not in allowed), "%s %s as %s" % (method, path, role)
+        else:
+            assert status == (200 if role in allowed else 403), "%s %s as %s" % (method, path, role)
 
 
 def test_admin_users_lists_accounts_without_password_hashes(client, tokens):
