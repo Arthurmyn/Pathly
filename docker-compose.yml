@@ -42,5 +42,19 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  # Daily freshness job (DIP-31): Verified records past their validity become Stale, and records
+  # whose source page changed are flagged. In production run `python -m app.jobs.freshness` from
+  # cron instead. Needs internet access to check the source pages.
+  jobs:
+    build: ./src/backend
+    command: ["sh", "-c", "while true; do python -m app.jobs.freshness; sleep 86400; done"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
 volumes:
   pgdata:

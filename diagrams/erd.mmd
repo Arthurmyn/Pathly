@@ -68,6 +68,10 @@ erDiagram
     text url
     text title
     int tier "1 official, 2 or 3 secondary"
+    text snapshot_hash "SHA-256 of the archived page text"
+    timestamptz snapshot_at
+    text last_hash "seen by the daily job"
+    timestamptz last_checked_at
   }
   REQUIREMENTS {
     bigint id PK
@@ -80,6 +84,7 @@ erDiagram
     date verified_at
     date valid_until
     text conflict_note
+    timestamptz source_changed_at "flag: source page changed"
   }
   DEADLINES {
     bigint id PK
@@ -90,11 +95,13 @@ erDiagram
     text status
     date verified_at
     date valid_until
+    timestamptz source_changed_at "flag: source page changed"
   }
   VERIFICATION_LOG {
     bigint id PK
     bigint requirement_id FK
-    bigint admin_id FK
+    bigint admin_id FK "null when actor is system"
+    text actor "administrator or system"
     text from_status
     text to_status
     text note "optional"
