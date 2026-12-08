@@ -6,7 +6,8 @@ from typing import Any, Dict, List, Optional
 import psycopg
 from pydantic import BaseModel
 
-from app.domain.records import DataStatus, Requirement, Source
+from app.domain.records import DataStatus
+from app.repositories.records import requirement_record
 
 # Statuses that put a record in a queue, in the order the queues are shown (as in the demo).
 QUEUE_STATUSES = (
@@ -80,21 +81,7 @@ class VerificationQueueRepository:
         ).fetchall()
         items = []
         for row in rows:
-            record = Requirement(
-                kind=row["kind"],
-                label=row["label"],
-                operator=row["operator"],
-                value=row["value"],
-                pathway=row["pathway"],
-                status=row["status"],
-                source=Source(row["url"], row["title"], row["tier"]),
-                verified_at=row["verified_at"],
-                valid_until=row["valid_until"],
-                conflict_note=row["conflict_note"],
-                test=row["test"],
-                section_min=row["section_min"],
-                unit=row["unit"],
-            )
+            record = requirement_record(row)
             status = record.effective_status(today)
             if status is DataStatus.VERIFIED:
                 continue
