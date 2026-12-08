@@ -86,7 +86,7 @@ class _StatusRules:
         return self.effective_status(today) is DataStatus.VERIFIED
 
     def expire(self, today: date):
-        """A Verified record past its validity date becomes Stale; others are returned as they are."""
+        """A Verified record past its validity date becomes Stale; others come back as they are."""
         if (
             self.status is DataStatus.VERIFIED
             and self.valid_until is not None
