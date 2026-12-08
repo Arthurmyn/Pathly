@@ -13,6 +13,7 @@ from app.services.verification import (
     RequirementNotFound,
     VerificationService,
 )
+from helpers import add_snapshot
 from test_verification_rules import ALLOWED
 
 TODAY = date(2026, 12, 10)
@@ -33,11 +34,14 @@ def _one(conn, query, params=()):
 
 
 def add_source(conn, tier):
-    return _one(
+    """A source with one archived snapshot (DIP-32), so its records can be verified."""
+    source = _one(
         conn,
         "INSERT INTO sources (url, title, tier) VALUES (%s, 'A source', %s) RETURNING id",
         ("https://example.edu/tier-%d" % tier, tier),
     )["id"]
+    add_snapshot(conn, source)
+    return source
 
 
 def add_requirement(conn, ids, status, source=None):
@@ -45,8 +49,9 @@ def add_requirement(conn, ids, status, source=None):
     return _one(
         conn,
         "INSERT INTO requirements (programme_id, source_id, kind, label, operator, value, "
-        "pathway, status, verified_at, valid_until, conflict_note) VALUES "
-        "(%s, %s, 'gpa_min', 'Minimum GPA', 'gte', %s, 'Standard entry', %s, %s, %s, %s) "
+        "pathway, status, verified_at, valid_until, conflict_note, snapshot_id) VALUES "
+        "(%s, %s, 'gpa_min', 'Minimum GPA', 'gte', %s, 'Standard entry', %s, %s, %s, %s, "
+        "CASE WHEN %s THEN (SELECT max(id) FROM source_snapshots WHERE source_id = %s) END) "
         "RETURNING id",
         (
             ids["programme"],
@@ -56,6 +61,8 @@ def add_requirement(conn, ids, status, source=None):
             verified_at,
             valid_until,
             conflict_note,
+            status in ("verified", "stale"),
+            source or ids["tier1"],
         ),
     )["id"]
 

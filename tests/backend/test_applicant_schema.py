@@ -6,6 +6,8 @@ import pytest
 from psycopg import errors
 from psycopg.types.json import Jsonb
 
+from helpers import add_snapshot
+
 
 def rejects(conn, error, action):
     """The statement fails with `error`; a savepoint keeps the test's transaction usable."""
@@ -87,10 +89,10 @@ def ids(conn):
     requirement = _one(
         conn,
         "INSERT INTO requirements "
-        "(programme_id, source_id, kind, label, operator, value, pathway, status, verified_at) "
-        "VALUES (%s, %s, 'gpa_min', 'Minimum GPA', 'gte', %s, 'Standard entry', 'verified', "
-        "'2026-09-12') RETURNING id",
-        (programme, source, Jsonb(3.0)),
+        "(programme_id, source_id, kind, label, operator, value, pathway, status, verified_at, "
+        "snapshot_id) VALUES (%s, %s, 'gpa_min', 'Minimum GPA', 'gte', %s, 'Standard entry', "
+        "'verified', '2026-09-12', %s) RETURNING id",
+        (programme, source, Jsonb(3.0), add_snapshot(conn, source)),
     )["id"]
     deadline = _one(
         conn,

@@ -65,7 +65,7 @@ class VerificationService:
         - Conflict: `note` is required and is stored as the conflict note.
         - Missing: the value and the verification dates are cleared.
         Every change clears the record's `source_changed_at` flag (the administrator reviewed
-        it). Verifying also makes the source's last checked version its archived snapshot.
+        it). Verifying links the record to the latest snapshot of its source (see `_snapshot`).
         """
         target = DataStatus(target)
         today = today or date.today()
@@ -78,7 +78,8 @@ class VerificationService:
         with self._conn.transaction(), self._conn.cursor(row_factory=dict_row) as cur:
             self._require_administrator(cur, admin_id)
             record = cur.execute(
-                "SELECT r.status, r.value, r.verified_at, r.valid_until, r.source_id, s.tier "
+                "SELECT r.status, r.value, r.verified_at, r.valid_until, r.source_id, "
+                "r.snapshot_id, s.tier, s.last_hash, s.last_checked_at "
                 "FROM requirements r JOIN sources s ON s.id = r.source_id "
                 "WHERE r.id = %s FOR UPDATE OF r",
                 (requirement_id,),
@@ -93,26 +94,21 @@ class VerificationService:
             check_transition(current, target, record["tier"], new_value is not None, note)
 
             verified_at, until = self._dates(target, record, valid_until, today)
+            snapshot_id = self._snapshot(cur, target, record)
             cur.execute(
                 "UPDATE requirements SET status = %s, value = %s, verified_at = %s, "
-                "valid_until = %s, conflict_note = %s, source_changed_at = NULL WHERE id = %s",
+                "valid_until = %s, conflict_note = %s, snapshot_id = %s, "
+                "source_changed_at = NULL WHERE id = %s",
                 (
                     target.value,
                     None if new_value is None else Jsonb(new_value),
                     verified_at,
                     until,
                     note if target is DataStatus.CONFLICT else None,
+                    snapshot_id,
                     requirement_id,
                 ),
             )
-            if target is DataStatus.VERIFIED:
-                # Verified against the page as it is now: that version becomes the snapshot.
-                cur.execute(
-                    "UPDATE sources SET snapshot_hash = last_hash, snapshot_at = now() "
-                    "WHERE id = %s AND last_hash IS NOT NULL "
-                    "AND last_hash IS DISTINCT FROM snapshot_hash",
-                    (record["source_id"],),
-                )
             row = cur.execute(
                 "INSERT INTO verification_log "
                 "(requirement_id, admin_id, from_status, to_status, note) "
@@ -129,6 +125,36 @@ class VerificationService:
             note=note,
             at=row["at"],
         )
+
+    @staticmethod
+    def _snapshot(cur: psycopg.Cursor, target: DataStatus, record: dict) -> Optional[int]:
+        """The snapshot the record points to after the change (DIP-32).
+
+        Verified uses the latest snapshot of the record's source, which must exist and must not
+        be older than a change the daily job has seen (a check at the same time counts as
+        newer). Unverified and Missing drop the link; Stale and Conflict keep the snapshot of
+        the last verification.
+        """
+        if target in (DataStatus.UNVERIFIED, DataStatus.MISSING):
+            return None
+        if target is not DataStatus.VERIFIED:
+            return record["snapshot_id"]
+        latest = cur.execute(
+            "SELECT id, fingerprint, retrieved_at FROM source_snapshots WHERE source_id = %s "
+            "ORDER BY retrieved_at DESC, id DESC LIMIT 1",
+            (record["source_id"],),
+        ).fetchone()
+        if latest is None:
+            raise TransitionError("Archive the source page before verifying the record")
+        if (
+            record["last_checked_at"] is not None
+            and record["last_checked_at"] >= latest["retrieved_at"]
+            and record["last_hash"] != latest["fingerprint"]
+        ):
+            raise TransitionError(
+                "The source page changed after its latest snapshot; archive it again first"
+            )
+        return latest["id"]
 
     @staticmethod
     def _require_administrator(cur: psycopg.Cursor, admin_id: int) -> None:
