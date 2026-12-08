@@ -56,6 +56,19 @@ Both POST endpoints answer `{access_token, token_type: "bearer", expires_in, use
 - Passwords: scrypt (N=2^15, r=8, p=3) with a random 16-byte salt per password, stored in `users.password_hash` as `scrypt$N$r$p$salt$hash`. The plain password is never stored, returned or logged: request models use `SecretStr`, and the 422 handler removes the submitted values from its answer.
 - Tokens: HS256 JWT with `sub` (user id), `role`, `iat` and `exp`; lifetime `ACCESS_TOKEN_MINUTES` (default 30). Only HS256 is accepted, so `alg: none` tokens are refused.
 - Secret: `JWT_SECRET` comes from the environment (`.env`, never committed). The backend does not start with a value shorter than 32 characters or one that starts with `change-me`. Generate one with `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`.
+
+## Roles and endpoint guards (DIP-28)
+Two roles: `applicant` and `administrator` (`users.role`). Every protected route depends on `require_roles(...)` from `app/routers/auth.py`:
+| Route | Allowed roles | Without a token | Wrong role |
+|---|---|---|---|
+| `GET /auth/me` | applicant, administrator | 401 | not possible |
+| `GET /admin/users` | administrator | 401 | 403 |
+
+Public routes: `/health`, `/health/db`, `POST /auth/register`, `POST /auth/login`.
+- The role is read from the database on every request, not from the token, so a changed role applies at once and a token cannot claim a role it does not have. Registration always creates an applicant; there is no endpoint that makes an administrator yet (insert one in SQL).
+- To protect a new route: put `Depends(require_roles("administrator"))` (or `require_any_role`) on the route or on its router, as `app/routers/admin.py` does.
+- `tests/backend/test_access_control.py` lists every route of the app and fails if one is neither public nor guarded, then calls each protected route with no token, a bad token and each role. A new router must be added to its `ROUTERS` list.
+
 - Not built yet: refresh tokens, logout and revocation, password reset, e-mail confirmation, rate limiting of login attempts, an endpoint to create administrators.
 
 ## Layout
@@ -64,7 +77,8 @@ Both POST endpoints answer `{access_token, token_type: "bearer", expires_in, use
 | `app/main.py` | FastAPI app, `GET /health` (liveness) and `GET /health/db` (readiness) |
 | `app/config.py` | Settings from environment variables |
 | `app/security.py` | Password hashing and JWT creation and checking |
-| `app/routers/auth.py` | `/auth/register`, `/auth/login`, `/auth/me`, `get_current_user` |
+| `app/routers/auth.py` | `/auth/register`, `/auth/login`, `/auth/me`, `get_current_user`, `require_roles` |
+| `app/routers/admin.py` | `/admin/users`, administrator only |
 | `app/db.py` | Connection pool and the `get_conn` request dependency |
 | `app/repositories/` | Plain SQL access that returns typed Pydantic models |
 | `db/migrations/` | Versioned `.sql` migrations with `-- migrate:up` and `-- migrate:down` parts |

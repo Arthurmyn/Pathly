@@ -120,7 +120,36 @@ def get_current_user(
     return user
 
 
+ROLES = ("applicant", "administrator")
+
+
+def require_roles(*roles: str):
+    """Build a dependency that lets only accounts with one of `roles` through.
+
+    401 if the request has no valid token (from get_current_user), 403 if the account's role is
+    not allowed. The role is read from the database on each request, not from the token, so a
+    changed role applies at once. The allowed roles are kept on the function for the route audit
+    in tests/backend/test_access_control.py.
+    """
+    if not roles or not set(roles) <= set(ROLES):
+        raise ValueError("Roles must be a non-empty subset of %s" % (ROLES,))
+
+    def guard(user: User = Depends(get_current_user)) -> User:
+        if user.role not in roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, detail="Your role cannot do this"
+            )
+        return user
+
+    guard.allowed_roles = frozenset(roles)
+    return guard
+
+
+require_any_role = require_roles(*ROLES)
+require_administrator = require_roles("administrator")
+
+
 @router.get("/me", response_model=User)
-def me(user: User = Depends(get_current_user)) -> User:
+def me(user: User = Depends(require_any_role)) -> User:
     """The signed-in account."""
     return user
