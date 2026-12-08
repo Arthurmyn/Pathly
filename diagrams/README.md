@@ -2,7 +2,7 @@
 
 Editable [Mermaid](https://mermaid.js.org/) sources: `system-context.mmd`, `use-cases.mmd`, `components.mmd`, `erd.mmd`, `activity.mmd` and `sequence.mmd`. They are drafts that match the current project description; review them with the supervisor. Readable SVG and PNG exports are in `docs/img/`.
 
-The entity-relationship diagram shows the planned data model. Only the `universities` table exists in the migrations so far (`src/backend/db/migrations/`).
+The entity-relationship diagram shows the planned data model. The migrations in `src/backend/db/migrations/` create the catalogue tables (`universities`, `sources`, `programmes`, `requirements`, `deadlines`) and the applicant tables (`users`, `applicant_profiles`, `applications`, `eligibility_results`, `roadmaps`, `roadmap_tasks`, `roadmap_task_dependencies`). Verification log, reminders, conversations, messages and knowledge chunks are not created yet.
 
 ## Export to SVG or PNG
 ```

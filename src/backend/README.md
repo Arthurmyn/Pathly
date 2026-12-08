@@ -2,7 +2,7 @@
 
 FastAPI backend on plain PostgreSQL (psycopg 3, versioned SQL migrations, no ORM, no pgvector).
 
-Current state: the runnable skeleton from DIP-22 (health endpoints, a connection pool, the `universities` table with a repository) plus the catalogue schema from DIP-24: `sources`, `programmes`, `requirements` and `deadlines`, with database constraints and tests. The new tables have no repositories or endpoints yet. It is not the MVP.
+Current state: the runnable skeleton from DIP-22 (health endpoints, a connection pool, the `universities` table with a repository) plus the catalogue schema from DIP-24 (`sources`, `programmes`, `requirements`, `deadlines`) and the applicant schema from DIP-25 (`users`, `applicant_profiles`, `applications`, `eligibility_results`, `roadmaps`, `roadmap_tasks`, `roadmap_task_dependencies`), with database constraints and tests. The new tables have no repositories or endpoints yet. It is not the MVP.
 
 ## Catalogue schema (DIP-24)
 | Table | Holds | Rules the database enforces |
@@ -14,6 +14,20 @@ Current state: the runnable skeleton from DIP-22 (health endpoints, a connection
 
 Deleting a programme deletes its requirements and deadlines. A source still used by any of them cannot be deleted.
 Not enforced by the database yet: only a Tier 1 source can make a record Verified. The application's status rules (`effectiveStatus`) apply it when a record is read.
+
+## Applicant schema (DIP-25)
+| Table | Holds | Rules the database enforces |
+|---|---|---|
+| `users` | E-mail and role | Role is `applicant` or `administrator`; the e-mail is stored in lower case and is unique |
+| `applicant_profiles` | One profile per user: degree, field, target level and countries, GPA, language tests and exams (JSONB), work experience, funding, documents | Every answer may be NULL until onboarding finishes; GPA is 0 to 4; enumerated answers take only the values the rules know |
+| `applications` | A programme the applicant prepares for | One per user and programme; a programme with applications cannot be deleted |
+| `eligibility_results` | Latest outcome of each requirement for an application, with the effective record status and the date of evaluation | Outcome is met, not_met, pending or unknown; a record that is not Verified can only give Unknown; one result per requirement and application |
+| `roadmaps` | The current roadmap of an application and the verified deadline its dates count back from | One per application; the deadline is NULL when it is not Verified |
+| `roadmap_tasks` | Title, reason, type, offset in days, date, `asap`, `done`, and the requirement that caused the task | A task marked `asap` has a date; the offset is not negative |
+| `roadmap_task_dependencies` | Which tasks a task waits for | Both tasks belong to the same roadmap; a task does not wait for itself |
+
+Deleting a user deletes their profile, applications, results and roadmaps. Every foreign key has an index (checked by a test).
+Not enforced by the database: that only applicants own applications, and that dependencies have no cycles. The application layer checks these.
 
 ## Layout
 | Path | Content |
