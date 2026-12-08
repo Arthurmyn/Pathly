@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from app.config import get_settings
 from app.db import get_conn
 from app.main import app
-from app.routers import admin, auth
+from app.routers import admin, auth, catalogue
 from app.routers.auth import ROLES, require_roles
 from app.security import create_access_token
 from test_auth import PASSWORD, SECRET, make_settings, register
@@ -19,6 +19,28 @@ PUBLIC = {
     ("POST", "/auth/register"),
     ("POST", "/auth/login"),
 }
+
+
+# DIP-34: create, read, update and delete for the catalogue, all administrator-only.
+CATALOGUE_ROUTES = {
+    ("GET", "/admin/universities"),
+    ("POST", "/admin/universities"),
+    ("GET", "/admin/sources"),
+    ("POST", "/admin/sources"),
+    ("GET", "/admin/programmes"),
+    ("POST", "/admin/programmes"),
+    ("POST", "/admin/programmes/{programme_id}/requirements"),
+    ("POST", "/admin/programmes/{programme_id}/deadlines"),
+}
+for _path, _id in (
+    ("universities", "university"),
+    ("sources", "source"),
+    ("programmes", "programme"),
+    ("requirements", "requirement"),
+    ("deadlines", "deadline"),
+):
+    for _method in ("GET", "PATCH", "DELETE"):
+        CATALOGUE_ROUTES.add((_method, "/admin/%s/{%s_id}" % (_path, _id)))
 
 
 def _guards(dependant):
@@ -34,7 +56,7 @@ def _guards(dependant):
 
 # Every router the app includes. FastAPI keeps included routers lazy, so the audit reads their own
 # route lists; test_the_audit_sees_every_route_in_the_openapi_schema fails if a router is missing.
-ROUTERS = [app.router, auth.router, admin.router]
+ROUTERS = [app.router, auth.router, admin.router, catalogue.router]
 
 
 def _routes():
@@ -77,7 +99,7 @@ def test_the_routes_this_task_protects_are_covered():
         ("GET", "/admin/queue"),
         ("PATCH", "/admin/requirements/{requirement_id}/status"),
         ("GET", "/admin/requirements/{requirement_id}/log"),
-    }
+    } | CATALOGUE_ROUTES
 
 
 @pytest.fixture
@@ -116,10 +138,11 @@ def test_no_token_is_401_wrong_role_is_403_allowed_role_is_200(
     assert call(client, method, path, "not-a-token").status_code == 401
     for role in ROLES:
         status = call(client, method, path, tokens[role]).status_code
-        if "{" in path:
-            # The path is called as written, so an allowed role gets past the guard and is then
-            # refused for the invalid id; what matters here is 403 or not 403. The behaviour of
-            # these routes is tested in test_admin_queue.py.
+        if "{" in path or method != "GET":
+            # The path is called as written and without a body, so an allowed role gets past the
+            # guard and is then refused for the invalid id or body; what matters here is 403 or
+            # not 403. What these routes do is tested in test_admin_queue.py and
+            # test_admin_catalogue.py.
             assert (status == 403) is (role not in allowed), "%s %s as %s" % (method, path, role)
         else:
             assert status == (200 if role in allowed else 403), "%s %s as %s" % (method, path, role)
