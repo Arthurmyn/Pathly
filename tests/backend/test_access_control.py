@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from app.config import get_settings
 from app.db import get_conn
 from app.main import app
-from app.routers import admin, auth, catalogue
+from app.routers import admin, auth, catalogue, programmes
 from app.routers.auth import ROLES, require_roles
 from app.security import create_access_token
 from test_auth import PASSWORD, SECRET, make_settings, register
@@ -18,6 +18,9 @@ PUBLIC = {
     ("GET", "/health/db"),
     ("POST", "/auth/register"),
     ("POST", "/auth/login"),
+    # The public catalogue (DIP-35).
+    ("GET", "/programs"),
+    ("GET", "/programs/{programme_id}"),
 }
 
 
@@ -56,7 +59,7 @@ def _guards(dependant):
 
 # Every router the app includes. FastAPI keeps included routers lazy, so the audit reads their own
 # route lists; test_the_audit_sees_every_route_in_the_openapi_schema fails if a router is missing.
-ROUTERS = [app.router, auth.router, admin.router, catalogue.router]
+ROUTERS = [app.router, auth.router, admin.router, catalogue.router, programmes.router]
 
 
 def _routes():

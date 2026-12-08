@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from app.db import get_conn
+from app.dependencies import get_today
 from app.domain.records import DataStatus
 from app.domain.verification import TransitionError
 from app.repositories.users import User, UserRepository
@@ -28,11 +29,6 @@ router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(requir
 def list_users(conn: psycopg.Connection = Depends(get_conn)) -> List[User]:
     """All accounts (no password hashes). Administrator only."""
     return UserRepository(conn).list_all()
-
-
-def get_today() -> date:
-    """The date the queue and the status changes use. A dependency, so tests can set the day."""
-    return date.today()
 
 
 class QueueStatus(str, Enum):

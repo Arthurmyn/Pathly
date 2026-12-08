@@ -134,6 +134,17 @@ Order of entry: university, source, programme, then its requirements and deadlin
 - **Delete:** a university with programmes, a source in use, a programme with applications or whose requirements have verification history, and a requirement with verification history cannot be deleted (409). Deleting a programme deletes its requirements and deadlines.
 - Not built: verifying deadlines, uploading snapshots (`SourceArchive` is used by the daily job and tests), public read routes, bulk import. `tests/backend/test_admin_catalogue.py` enters a complete programme and covers validation, duplicates, references, the status rules on edit, delete rules and roles.
 
+## Programme catalogue API (DIP-35)
+Public routes (no account), used by the public pages. The OpenAPI schema (`/docs`, `/openapi.json`) is the contract.
+| Route | Does |
+|---|---|
+| `GET /programs?level=&country=&field=&limit=&offset=` | Programmes that match every filter that is given, ordered by university, name, level. `level` is `bachelor`, `master` or `phd` (anything else is 422); `country` is the university's country and `field` the field of study, both ignoring case and surrounding spaces. Each parameter can repeat and its values are alternatives (`country=Kazakhstan&country=United Kingdom` gives both countries); different parameters are combined with AND. The answer has `total` (before paging), `limit`, `offset` and `items` (programme, its university, `requirements_total`, `requirements_verified`) |
+| `GET /programs/{programme_id}` | The programme with all its requirements and deadlines. Each record has `status`, `verified_at`, `valid_until` and its `source` (`url`, `title`, `tier`); 404 for an unknown id |
+
+- `status` is the status **today**, from the same domain rules as the administrator queue (`Requirement.effective_status`): a Verified record past `valid_until` shows Stale, one without a Tier 1 source shows Unverified. `requirements_verified` counts the records that are usable today. `valid_until` is the last valid day.
+- Every record is returned whatever its status, so a reader sees what is not verified; a Missing record has `value: null`. The caller decides what to show as fact.
+- Not built: text search, a route that lists the filter options, filters by format, language or university, and lookup by slug (the demo frontend routes by slug; it is not connected yet). `tests/backend/test_programme_catalogue.py` uses a seven-programme dataset in three countries and checks each filter, their combinations, paging, the status on the validity boundary and that every response validates against its OpenAPI schema (`jsonschema`, a dev dependency). There is no verified pilot dataset in the repository yet (proposal D2: 20 programmes).
+
 ## Freshness job (DIP-31)
 `python -m app.jobs.freshness` runs once a day (the `jobs` service in `docker-compose.yml` loops it every 24 hours; in production use cron). Options: `--today YYYY-MM-DD` runs as if it were that day, `--skip-sources` skips the network part. It needs only `DATABASE_URL`.
 
@@ -174,6 +185,8 @@ Tracing: `requirements.snapshot_id` points to a snapshot of the requirement's ow
 | `app/security.py` | Password hashing and JWT creation and checking |
 | `app/routers/auth.py` | `/auth/register`, `/auth/login`, `/auth/me`, `get_current_user`, `require_roles` |
 | `app/routers/admin.py` | `/admin/users`, `/admin/queue`, `/admin/requirements/{id}/status` and `/log`, administrator only |
+| `app/routers/programmes.py` | Public `GET /programs` and `GET /programs/{id}` |
+| `app/repositories/programmes.py` | Reads for the public catalogue; `records.py` builds the domain records from rows |
 | `app/routers/catalogue.py` | Catalogue CRUD for universities, sources, programmes, requirements and deadlines |
 | `app/services/catalogue.py` | `CatalogueService`: the SQL and the status rules on edit |
 | `app/schemas/catalogue.py` | Request and response models with the validation |
