@@ -116,6 +116,24 @@ All routes are administrator-only (401 without a token, 403 for an applicant; se
 - `value` is only for Unverified (leaving Missing needs it); leave it out to keep the stored value. `valid_until` is only for Verified; the default is 180 days from today.
 - Not built: deadlines (the log has no place for them yet), editing anything but the status, a global audit-log route. `tests/backend/test_admin_queue.py` covers the queues, the filters, the whole life cycle through the API, every refusal and the roles.
 
+## Administrator API: catalogue data (DIP-34)
+With these routes a complete programme is entered without database access. All are administrator-only, answer 404 for an unknown id, 409 for a duplicate or a record others depend on, and 422 for invalid input or a reference to a record that does not exist (nothing is written on an error). Request bodies refuse unknown fields, and the limits repeat the database constraints.
+| Resource | Routes |
+|---|---|
+| Universities | `GET/POST /admin/universities`, `GET/PATCH/DELETE /admin/universities/{id}` |
+| Sources | `GET/POST /admin/sources`, `GET/PATCH/DELETE /admin/sources/{id}` |
+| Programmes | `GET/POST /admin/programmes` (`?university_id=`), `GET/PATCH/DELETE /admin/programmes/{id}`; the GET of one returns its requirements and deadlines |
+| Requirements | `POST /admin/programmes/{id}/requirements`, `GET/PATCH/DELETE /admin/requirements/{id}` |
+| Deadlines | `POST /admin/programmes/{id}/deadlines`, `GET/PATCH/DELETE /admin/deadlines/{id}` |
+
+Order of entry: university, source, programme, then its requirements and deadlines (each names a source). Then verify the requirements with `PATCH /admin/requirements/{id}/status` (DIP-33).
+- **Status.** A new requirement or deadline is Unverified when it has a value (a date) and Missing when it has none; it is never created Verified, because that needs a Tier 1 source and an archived snapshot. `status` cannot be sent.
+- **Editing what a record says** (a requirement's value, operator, kind, test, section minimum or source; a deadline's date, operator, kind or source) takes away its verification: the record becomes Unverified (Missing if the value is removed) and its dates, snapshot, conflict note and changed-source flag are cleared. The move must be an allowed transition, so a Verified record cannot lose its value directly (409: change the status first). For a requirement the move is written to `verification_log` with a note that names the edited fields; deadlines have no log yet. Editing only the label, pathway or unit changes no status, and writing the same value again is not an edit.
+- **Requirement values:** `gte`/`lte` take a non-negative number (a GPA threshold is 0 to 4), `in` a non-empty list of strings or numbers, `eq` one string, number or boolean; a language requirement names its test (`ielts` or `toefl`) and only IELTS has `section_min` (0 to 9, one decimal). A PATCH is validated as a whole with the stored fields.
+- **Sources:** the title can always change; the URL and the tier only while no requirement, deadline, snapshot or passage uses the source (409 otherwise: add a new source).
+- **Delete:** a university with programmes, a source in use, a programme with applications or whose requirements have verification history, and a requirement with verification history cannot be deleted (409). Deleting a programme deletes its requirements and deadlines.
+- Not built: verifying deadlines, uploading snapshots (`SourceArchive` is used by the daily job and tests), public read routes, bulk import. `tests/backend/test_admin_catalogue.py` enters a complete programme and covers validation, duplicates, references, the status rules on edit, delete rules and roles.
+
 ## Freshness job (DIP-31)
 `python -m app.jobs.freshness` runs once a day (the `jobs` service in `docker-compose.yml` loops it every 24 hours; in production use cron). Options: `--today YYYY-MM-DD` runs as if it were that day, `--skip-sources` skips the network part. It needs only `DATABASE_URL`.
 
@@ -156,6 +174,9 @@ Tracing: `requirements.snapshot_id` points to a snapshot of the requirement's ow
 | `app/security.py` | Password hashing and JWT creation and checking |
 | `app/routers/auth.py` | `/auth/register`, `/auth/login`, `/auth/me`, `get_current_user`, `require_roles` |
 | `app/routers/admin.py` | `/admin/users`, `/admin/queue`, `/admin/requirements/{id}/status` and `/log`, administrator only |
+| `app/routers/catalogue.py` | Catalogue CRUD for universities, sources, programmes, requirements and deadlines |
+| `app/services/catalogue.py` | `CatalogueService`: the SQL and the status rules on edit |
+| `app/schemas/catalogue.py` | Request and response models with the validation |
 | `app/repositories/verification_queue.py` | Reads for the queue and the history of one requirement |
 | `app/db.py` | Connection pool and the `get_conn` request dependency |
 | `app/repositories/` | Plain SQL access that returns typed Pydantic models |
