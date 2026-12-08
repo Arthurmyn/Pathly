@@ -11,9 +11,14 @@ erDiagram
   SOURCES ||--o{ DEADLINES : supports
   REQUIREMENTS ||--o{ VERIFICATION_LOG : "changes recorded in"
   REQUIREMENTS ||--o{ ROADMAP_TASKS : "causes gap task"
-  APPLICATIONS ||--o{ ROADMAP_TASKS : contains
+  REQUIREMENTS ||--o{ ELIGIBILITY_RESULTS : "evaluated in"
+  APPLICATIONS ||--o{ ELIGIBILITY_RESULTS : has
+  APPLICATIONS ||--o| ROADMAPS : has
+  DEADLINES |o--o{ ROADMAPS : "dates counted from"
+  ROADMAPS ||--o{ ROADMAP_TASKS : contains
   APPLICATIONS ||--o{ REMINDERS : schedules
-  ROADMAP_TASKS ||--o{ ROADMAP_TASKS : "depends on"
+  ROADMAP_TASKS ||--o{ ROADMAP_TASK_DEPENDENCIES : "waits for"
+  ROADMAP_TASKS ||--o{ ROADMAP_TASK_DEPENDENCIES : "is needed by"
   CONVERSATIONS ||--o{ MESSAGES : contains
   SOURCES ||--o{ KNOWLEDGE_CHUNKS : "text taken from"
   PROGRAMMES ||--o{ KNOWLEDGE_CHUNKS : describes
@@ -29,7 +34,7 @@ erDiagram
     text current_degree
     text field
     text target_level
-    text target_countries
+    text target_countries "array; empty means any"
     numeric gpa
     jsonb language_tests
     jsonb exams
@@ -37,6 +42,7 @@ erDiagram
     text work_field
     text funding
     boolean documents_ready
+    timestamptz updated_at
   }
   UNIVERSITIES {
     bigint id PK
@@ -100,16 +106,37 @@ erDiagram
     boolean enrolled
     timestamptz created_at
   }
-  ROADMAP_TASKS {
+  ELIGIBILITY_RESULTS {
     bigint id PK
     bigint application_id FK
+    bigint requirement_id FK
+    text outcome "met not_met pending unknown"
+    text status "effective status; not verified means unknown"
+    text explanation
+    date evaluated_on
+  }
+  ROADMAPS {
+    bigint id PK
+    bigint application_id FK "one per application"
+    bigint deadline_id FK "null when deadline is not verified"
+    date generated_on
+  }
+  ROADMAP_TASKS {
+    bigint id PK
+    bigint roadmap_id FK
     bigint gap_requirement_id FK
-    bigint depends_on_id FK
     text title
+    text reason
     text type "action verify submit"
     int offset_days
     date due_date "null when deadline is not verified"
+    boolean asap
     boolean done
+  }
+  ROADMAP_TASK_DEPENDENCIES {
+    bigint task_id PK, FK
+    bigint depends_on_id PK, FK
+    bigint roadmap_id "both tasks in the same roadmap"
   }
   REMINDERS {
     bigint id PK
