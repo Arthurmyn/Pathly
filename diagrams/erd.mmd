@@ -21,7 +21,8 @@ erDiagram
   ROADMAP_TASKS ||--o{ ROADMAP_TASK_DEPENDENCIES : "is needed by"
   CONVERSATIONS ||--o{ MESSAGES : contains
   SOURCES ||--o{ KNOWLEDGE_CHUNKS : "text taken from"
-  PROGRAMMES ||--o{ KNOWLEDGE_CHUNKS : describes
+  PROGRAMMES |o--o{ KNOWLEDGE_CHUNKS : describes
+  REQUIREMENTS |o--o{ KNOWLEDGE_CHUNKS : "explained by"
 
   USERS {
     bigint id PK
@@ -96,7 +97,7 @@ erDiagram
     bigint admin_id FK
     text from_status
     text to_status
-    text note
+    text note "optional"
     timestamptz at
   }
   APPLICATIONS {
@@ -160,8 +161,11 @@ erDiagram
   }
   KNOWLEDGE_CHUNKS {
     bigint id PK
-    bigint programme_id FK
     bigint source_id FK
+    bigint programme_id FK "optional"
+    bigint requirement_id FK "optional, of the same programme"
     text body "plain text, no embeddings"
-    text status
+    text status "only verified chunks are used"
+    tsvector search "generated from body, GIN index"
+    timestamptz created_at
   }
