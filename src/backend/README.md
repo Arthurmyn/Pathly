@@ -156,6 +156,14 @@ Public routes (no account), used by the public pages. The OpenAPI schema (`/docs
 Outcomes are `met`, `not_met`, `pending` (a planned test or exam) and `unknown`. `exists` and `before` are engine operators only: the `requirements` table stores `gte`, `lte`, `eq` and `in`, and no profile field holds a date yet.
 This engine is **not wired into the API yet**. The profile API (DIP-36) still uses `app/domain/eligibility.py`, which deliberately never converts a GPA scale or a language test; switching is a separate decision because the outcomes change (see the PR notes). The concordance table is the commonly published one and has not been checked against an official source. Tests: `tests/backend/test_matching_operators.py` (every operator, conversions, table) and `tests/backend/test_matching_engine.py` (each step and kind, boundaries, purity).
 
+### Matching engine tests (DIP-38)
+`tests/backend/test_matching_catalogue.py` holds the test catalogue T1 to T15 (described in [docs/evaluation.md](../../docs/evaluation.md), section 9.5), boundary tests and property tests. The main property: no record that is not Verified on the day (Unverified, Stale, Missing, Conflict, or stored as Verified with a Tier 2 or Tier 3 source, without a source, or past its validity date) gives Met, for any kind, operator, stored value or profile. It is checked on a full grid and on 3,000 seeded random profiles, without a property-testing library. The engine tests need no database. Line coverage of the engine, with a 90% gate:
+```
+cd src/backend
+pytest ../../tests/backend/test_matching_catalogue.py ../../tests/backend/test_matching_engine.py \
+  ../../tests/backend/test_matching_operators.py --cov=app.domain.matching --cov-report=term-missing --cov-fail-under=90
+```
+
 ## Freshness job (DIP-31)
 `python -m app.jobs.freshness` runs once a day (the `jobs` service in `docker-compose.yml` loops it every 24 hours; in production use cron). Options: `--today YYYY-MM-DD` runs as if it were that day, `--skip-sources` skips the network part. It needs only `DATABASE_URL`.
 
