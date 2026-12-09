@@ -147,6 +147,16 @@ def _decide(operator: Operator, actual: Any, required: Any) -> str:
 _Result = Tuple[str, str, Any, Optional[str]]  # outcome, explanation, actual, normalisation note
 
 
+def _stored_number(value: Any) -> float:
+    """A number stored on the requirement. Text, a list or yes/no is bad data: OperatorError."""
+    if isinstance(value, bool):
+        raise OperatorError("The required value %r is not a number" % (value,))
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        raise OperatorError("The required value %r is not a number" % (value,)) from None
+
+
 def _need(why: str) -> _Result:
     return UNKNOWN, why, None, None
 
@@ -171,7 +181,7 @@ def _gpa(profile: Profile, req: Requirement, op: Operator) -> _Result:
             number(profile.gpa_scale),
         )
     # 4. operator, 5. explanation
-    outcome = _decide(op, gpa, float(req.value))
+    outcome = _decide(op, gpa, _stored_number(req.value))
     return outcome, explain("GPA", op, outcome == MET, gpa, req.value, note), gpa, note
 
 
@@ -206,7 +216,7 @@ def _work(profile: Profile, req: Requirement, op: Operator) -> _Result:
     # 3. normalisation: only relevant experience counts
     counted = 0 if profile.work_field == "other" else profile.work_years
     note = "work outside a related field is not counted" if profile.work_field == "other" else None
-    outcome = _decide(op, counted, float(req.value))
+    outcome = _decide(op, counted, _stored_number(req.value))
     text = "You have %s relevant year(s), the minimum is %s." % (number(counted), number(req.value))
     if outcome == NOT_MET and note:
         text += " Work outside a related field is not counted."
@@ -230,7 +240,7 @@ def _documents(profile: Profile, req: Requirement, op: Operator) -> _Result:
 
 def _language(profile: Profile, req: Requirement, op: Operator) -> _Result:
     test = req.test
-    required = float(req.value)
+    required = _stored_number(req.value)
     direct = profile.language.get(test)
     candidates: List[_Result] = []
     if direct is not None and direct.score is not None:
@@ -257,7 +267,7 @@ def _language_direct(direct, req: Requirement, op: Operator, test: str, required
     name = "%s score" % test.upper()
     if outcome == NOT_MET or req.section_min is None:
         return outcome, explain(name, op, outcome == MET, score, required), score, None
-    section_min = float(req.section_min)
+    section_min = _stored_number(req.section_min)
     parts = [direct.sections.get(s) for s in SECTIONS]
     if any(p is None for p in parts):
         return UNKNOWN, (
@@ -304,6 +314,11 @@ def _language_alternative(
                 "Your %s is below %d, the TOEFL score that matches the required IELTS %s."
                 % (mine, needed[0], number(required))
             ), score, note  # fmt: skip
+        if band is None:  # not a whole TOEFL score, or above 120: no row of the table holds it
+            return UNKNOWN, (
+                "Your %s is not on the equivalence table, so it cannot be compared with IELTS."
+                % mine
+            ), None, None  # fmt: skip
         if req.section_min is not None:
             return UNKNOWN, (
                 "Your %s matches the required IELTS %s overall, but the section minimum %s "
