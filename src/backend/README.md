@@ -145,6 +145,17 @@ Public routes (no account), used by the public pages. The OpenAPI schema (`/docs
 - Every record is returned whatever its status, so a reader sees what is not verified; a Missing record has `value: null`. The caller decides what to show as fact.
 - Not built: text search, a route that lists the filter options, filters by format, language or university, and lookup by slug (the demo frontend routes by slug; it is not connected yet). `tests/backend/test_programme_catalogue.py` uses a seven-programme dataset in three countries and checks each filter, their combinations, paging, the status on the validity boundary and that every response validates against its OpenAPI schema (`jsonschema`, a dev dependency). There is no verified pilot dataset in the repository yet (proposal D2: 20 programmes).
 
+## Matching engine core (DIP-37)
+`app/domain/matching/` is a pure Python package (no FastAPI, no database, no clock; a test reads its imports to keep it so). `evaluate(profile, requirement, today)` returns a `Match` (`outcome`, `status`, `explanation`, and the `operator`, `required`, `actual` and `normalisation` it used). The steps follow section 2.10.1 of the proposal as the task names them (the full text is not in the repository):
+1. **Status check**: a record that is not Verified today (Stale, Missing, Conflict, Unverified, or Verified without a Tier 1 source) is Unknown with the reason; the profile is not read.
+2. **Profile value check**: a value missing from the profile is Unknown and says what to enter.
+3. **Normalisation** (`normalise.py`): a GPA on another scale is converted to 4.0 (linear, `gpa / scale * 4`, rounded half up to two decimals; a GPA outside its scale is Unknown); IELTS and TOEFL iBT are alternatives through a concordance table (IELTS 6.5 is TOEFL 79 to 93, and so on from 5.0 to 9.0). Either test can satisfy the requirement; a TOEFL score against an IELTS requirement is exact, an IELTS band against a TOEFL requirement is Unknown when the required score falls inside the band's range; a section minimum cannot be checked from TOEFL. Work outside a related field counts as zero years. A result that rests on a conversion names it in `normalisation` and in the explanation.
+4. **Operator evaluation** (`operators.py`, `apply`): `gte` at least, `lte` at most, `eq` equals (text ignores case), `in` one of, `exists` is present, `before` strictly before a date. On a collection (the exams of a profile) `eq` means contains and `in` contains any. Values that cannot be compared raise `OperatorError`, which the engine turns into Unknown instead of a crash.
+5. **Explanation**: a sentence with the numbers used, for example `Your GPA 3.6 (converted from 4.5 on a 5-point scale, linear conversion to 4.0) is at least 3.5.`
+
+Outcomes are `met`, `not_met`, `pending` (a planned test or exam) and `unknown`. `exists` and `before` are engine operators only: the `requirements` table stores `gte`, `lte`, `eq` and `in`, and no profile field holds a date yet.
+This engine is **not wired into the API yet**. The profile API (DIP-36) still uses `app/domain/eligibility.py`, which deliberately never converts a GPA scale or a language test; switching is a separate decision because the outcomes change (see the PR notes). The concordance table is the commonly published one and has not been checked against an official source. Tests: `tests/backend/test_matching_operators.py` (every operator, conversions, table) and `tests/backend/test_matching_engine.py` (each step and kind, boundaries, purity).
+
 ## Freshness job (DIP-31)
 `python -m app.jobs.freshness` runs once a day (the `jobs` service in `docker-compose.yml` loops it every 24 hours; in production use cron). Options: `--today YYYY-MM-DD` runs as if it were that day, `--skip-sources` skips the network part. It needs only `DATABASE_URL`.
 
@@ -197,6 +208,7 @@ In the same transaction PUT recomputes `eligibility_results` for every applicati
 | `app/jobs/freshness.py` | Daily job: expiry to Stale and source change flags (`python -m app.jobs.freshness`) |
 | `app/jobs/fetch.py` | Safe page download for the source check |
 | `app/services/source_archive.py` | `SourceArchive`: snapshots of source pages and the evidence behind a requirement |
+| `app/domain/matching/` | Matching engine: operators, normalisation, evaluation steps and explanations |
 | `app/domain/eligibility.py` | Eligibility rules (port of the frontend rules) |
 | `app/schemas/profile.py`, `app/repositories/profiles.py`, `app/routers/profile.py` | Profile API: validation, storage, `GET`/`PUT /profile` |
 | `app/services/eligibility.py` | Recomputes `eligibility_results` for a user's applications |
