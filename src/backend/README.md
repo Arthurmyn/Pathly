@@ -173,6 +173,16 @@ pytest ../../tests/backend/test_matching_catalogue.py ../../tests/backend/test_m
 - The report is computed on request and writes nothing. It does not read `eligibility_results`, which `PUT /profile` still fills with the older rules of `app/domain/eligibility.py` (they do not convert a GPA scale or a language test), so for a profile on another GPA scale the stored copy can differ from the report. There is no endpoint yet that creates an application.
 - Tests: `tests/backend/test_eligibility_endpoint.py` (every status and kind, boundaries, grouping, access, the OpenAPI schema) and `tests/backend/test_eligibility_summary.py` (rule, value and verification texts, reasons, summary).
 
+## Roadmap generator (DIP-40)
+`app/domain/roadmap.py` is pure Python (no database, no web framework, no clock). `generate(gaps, deadlines, today)` takes one `GapInput` per requirement (`GapInput.of(requirement_id, requirement, match, profile_has_value)` builds it from a matching result) and the programme's deadlines by kind, and returns a `Roadmap` of ordered `Task`s.
+- **Tasks from gaps.** Met gives no task. Not met gives the tasks that close the gap: register, take and send a language test; register for and take an exam; ask admissions about a GPA or a degree; gain work experience. Pending skips the registration. Unknown gives one `verify` task: "Verify with the university" when the record is not Verified, "Confirm and add to your profile" or "Confirm the details of your result" when the record is Verified.
+- **Standard documents.** Passport, transcript, recommendation letters, CV, motivation letter and translations are always added, followed by a check of the whole package that waits for all of them. A "documents ready" gap points to that check. The submission task waits for every task on the application deadline.
+- **Dates.** A task is dated its deadline minus `offset_days`. Document tasks count back from the `documents` deadline if there is one, and every other task from the `application` deadline. A date that has already passed becomes today (`asap`). If the deadline is not Verified on the day (Unverified, Stale, Missing, Conflict, a Tier 2 or 3 source, expired), is not stored, or has passed, no date is invented: `due_date` is `None`, `date_status` is `to_verify`, and a "Verify the ... deadline" task comes first.
+- **Order.** Topological sort. Among the tasks that are ready, the earlier due date goes first, then the larger offset, then the key. A cycle raises `CycleError` naming the tasks in it. A dependency on a task that is not in the plan, or a duplicate key, raises `RoadmapError`.
+- **Check.** `check_plan(tasks, deadline_dates)` raises `DeadlineViolation`, listing every problem, when a task is dated after its own deadline or before a task it waits for. A task on the deadline day is accepted, and dates still to be verified are not checked. `generate` runs this check on its own result.
+
+Not built yet: saving to `roadmaps`, `roadmap_tasks` and `roadmap_task_dependencies`, and an endpoint. Tests: `tests/backend/test_roadmap_generator.py` covers tasks per gap, dates, ordering, cycles, deadline violations, and 500 seeded random plans.
+
 ## Freshness job (DIP-31)
 `python -m app.jobs.freshness` runs once a day (the `jobs` service in `docker-compose.yml` loops it every 24 hours; in production use cron). Options: `--today YYYY-MM-DD` runs as if it were that day, `--skip-sources` skips the network part. It needs only `DATABASE_URL`.
 
@@ -225,6 +235,7 @@ In the same transaction PUT recomputes `eligibility_results` for every applicati
 | `app/jobs/freshness.py` | Daily job: expiry to Stale and source change flags (`python -m app.jobs.freshness`) |
 | `app/jobs/fetch.py` | Safe page download for the source check |
 | `app/services/source_archive.py` | `SourceArchive`: snapshots of source pages and the evidence behind a requirement |
+| `app/domain/roadmap.py` | Roadmap generator: tasks from gaps, dates from deadlines, topological order and the deadline check |
 | `app/domain/matching/` | Matching engine: operators, normalisation, evaluation steps and explanations; `describe.py` and `summary.py` for the eligibility report |
 | `app/routers/applications.py` | `GET /applications/{id}/eligibility` |
 | `app/services/eligibility_report.py` | Builds the eligibility report from the profile and the programme's records |
