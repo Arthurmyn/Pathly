@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from app.config import get_settings
 from app.db import get_conn
 from app.main import app
-from app.routers import admin, auth, catalogue, profile, programmes
+from app.routers import admin, applications, auth, catalogue, profile, programmes
 from app.routers.auth import ROLES, require_roles
 from app.security import create_access_token
 from test_auth import PASSWORD, SECRET, make_settings, register
@@ -66,6 +66,7 @@ ROUTERS = [
     catalogue.router,
     programmes.router,
     profile.router,
+    applications.router,
 ]
 
 
@@ -112,6 +113,8 @@ def test_the_routes_this_task_protects_are_covered():
         # DIP-36: the applicant's own profile.
         ("GET", "/profile"),
         ("PUT", "/profile"),
+        # DIP-39: the applicant's own application.
+        ("GET", "/applications/{application_id}/eligibility"),
     } | CATALOGUE_ROUTES
 
 

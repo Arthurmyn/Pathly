@@ -164,6 +164,15 @@ pytest ../../tests/backend/test_matching_catalogue.py ../../tests/backend/test_m
   ../../tests/backend/test_matching_operators.py --cov=app.domain.matching --cov-report=term-missing --cov-fail-under=90
 ```
 
+## Eligibility report (DIP-39)
+`GET /applications/{application_id}/eligibility[?pathway=]` is for the applicant who owns the application (403 for an administrator, 401 without a token, 404 for an unknown id or another applicant's application). It runs the matching engine (`app/domain/matching/`) now, on the stored profile and the programme's records as they are today, and answers with `results` and a `summary` (`app/services/eligibility_report.py`, schemas in `app/schemas/eligibility.py`).
+- Every **result** has: `outcome` (`met`, `not_met`, `pending` for a planned test or exam, `unknown`), `rule` (what the requirement asks, in words), `applicant_value` (what the profile says, or `Not in your profile yet.`), `source` (url, title, tier), `verification` (`status` today, `verified_at`, `valid_until` and a `text` that is always present, also for a record that was never verified), plus `explanation`, `gap_reason`, and the `required` and `compared_value` (after a GPA or test conversion, with `normalisation`). A test checks all four items on every result for every status.
+- **Unknown is never merged into Met.** A requirement whose record is not Verified today (Stale, Unverified, Missing, Conflict, or Verified past `valid_until`) is `unknown` whatever the profile says; a value missing from the profile is `unknown`. The summary counts `met`, `not_met`, `pending` and `unknown` separately and they add up to `total`; `all_met` is true only when there is at least one requirement and all are met.
+- **Gaps** (everything that is not Met) are grouped by `gap_reason`, in this order: `requirement_not_met`, `planned_not_taken`, `profile_value_missing`, `cannot_compare` (the profile has a value that cannot be compared, for example a TOEFL score for a section minimum), `record_conflict`, `record_stale`, `record_unverified`, `record_missing`. Each group has a title, what to do, the counts per outcome and its requirements. The reason is derived from the outcome, the record's status today and whether the profile holds the value (`app/domain/matching/summary.py`).
+- The summary counts all pathways of the programme together; `?pathway=` restricts the report to one.
+- The report is computed on request and writes nothing. It does not read `eligibility_results`, which `PUT /profile` still fills with the older rules of `app/domain/eligibility.py` (they do not convert a GPA scale or a language test), so for a profile on another GPA scale the stored copy can differ from the report. There is no endpoint yet that creates an application.
+- Tests: `tests/backend/test_eligibility_endpoint.py` (every status and kind, boundaries, grouping, access, the OpenAPI schema) and `tests/backend/test_eligibility_summary.py` (rule, value and verification texts, reasons, summary).
+
 ## Freshness job (DIP-31)
 `python -m app.jobs.freshness` runs once a day (the `jobs` service in `docker-compose.yml` loops it every 24 hours; in production use cron). Options: `--today YYYY-MM-DD` runs as if it were that day, `--skip-sources` skips the network part. It needs only `DATABASE_URL`.
 
@@ -216,7 +225,9 @@ In the same transaction PUT recomputes `eligibility_results` for every applicati
 | `app/jobs/freshness.py` | Daily job: expiry to Stale and source change flags (`python -m app.jobs.freshness`) |
 | `app/jobs/fetch.py` | Safe page download for the source check |
 | `app/services/source_archive.py` | `SourceArchive`: snapshots of source pages and the evidence behind a requirement |
-| `app/domain/matching/` | Matching engine: operators, normalisation, evaluation steps and explanations |
+| `app/domain/matching/` | Matching engine: operators, normalisation, evaluation steps and explanations; `describe.py` and `summary.py` for the eligibility report |
+| `app/routers/applications.py` | `GET /applications/{id}/eligibility` |
+| `app/services/eligibility_report.py` | Builds the eligibility report from the profile and the programme's records |
 | `app/domain/eligibility.py` | Eligibility rules (port of the frontend rules) |
 | `app/schemas/profile.py`, `app/repositories/profiles.py`, `app/routers/profile.py` | Profile API: validation, storage, `GET`/`PUT /profile` |
 | `app/services/eligibility.py` | Recomputes `eligibility_results` for a user's applications |
