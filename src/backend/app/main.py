@@ -1,12 +1,14 @@
 from contextlib import asynccontextmanager
+from typing import List
 
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.config import get_settings
+from app.config import cors_origins, get_settings
 from app.db import close_pool, get_conn, open_pool
 from app.routers import admin, applications, auth, catalogue, profile, programmes
 
@@ -27,6 +29,23 @@ app = FastAPI(
     description="Verified admission requirements, eligibility analysis and roadmaps.",
     lifespan=lifespan,
 )
+
+
+def allow_origins(app: FastAPI, origins: List[str]) -> None:
+    """Let the frontend on another host (Vercel) call the API. Tokens travel in the
+    Authorization header, not in cookies, so credentials are not allowed."""
+    if origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=origins,
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+            allow_headers=["Authorization", "Content-Type"],
+            allow_credentials=False,
+            max_age=600,
+        )
+
+
+allow_origins(app, cors_origins())
 app.include_router(auth.router)
 app.include_router(admin.router)
 app.include_router(catalogue.router)

@@ -1,4 +1,6 @@
+import os
 from functools import lru_cache
+from typing import List
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -30,3 +32,21 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def cors_origins() -> List[str]:
+    """Browser origins allowed to call the API, from CORS_ORIGINS (comma-separated).
+
+    Read separately from Settings because the middleware is set up when the module is imported,
+    before the database settings are needed. Empty means no cross-origin access, which is right
+    for local use behind the same host. A wildcard is refused: list the frontend's origins.
+    """
+    origins = [o.strip().rstrip("/") for o in os.environ.get("CORS_ORIGINS", "").split(",")]
+    origins = [o for o in origins if o]
+    for origin in origins:
+        if not origin.startswith(_ALLOWED_ORIGIN_PREFIXES):
+            raise ValueError("CORS_ORIGINS takes https or localhost origins, not %r" % origin)
+    return origins
+
+
+_ALLOWED_ORIGIN_PREFIXES = ("https://", "http://localhost", "http://127.0.0.1")

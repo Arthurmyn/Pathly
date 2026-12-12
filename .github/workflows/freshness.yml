@@ -1,0 +1,33 @@
+# Daily freshness job (DIP-31) against the hosted database (Neon): Verified records past their
+# validity become Stale and records whose source page changed are flagged.
+# Needs the repository secret DATABASE_URL (Settings > Secrets and variables > Actions).
+name: Freshness job
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # 03:00 UTC, 08:00 in Astana
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: freshness
+  cancel-in-progress: false
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the backend
+        run: pip install ./src/backend
+      - name: Run the job
+        working-directory: src/backend
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python -m app.jobs.freshness

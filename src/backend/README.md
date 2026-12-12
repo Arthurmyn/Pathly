@@ -269,6 +269,9 @@ This starts PostgreSQL, applies the migrations with [dbmate](https://github.com/
 
 Stop with `docker compose down` (add `-v` to delete the database volume).
 
+## Hosted deployment (Render and Neon)
+The hosted API runs on Render and the database on Neon; see [docs/deployment.md](../../docs/deployment.md). The image's entry point is `start.sh`. It listens on `PORT` (Render sets it; 8000 otherwise). With `RUN_MIGRATIONS=1` it first applies pending migrations with dbmate, which is built into the image, and does not start the app if they fail. `CORS_ORIGINS` lists the frontend origins allowed to call the API, comma-separated, `https://` or `http://localhost` only. When it is empty, no cross-origin access is allowed. The connection pool checks each connection before use, because Neon closes idle connections when it suspends.
+
 ## Run on your machine
 ```
 cd src/backend

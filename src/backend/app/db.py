@@ -15,6 +15,9 @@ def open_pool(url: str, min_size: int = 1, max_size: int = 5) -> ConnectionPool:
         min_size=min_size,
         max_size=max_size,
         kwargs={"row_factory": dict_row},
+        # A hosted database (Neon) closes idle connections when it suspends; check a connection
+        # before lending it, so a closed one is replaced instead of failing the request.
+        check=ConnectionPool.check_connection,
         open=False,
     )
     _pool.open(wait=False)

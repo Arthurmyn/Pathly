@@ -10,6 +10,7 @@
 | [technology-comparison.md](technology-comparison.md) | Technology comparison: alternatives for four key decisions |
 | [decisions/ADR-0001-tech-stack.md](decisions/ADR-0001-tech-stack.md) | Architectural decision: technology stack |
 | [evaluation.md](evaluation.md) | Evaluation plan |
+| [deployment.md](deployment.md) | Hosting: backend on Render, database on Neon, daily job on GitHub Actions |
 | [project_management.md](project_management.md) | Project management and risks |
 | [supervisor_feedback.md](supervisor_feedback.md) | Supervisor feedback and decisions |
 | [CONTRIBUTION_LOG.md](CONTRIBUTION_LOG.md) | Contribution log |

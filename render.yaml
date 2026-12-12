@@ -1,0 +1,30 @@
+# Render Blueprint: the backend API. The database is on Neon, not on Render.
+# Set up once in the Render dashboard: New > Blueprint > this repository. Secrets are entered
+# there (sync: false) and never committed. See docs/deployment.md.
+services:
+  - type: web
+    name: pathly-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerContext: ./src/backend
+    dockerfilePath: ./src/backend/Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - src/backend/**
+    envVars:
+      # Neon connection string, direct (host without "-pooler"), with sslmode=require.
+      - key: DATABASE_URL
+        sync: false
+      # Signing key of the access tokens; Render generates a random value once.
+      - key: JWT_SECRET
+        generateValue: true
+      # Apply pending migrations on start (start.sh).
+      - key: RUN_MIGRATIONS
+        value: "1"
+      # The frontend's origin, e.g. https://pathly.vercel.app (comma-separated if several).
+      - key: CORS_ORIGINS
+        sync: false
