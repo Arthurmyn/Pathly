@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { formatDate } from "@/lib/dates";
 import { evaluateProgram, summarize } from "@/lib/eligibility";
-import { getProgram, getUniversity, LEVEL_LABEL } from "@/lib/mock-data";
+import { getProgram, getUniversity, LEVEL_LABEL } from "@/lib/catalogue";
 import { effectiveStatus } from "@/lib/status";
 import { useAppState } from "./app-state";
 import { DeadlineLine } from "./deadline-line";
@@ -65,7 +65,7 @@ export function ApplicationView({ slug }: { slug: string }) {
         {!hasProfile ? (
           <EmptyState
             title="Add your profile to see your results"
-            action={<div className="flex gap-2"><LinkButton href="/app/profile">Edit my profile</LinkButton><button type="button" onClick={state.loadSampleProfile} className="rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold hover:bg-surface-2">Use a sample profile</button></div>}
+            action={<LinkButton href="/app/profile">Edit my profile</LinkButton>}
           >
             Without a profile every requirement is Unknown, so there is nothing to plan yet.
           </EmptyState>

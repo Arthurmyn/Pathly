@@ -47,7 +47,7 @@ export function SpecialitiesBrowser() {
       </div>
 
       <div className="mt-5 grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
-        <aside aria-label="Speciality filters" className={`${showFilters ? "block" : "hidden"} self-start rounded-[20px] border border-line bg-surface px-5 py-2 shadow-[var(--shadow)] lg:block`}>
+        <aside aria-label="Speciality filters" className={`${showFilters ? "block" : "hidden"} self-start rounded-[20px] lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:overscroll-contain border border-line bg-surface px-5 py-2 shadow-[var(--shadow)] lg:block`}>
           <div className="flex items-center justify-between py-3">
             <h2 className="font-semibold">Filters</h2>
             {active || query ? <button type="button" onClick={reset} className="text-sm font-medium text-primary hover:underline">Clear filters</button> : null}

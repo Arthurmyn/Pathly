@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { formatDate } from "@/lib/dates";
 import { describeRequired } from "@/lib/eligibility";
-import { getProgram } from "@/lib/mock-data";
+import { getProgram } from "@/lib/catalogue";
 import { effectiveStatus, STATUS_HELP } from "@/lib/status";
 import { Select } from "./form-controls";
 import type { Requirement, SourceTier } from "@/lib/types";

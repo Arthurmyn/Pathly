@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { daysBetween, formatDate } from "@/lib/dates";
 import { evaluateProgram } from "@/lib/eligibility";
-import { getProgram } from "@/lib/mock-data";
+import { getProgram } from "@/lib/catalogue";
 import { completeness } from "@/lib/profile-fields";
 import { generateRoadmap } from "@/lib/roadmap";
 import { effectiveStatus } from "@/lib/status";

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { programs } from "@/lib/mock-data";
+import { programs } from "@/lib/catalogue";
 import { useSettingsQuery } from "@/lib/search-store";
 import { REMINDER_DAY_OPTIONS } from "@/lib/settings";
 import type { DegreeLevel } from "@/lib/types";

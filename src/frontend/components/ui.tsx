@@ -63,15 +63,6 @@ export function EmptyState({ title, children, action }: { title: string; childre
   );
 }
 
-/** Reminder that all data in the demo is invented. */
-export function IllustrativeNote() {
-  return (
-    <p className="text-xs text-muted">
-      Illustrative data: universities, programmes and sources are invented for this demo.
-    </p>
-  );
-}
-
 export function Tag({ children }: { children: ReactNode }) {
   return <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-medium text-muted">{children}</span>;
 }

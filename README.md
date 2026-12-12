@@ -4,7 +4,7 @@ Diploma project, Astana IT University (AITU), Software Engineering. Working titl
 
 Pathly turns an applicant's profile and goals into a verified, explainable and actionable admission pathway. Every requirement and deadline carries its source and an absolute verification date, eligibility is computed by deterministic rules, and the AI advisor (planned) answers only from verified records. Pathly does not submit applications: the applicant submits on the official website of the university or scholarship.
 
-Demo (invented data): <https://stepup.website>
+Demo: <https://stepup.website> (the Bolashak university list and specialities; programmes appear once their verified data is loaded)
 
 ## Problem statement
 Applicants to Bachelor's, Master's and Doctoral programmes in Kazakhstan and abroad collect requirements from many sources: university websites, the national testing organisation, scholarship portals such as Bolashak, language test providers and informal channels. Requirements differ by country, university, degree and admission pathway, and they change over time. Applicants cannot easily check whether they meet a requirement, what they are missing, what to do next and by when, and it is often unclear whether a piece of information is still valid or has been verified.
@@ -33,10 +33,10 @@ Supervisor: Altynbek Seitenov. The allocation follows section 10.2 of the propos
 **Out of scope**: payments, live classes, community features, a mobile app, automatic scraping of university websites, document upload, and mentor, teacher and supervisor dashboards (future extension). The platform does not replace official application systems.
 
 **Status on 24 Oct 2026 (pre-defense preparation):**
-- Done: repository structure and workflow (branches, `DIP-<n>` commits, pull requests, templates); backend skeleton (FastAPI, PostgreSQL, SQL migrations, Docker Compose, tests); frontend demo on invented data with the public area, the applicant workspace and the administrator area (see [src/frontend/README.md](src/frontend/README.md)); import of the Bolashak 2024-2026 university list and the 2026 priority specialities; documentation (proposal, evidence log, literature review, comparison with existing systems, technology comparison, ADR-0001, architecture description, evaluation plan, project management and risks, supervisor feedback); six Mermaid diagrams (system context, use cases, components, ERD, activity, sequence) with SVG and PNG exports.
+- Done: repository structure and workflow (branches, `DIP-<n>` commits, pull requests, templates); backend skeleton (FastAPI, PostgreSQL, SQL migrations, Docker Compose, tests); frontend demo with the public area, the applicant workspace and the administrator area (see [src/frontend/README.md](src/frontend/README.md)); import of the Bolashak 2024-2026 university list and the 2026 priority specialities; documentation (proposal, evidence log, literature review, comparison with existing systems, technology comparison, ADR-0001, architecture description, evaluation plan, project management and risks, supervisor feedback); six Mermaid diagrams (system context, use cases, components, ERD, activity, sequence) with SVG and PNG exports.
 - Open (tracked in YouTrack): the requirements document, the UX prototype link, and the consistency points between the proposal and the other documents ([architecture.md](docs/architecture.md), section 6); confirmation of the technology decisions by the supervisor.
 - Not started: connection of the frontend to the backend, authentication, the AI layer (extraction, retrieval, citations, refusal), email reminders, the pilot dataset of 20 verified programmes and the evaluation studies.
-- Limits of the demo: data are invented, state lives in the browser, sign-in is simulated and the chats use scripted replies.
+- Limits of the demo: no programmes are loaded yet, state lives in the browser, sign-in is simulated and the chats use scripted replies.
 
 ## Selected technologies
 | Layer | Choice |

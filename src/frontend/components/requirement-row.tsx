@@ -62,41 +62,45 @@ export function RequirementRow({ requirement, today, result }: { requirement: Re
         </p>
       ) : null}
 
-      <button
-        type="button"
-        className="mt-2 inline-flex items-center gap-1 text-sm text-primary"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((v) => !v)}
-      >
-        <IconChevron size={14} className={`transition-transform duration-200 ease-[var(--ease-out)] ${open ? "rotate-90" : ""}`} />
-        {open ? "Hide details" : "Why? Show the rule and source"}
-      </button>
-      {open ? (
-        <div id={panelId} className="slide-down mt-2 rounded-lg border border-line bg-bg p-3 text-sm">
-          <dl className="grid gap-x-4 gap-y-1.5 sm:grid-cols-[9rem_1fr]">
-            <dt className="text-muted">Rule</dt>
-            <dd>{result ? result.rule : "Shown after you add your profile."}</dd>
-            {result ? (
-              <>
-                <dt className="text-muted">Your value</dt>
-                <dd>{result.applicantText}</dd>
-                <dt className="text-muted">Result</dt>
-                <dd>{result.explanation}</dd>
-              </>
-            ) : null}
-            <dt className="text-muted">Data status</dt>
-            <dd>
-              <StatusBadge status={status} /> <span className="text-muted">{STATUS_HELP[status]}</span>
-            </dd>
-            <dt className="text-muted">Source</dt>
-            <dd>{requirement.source ? `${requirement.source.title} (Tier ${requirement.source.tier})` : "No source stored"}</dd>
-            <dt className="text-muted">Verified on</dt>
-            <dd>{formatDate(requirement.verifiedAt)}</dd>
-            <dt className="text-muted">Valid until</dt>
-            <dd>{formatDate(requirement.validUntil)}</dd>
-          </dl>
-        </div>
+      {result ? (
+        <>
+          <button
+            type="button"
+            className="mt-2 inline-flex items-center gap-1 text-sm text-primary"
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <IconChevron size={14} className={`transition-transform duration-200 ease-[var(--ease-out)] ${open ? "rotate-90" : ""}`} />
+            {open ? "Hide details" : "Why? Show the rule and source"}
+          </button>
+          {open ? (
+            <div id={panelId} className="slide-down mt-2 rounded-lg border border-line bg-bg p-3 text-sm">
+              <dl className="grid gap-x-4 gap-y-1.5 sm:grid-cols-[9rem_1fr]">
+                <dt className="text-muted">Rule</dt>
+                <dd>{result ? result.rule : "Shown after you add your profile."}</dd>
+                {result ? (
+                  <>
+                    <dt className="text-muted">Your value</dt>
+                    <dd>{result.applicantText}</dd>
+                    <dt className="text-muted">Result</dt>
+                    <dd>{result.explanation}</dd>
+                  </>
+                ) : null}
+                <dt className="text-muted">Data status</dt>
+                <dd>
+                  <StatusBadge status={status} /> <span className="text-muted">{STATUS_HELP[status]}</span>
+                </dd>
+                <dt className="text-muted">Source</dt>
+                <dd>{requirement.source ? `${requirement.source.title} (Tier ${requirement.source.tier})` : "No source stored"}</dd>
+                <dt className="text-muted">Verified on</dt>
+                <dd>{formatDate(requirement.verifiedAt)}</dd>
+                <dt className="text-muted">Valid until</dt>
+                <dd>{formatDate(requirement.validUntil)}</dd>
+              </dl>
+            </div>
+          ) : null}
+        </>
       ) : null}
     </li>
   );

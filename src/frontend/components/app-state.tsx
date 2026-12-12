@@ -2,7 +2,7 @@
 
 import { useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { DEMO_TODAY, addDays } from "@/lib/dates";
-import { getRequirements, requirements as allRequirements, sampleProfile } from "@/lib/mock-data";
+import { getRequirements, requirements as allRequirements } from "@/lib/catalogue";
 import { DEFAULT_SETTINGS, normalizeSettings, type Settings } from "@/lib/settings";
 import type { DataStatus, Profile, Requirement, Source } from "@/lib/types";
 
@@ -92,7 +92,6 @@ interface Api extends DemoState {
   signOut: () => void;
   setToday: (iso: string) => void;
   updateProfile: (patch: Partial<Profile>) => void;
-  loadSampleProfile: () => void;
   clearProfile: () => void;
   toggleShortlist: (slug: string) => void;
   toggleTask: (slug: string, taskId: string) => void;
@@ -191,7 +190,6 @@ function buildApi(state: DemoState, ready: boolean): Api {
     signOut: () => update((s) => ({ ...s, role: "guest" })),
     setToday: (iso) => update((s) => ({ ...s, today: iso })),
     updateProfile: (patch) => update((s) => ({ ...s, profile: { ...s.profile, ...patch } })),
-    loadSampleProfile: () => update((s) => ({ ...s, profile: { ...sampleProfile } })),
     clearProfile: () => update((s) => ({ ...s, profile: EMPTY_PROFILE, done: {} })),
     toggleShortlist: (slug) =>
       update((s) => ({

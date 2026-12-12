@@ -36,12 +36,9 @@ function InstitutionRow({ i }: { i: Institution }) {
           <h2 className="text-lg font-semibold leading-snug">{i.name}</h2>
           <p className="text-sm text-muted">{i.city ? `${i.city}, ` : ""}{i.country}{i.nameRu ? ` · ${i.nameRu}` : ""}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {i.origin === "bolashak" ? <Tag>Bolashak 2024–2026</Tag> : <Tag>Demo university</Tag>}
-        </div>
-        <div className="flex items-center gap-2 text-sm">
-          <span className={n ? "font-medium" : "text-muted"}>{n ? `${n} programme${n > 1 ? "s" : ""} in Pathly` : "Programmes not loaded yet"}</span>
-          <IconChevron size={16} />
+        <div className="flex items-center gap-3 text-sm">
+          {n ? <Tag>{`${n} programme${n > 1 ? "s" : ""}`}</Tag> : null}
+          <span className="text-muted"><IconChevron size={16} /></span>
         </div>
       </Link>
     </li>
@@ -51,7 +48,7 @@ function InstitutionRow({ i }: { i: Institution }) {
 export function InstitutionsBrowser() {
   const [query, setQuery] = useState("");
   const [countries, setCountries] = useState<string[]>([]);
-  const [origin, setOrigin] = useState<"all" | "withPrograms" | "bolashak">("all");
+  const [origin, setOrigin] = useState<"all" | "withPrograms">("all");
   const [page, setPage] = useState(1);
   const [showFilters, setShowFilters] = useState(false);
   const allCountries = useMemo(() => institutionCountries(), []);
@@ -59,7 +56,7 @@ export function InstitutionsBrowser() {
   const q = query.trim().toLowerCase();
   const match = (i: Institution, skip?: "country" | "origin") =>
     (skip === "country" || countries.length === 0 || countries.includes(i.country)) &&
-    (skip === "origin" || origin === "all" || (origin === "withPrograms" ? programsOf(i.id).length > 0 : i.origin === "bolashak")) &&
+    (skip === "origin" || origin === "all" || programsOf(i.id).length > 0) &&
     (!q || `${i.name} ${i.nameRu ?? ""} ${i.country}`.toLowerCase().includes(q));
 
   const rows = useMemo(
@@ -89,7 +86,7 @@ export function InstitutionsBrowser() {
       </div>
 
       <div className="mt-5 grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
-        <aside aria-label="Filters" className={`${showFilters ? "block" : "hidden"} self-start rounded-[20px] border border-line bg-surface px-5 py-2 shadow-[var(--shadow)] lg:block`}>
+        <aside aria-label="Filters" className={`${showFilters ? "block" : "hidden"} self-start rounded-[20px] lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:overscroll-contain border border-line bg-surface px-5 py-2 shadow-[var(--shadow)] lg:block`}>
           <div className="flex items-center justify-between py-3">
             <h2 className="font-semibold">Filters</h2>
             {active || query ? <button type="button" onClick={reset} className="text-sm font-medium text-primary hover:underline">Clear filters</button> : null}
@@ -97,7 +94,6 @@ export function InstitutionsBrowser() {
           <FilterGroup title="Programmes">
             <Option type="radio" name="origin" label="All institutions" checked={origin === "all"} onChange={() => change(setOrigin)("all")} />
             <Option type="radio" name="origin" label="With programmes in Pathly" checked={origin === "withPrograms"} onChange={() => change(setOrigin)("withPrograms")} />
-            <Option type="radio" name="origin" label="Bolashak list" checked={origin === "bolashak"} onChange={() => change(setOrigin)("bolashak")} />
           </FilterGroup>
           <FilterGroup title="Country">
             <div className="space-y-1">
@@ -125,7 +121,7 @@ export function InstitutionsBrowser() {
             </nav>
           ) : null}
           <p className="mt-6 text-xs text-muted">
-            Institutions come from the Bolashak 2024–2026 list of recommended universities, plus three demo universities with invented programmes. Pathly has not loaded programme data for the listed universities yet.
+            Institutions come from the Bolashak 2024–2026 list of recommended universities. Programmes appear here once their verified data is loaded.
           </p>
         </section>
       </div>

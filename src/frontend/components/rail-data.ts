@@ -1,5 +1,5 @@
 import { formatDate } from "@/lib/dates";
-import { getUniversity, LEVEL_LABEL, programs } from "@/lib/mock-data";
+import { getUniversity, LEVEL_LABEL, programs } from "@/lib/catalogue";
 import type { Requirement } from "@/lib/types";
 import type { RelatedItem, SourceItem } from "./rail";
 

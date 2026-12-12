@@ -4,21 +4,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { evaluateProgram, summarize } from "@/lib/eligibility";
-import { getProgram, getUniversity, LEVEL_LABEL } from "@/lib/mock-data";
+import { getProgram, getUniversity, LEVEL_LABEL } from "@/lib/catalogue";
 import { effectiveStatus } from "@/lib/status";
 import type { Requirement } from "@/lib/types";
 import { useAppState } from "./app-state";
 import { DeadlineLine } from "./deadline-line";
-import { IconChat, IconFilter } from "./icons";
 import { OutcomeBar } from "./outcome-bar";
 import { PillTabs } from "./pill-tabs";
-import { BookmarkButton, ShareButton, StatsCard, TitleRow, UniversityCard } from "./page-hero";
-import { Select } from "./form-controls";
+import { BookmarkButton, StatsCard, TitleRow, UniversityCard } from "./page-hero";
 import { hasProfileData } from "./profile-utils";
-import { RailCard, RelatedList, SourceList } from "./rail";
-import { relatedFor, sourcesFor } from "./rail-data";
+import { RailCard, SourceList } from "./rail";
+import { sourcesFor } from "./rail-data";
 import { RequirementRow } from "./requirement-row";
-import { Button, Callout, Card, IllustrativeNote, LinkButton, Tag } from "./ui";
+import { Button, Callout, Card, LinkButton, Tag } from "./ui";
 
 type Tab = "requirements" | "deadlines" | "about";
 
@@ -26,7 +24,6 @@ export function ProgramView({ slug }: { slug: string }) {
   const state = useAppState();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("requirements");
-  const [show, setShow] = useState<"all" | "attention">("all");
   const program = getProgram(slug)!;
   const uni = getUniversity(program.universityId)!;
   const { today, role, profile } = state;
@@ -38,16 +35,14 @@ export function ProgramView({ slug }: { slug: string }) {
   const byId = new Map(results.map((r) => [r.requirementId, r]));
 
   const verified = reqs.filter((r) => effectiveStatus(r, today) === "verified").length;
-  const visible = show === "all" ? reqs : reqs.filter((r) => effectiveStatus(r, today) !== "verified");
   const groups = useMemo(() => {
     const map = new Map<string, Requirement[]>();
-    for (const r of visible) map.set(r.pathway, [...(map.get(r.pathway) ?? []), r]);
+    for (const r of reqs) map.set(r.pathway, [...(map.get(r.pathway) ?? []), r]);
     return Array.from(map.entries());
-  }, [visible]);
+  }, [reqs]);
 
   const lastChecked = reqs.map((r) => r.verifiedAt).filter(Boolean).sort().pop() ?? null;
   const inShortlist = state.shortlist.includes(slug);
-  const needAttention = reqs.length - verified;
 
   function startRoadmap() {
     if (!inShortlist) state.toggleShortlist(slug);
@@ -59,7 +54,6 @@ export function ProgramView({ slug }: { slug: string }) {
       <div className="min-w-0">
         <TitleRow title={program.name}>
           {role === "applicant" ? <BookmarkButton saved={inShortlist} onToggle={() => state.toggleShortlist(slug)} /> : null}
-          <ShareButton />
         </TitleRow>
         <div className="mb-4 flex flex-wrap gap-2">
           <Tag>{LEVEL_LABEL[program.level]}</Tag>
@@ -69,11 +63,6 @@ export function ProgramView({ slug }: { slug: string }) {
 
         <div className="mb-6 grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
           <UniversityCard uni={uni}>
-            {role === "applicant" ? (
-              <LinkButton href="/app/advisor"><IconChat size={16} /> Ask the advisor</LinkButton>
-            ) : (
-              <LinkButton href="/register">Build my profile</LinkButton>
-            )}
             <a href={program.officialUrl} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-10 items-center justify-center rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold hover:bg-surface-2">Official page</a>
           </UniversityCard>
           <StatsCard program={program} verified={verified} total={reqs.length} lastChecked={lastChecked} today={today} />
@@ -88,35 +77,12 @@ export function ProgramView({ slug }: { slug: string }) {
             { id: "deadlines", label: "Deadlines", count: 1 },
             { id: "about", label: "About" },
           ]}
-          right={
-            tab === "requirements" ? (
-              <Select
-                variant="pill"
-                label="Show"
-                icon={<IconFilter size={16} />}
-                placeholder={null}
-                value={show}
-                options={[{ value: "all", label: "All requirements" }, { value: "attention", label: `Needs attention (${needAttention})` }]}
-                onChange={(v) => setShow((v ?? "all") as "all" | "attention")}
-              />
-            ) : null
-          }
         />
 
         <div className="mt-5">
           {tab === "requirements" ? (
             <div role="tabpanel" id="panel-requirements" aria-labelledby="tab-requirements" className="space-y-6">
-              {role === "guest" ? (
-                <Callout title="Check your own eligibility">
-                  Build a profile in about three minutes and see Met, Not met, Pending or Unknown for each requirement below.
-                </Callout>
-              ) : null}
-              {role === "applicant" && !showResults ? (
-                <Callout title="Fill in your profile to see your results">
-                  Without a profile every requirement below stays Unknown. <Link href="/app/profile" className="font-medium underline">Open my profile</Link> or <Link href="/app/onboarding" className="font-medium underline">answer a few questions with AI</Link>.
-                </Callout>
-              ) : null}
-              {groups.length === 0 ? <Callout>Every requirement of this programme is Verified on this date.</Callout> : null}
+              {groups.length === 0 ? <Callout>No requirements are stored for this programme yet.</Callout> : null}
               {groups.map(([pathway, list]) => (
                 <section key={pathway} aria-label={pathway}>
                   <h2 className="mb-2 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">{pathway}</h2>
@@ -127,7 +93,6 @@ export function ProgramView({ slug }: { slug: string }) {
                   </ul>
                 </section>
               ))}
-              <IllustrativeNote />
             </div>
           ) : null}
 
@@ -162,10 +127,10 @@ export function ProgramView({ slug }: { slug: string }) {
           </>
         ) : role === "applicant" ? (
           <RailCard label="Your eligibility">
-            <p className="text-sm text-muted">Your profile is empty, so every result would be Unknown. Add your background to see where you stand.</p>
+            <p className="text-sm text-muted">Add your background to see Met, Not met, Pending or Unknown for each requirement.</p>
             <div className="mt-3 flex flex-col gap-2">
-              <LinkButton href="/app/profile">Edit my profile</LinkButton>
-              <Button variant="secondary" onClick={state.loadSampleProfile}>Use a sample profile</Button>
+              <LinkButton href="/app/profile">Fill in my profile</LinkButton>
+              <Link href="/app/onboarding" className="text-center text-sm font-medium text-primary hover:underline">or answer a few questions with AI</Link>
             </div>
           </RailCard>
         ) : (
@@ -180,7 +145,6 @@ export function ProgramView({ slug }: { slug: string }) {
         ) : null}
 
         <RailCard label="Sources"><SourceList items={sourcesFor(reqs)} /></RailCard>
-        {state.enrolled.includes(slug) ? null : <RailCard label="Related programmes"><RelatedList items={relatedFor(slug)} /></RailCard>}
       </aside>
     </div>
   );

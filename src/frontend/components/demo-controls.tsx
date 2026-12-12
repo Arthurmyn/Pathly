@@ -11,7 +11,6 @@ export function DemoControls() {
     <Card>
       <CardLabel>Developer tools · demo mode</CardLabel>
       <p className="mt-2 text-sm text-muted">Demo status: on. Only visible in the demo build.</p>
-      <p className="mt-2 rounded-xl border border-dashed border-strong px-3 py-2 text-sm">The data in this demo is demonstration data: universities, programmes and sources are invented.</p>
       <p className="mt-2 text-sm text-muted">
          Move the date forward to see Verified records turn Stale once their validity ends. Nothing is sent anywhere.
       </p>

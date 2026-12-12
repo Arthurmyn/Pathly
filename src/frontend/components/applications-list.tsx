@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { formatDate } from "@/lib/dates";
 import { evaluateProgram, summarize } from "@/lib/eligibility";
-import { getProgram, getUniversity } from "@/lib/mock-data";
+import { getProgram, getUniversity } from "@/lib/catalogue";
 import { effectiveStatus } from "@/lib/status";
 import { useAppState } from "./app-state";
 import { StatusBadge } from "./badges";

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { formatDate } from "@/lib/dates";
-import { getProgram } from "@/lib/mock-data";
+import { getProgram } from "@/lib/catalogue";
 import { useAppState } from "./app-state";
 import { StatusBadge } from "./badges";
 import { EmptyState, PageHeader } from "./ui";

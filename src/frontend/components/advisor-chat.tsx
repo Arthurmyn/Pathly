@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { formatDate } from "@/lib/dates";
 import { mockAdvisorReply, type AdvisorReply } from "@/lib/mock-chat";
-import { programs } from "@/lib/mock-data";
+import { programs } from "@/lib/catalogue";
 import { useAppState } from "./app-state";
 import { StatusBadge } from "./badges";
 import { Select } from "./form-controls";

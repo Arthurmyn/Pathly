@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { formatDate } from "@/lib/dates";
-import { getProgram } from "@/lib/mock-data";
+import { getProgram } from "@/lib/catalogue";
 import { effectiveStatus } from "@/lib/status";
 import { buildQueue, QUEUE_ORDER } from "./admin-data";
 import { useAppState } from "./app-state";
 import { StatusBadge } from "./badges";
 import { DemoControls } from "./demo-controls";
 import { Callout, Card, EmptyState, PageHeader } from "./ui";
-import { programs } from "@/lib/mock-data";
+import { programs } from "@/lib/catalogue";
 
 export function AdminOverview() {
   const state = useAppState();

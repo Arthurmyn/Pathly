@@ -1,5 +1,5 @@
 import bolashak from "./data/bolashak-institutions.json";
-import { programs, universities } from "./mock-data";
+import { programs, universities } from "./catalogue";
 import type { Program } from "./types";
 
 export interface Institution {
@@ -9,8 +9,8 @@ export interface Institution {
   country: string;
   city: string | null;
   websiteUrl: string | null;
-  /** "demo": invented university with demo programmes. "bolashak": from the Bolashak 2024-2026 list. */
-  origin: "demo" | "bolashak";
+  /** "bolashak": from the Bolashak 2024-2026 list. "catalogue": a university with loaded programmes. */
+  origin: "bolashak" | "catalogue";
   /** Row number in the Bolashak list. */
   listNo: number | null;
 }
@@ -24,10 +24,14 @@ interface BolashakRow {
   websiteUrl: string | null;
 }
 
-const demo: Institution[] = universities.map((u) => ({ id: u.id, name: u.name, nameRu: null, country: u.country, city: u.city, websiteUrl: null, origin: "demo", listNo: null }));
 const listed: Institution[] = (bolashak as BolashakRow[]).map((b) => ({ id: b.id, name: b.name, nameRu: b.nameRu, country: b.country, city: null, websiteUrl: b.websiteUrl, origin: "bolashak", listNo: b.no }));
+const listedIds = new Set(listed.map((i) => i.id));
+// Universities of the loaded catalogue that are not on the Bolashak list (none until data is loaded).
+const extra: Institution[] = universities
+  .filter((u) => !listedIds.has(u.id))
+  .map((u) => ({ id: u.id, name: u.name, nameRu: null, country: u.country, city: u.city, websiteUrl: null, origin: "catalogue", listNo: null }));
 
-export const institutions: Institution[] = [...demo, ...listed];
+export const institutions: Institution[] = [...listed, ...extra];
 
 export const getInstitution = (id: string) => institutions.find((i) => i.id === id);
 

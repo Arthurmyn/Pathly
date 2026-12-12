@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { formatDate } from "@/lib/dates";
-import { LEVEL_LABEL, programs, universities } from "@/lib/mock-data";
+import { LEVEL_LABEL, programs, universities } from "@/lib/catalogue";
 import { matchesPreferences } from "@/lib/settings";
 import { effectiveStatus } from "@/lib/status";
 import type { Program, University } from "@/lib/types";
@@ -13,7 +13,7 @@ import { StatusBadge } from "./badges";
 import { Select } from "./form-controls";
 import { IconChevron, IconFilter, IconList, IconSearch } from "./icons";
 import { FilterGroup, Option } from "./filter-ui";
-import { EmptyState, IllustrativeNote, Tag } from "./ui";
+import { EmptyState, Tag } from "./ui";
 
 type Sort = "name" | "deadline" | "verified";
 type View = "list" | "grid";
@@ -140,6 +140,22 @@ export function Catalogue() {
     );
   }
 
+  if (programs.length === 0) {
+    return (
+      <EmptyState
+        title="No programmes yet"
+        action={
+          <div className="flex flex-wrap justify-center gap-2">
+            <Link href="/programs?tab=specialities" className="btn rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold hover:bg-surface-2">Bolashak specialities</Link>
+            <Link href="/institutions" className="btn rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold hover:bg-surface-2">Institutions</Link>
+          </div>
+        }
+      >
+        Programmes appear here once their requirements are verified against official sources.
+      </EmptyState>
+    );
+  }
+
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3">
@@ -169,7 +185,7 @@ export function Catalogue() {
       </div>
 
       <div className="mt-5 grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
-        <aside aria-label="Filters" className={`${showFilters ? "block" : "hidden"} self-start rounded-[20px] border border-line bg-surface px-5 py-2 shadow-[var(--shadow)] lg:block`}>
+        <aside aria-label="Filters" className={`${showFilters ? "block" : "hidden"} self-start rounded-[20px] lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:overscroll-contain border border-line bg-surface px-5 py-2 shadow-[var(--shadow)] lg:block`}>
           <div className="flex items-center justify-between py-3">
             <h2 className="font-semibold">Filters</h2>
             {activeCount ? <button type="button" onClick={clear} className="text-sm font-medium text-primary hover:underline">Clear filters</button> : null}
@@ -250,7 +266,6 @@ export function Catalogue() {
               ))}
             </ul>
           )}
-          <div className="mt-4"><IllustrativeNote /></div>
         </section>
       </div>
     </div>

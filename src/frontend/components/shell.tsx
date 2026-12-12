@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { getInstitution } from "@/lib/institutions";
-import { getProgram, getRequirement } from "@/lib/mock-data";
+import { getProgram, getRequirement } from "@/lib/catalogue";
 import { effectiveStatus } from "@/lib/status";
 import { buildNotices, type Notice } from "@/lib/notifications";
 import { buildQueue } from "./admin-data";

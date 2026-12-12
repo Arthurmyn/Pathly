@@ -114,11 +114,6 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
 
       <aside aria-label="Your admission route" className="relative hidden p-4 lg:block">
         <div className="relative flex h-full flex-col rounded-[32px] border border-line bg-sheet px-14 py-16 shadow-[var(--shadow)] xl:px-20">
-          <div className="pointer-events-none absolute right-10 top-10 flex h-[132px] w-[132px] -rotate-[8deg] items-center justify-center rounded-full border-[3px] border-dashed border-primary/60 text-center text-[13px] font-semibold leading-tight text-primary" aria-hidden="true">
-            Illustrative
-            <br />
-            demo data
-          </div>
           <h2 className="max-w-[18rem] text-[1.35rem] font-medium leading-snug text-heading">Your admission route, in five stations.</h2>
           <ol className="relative mt-12 flex flex-1 flex-col justify-between pb-6 pl-0">
             <span className="absolute left-[23px] top-6 bottom-12 w-[3px] rounded-full bg-line" aria-hidden="true" />

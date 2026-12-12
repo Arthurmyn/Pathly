@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProgramView } from "@/components/program-view";
-import { getProgram, getUniversity, programs } from "@/lib/mock-data";
+import { getProgram, getUniversity, programs } from "@/lib/catalogue";
 
 export function generateStaticParams() {
-  return programs.map((p) => ({ slug: p.slug }));
+  // Cache Components needs at least one entry; while the catalogue is empty the placeholder
+  // renders "not found".
+  const params = programs.map((p) => ({ slug: p.slug }));
+  return params.length ? params : [{ slug: "none" }];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

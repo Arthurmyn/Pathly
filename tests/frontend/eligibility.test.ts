@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEMO_TODAY } from "@/lib/dates";
 import { evaluateProgram, evaluateRequirement, summarize } from "@/lib/eligibility";
-import { getRequirement, requirements, sampleProfile } from "@/lib/mock-data";
+import { getRequirement, requirements, sampleProfile } from "./fixtures";
 import { effectiveStatus } from "@/lib/status";
 import type { Profile } from "@/lib/types";
 

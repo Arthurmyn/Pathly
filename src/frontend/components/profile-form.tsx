@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { sampleProfile } from "@/lib/mock-data";
 import { allCountries } from "@/lib/countries";
 import { specialities } from "@/lib/specialities";
 import { EXAMS, effectiveTarget, examsFor, type ExamMeta } from "@/lib/exams";
@@ -366,7 +365,6 @@ function ProfileEditor({ saved }: { saved: Profile }) {
             </Card>
           )}
           <div className="flex flex-wrap gap-2">
-            <Button variant="ghost" onClick={() => { setDraft({ ...sampleProfile }); setJustSaved(false); }}>Use a sample profile</Button>
             <Button variant="ghost" onClick={() => { setDraft(EMPTY_PROFILE); setJustSaved(false); }}>Clear</Button>
           </div>
           <p className="px-1 text-xs text-muted">

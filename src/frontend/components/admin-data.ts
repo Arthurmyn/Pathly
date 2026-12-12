@@ -1,5 +1,5 @@
 import { formatDate } from "@/lib/dates";
-import { getProgram } from "@/lib/mock-data";
+import { getProgram } from "@/lib/catalogue";
 import { effectiveStatus } from "@/lib/status";
 import type { DataStatus, Program, Requirement } from "@/lib/types";
 

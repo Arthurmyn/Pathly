@@ -2,7 +2,7 @@
 
 Next.js (App Router, TypeScript, Tailwind CSS) frontend of Pathly.
 
-**Current state: a working demo on invented data.** Programmes, requirements and sources are fictional (`.example` domains) and live in `lib/mock-data.ts`; the app keeps its state in the browser (`localStorage`) and does not call the backend yet. The eligibility rules, the status life cycle and the roadmap generation are real, tested code in `lib/`, so the demo behaves like the final product will. The onboarding and advisor chats use scripted replies (`lib/mock-chat.ts`), not a language model. The list of foreign universities and the priority specialities come from the official Bolashak PDFs through the import scripts below.
+**Current state: no invented data.** The catalogue (`lib/catalogue.ts`, data in `lib/data/catalogue.json`) holds only programmes, requirements and sources that the team supplies from official sources, and it is empty until they are loaded. The invented records used by the tests are in `tests/frontend/fixtures.ts` and never reach the website. The app keeps its state in the browser (`localStorage`) and does not call the backend yet. The eligibility rules, the status life cycle and the roadmap generation are real, tested code in `lib/`, so the demo behaves like the final product will. The onboarding and advisor chats use scripted replies (`lib/mock-chat.ts`), not a language model. The list of foreign universities and the priority specialities come from the official Bolashak PDFs through the import scripts below.
 
 ## Run
 Requires Node.js 20 or newer.
@@ -16,7 +16,7 @@ Production build: `npm run build && npm start`. Checks: `npm test` (unit tests),
 Deployment: Vercel with the root directory set to `src/frontend` (framework preset Next.js).
 
 ## Try the demo
-1. Open `/login` and choose **Continue as applicant**. On the dashboard use **Use a sample profile**, or fill in **Profile**.
+1. Open `/login` and choose **Continue as applicant**, then fill in **Profile** or use **AI onboarding**.
 2. Open a programme: every requirement shows its status, source and absolute verification date, and your result (Met, Not met, Pending, Unknown) with the rule behind it. A requirement that is not Verified is always Unknown.
 3. **Create my roadmap** and open **Roadmap**: tasks are grouped by programme, ordered by dependencies and dated back from the verified deadline.
 4. In **Settings**, under Developer tools, move **Today in the demo** to a later date and watch Verified records become Stale.
@@ -30,7 +30,7 @@ Deployment: Vercel with the root directory set to `src/frontend` (framework pres
 | `app/app/` | Applicant workspace: dashboard, roadmap, applications, profile, onboarding, advisor, settings |
 | `app/admin/` | Administrator area: overview, verification queue, requirement editor, audit log, users |
 | `components/` | UI kit and screens |
-| `lib/` | Domain logic: `status.ts`, `eligibility.ts`, `roadmap.ts`, `profile-fields.ts`, `notifications.ts`, `settings.ts`; `mock-data.ts`; `data/` (imported Bolashak lists) |
+| `lib/` | Domain logic: `status.ts`, `eligibility.ts`, `roadmap.ts`, `profile-fields.ts`, `notifications.ts`, `settings.ts`; `catalogue.ts` (the programme catalogue); `data/` (imported Bolashak lists and `catalogue.json`) |
 | `scripts/` | `import_bolashak.py` (universities) and `import_bolashak_specialities.py` (priority specialities): read the PDFs and write JSON into `lib/data/`; need `pip install pymupdf` |
 
 ## Design rules

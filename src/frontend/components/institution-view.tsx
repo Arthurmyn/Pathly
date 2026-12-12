@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LEVEL_LABEL } from "@/lib/mock-data";
+import { LEVEL_LABEL } from "@/lib/catalogue";
 import { getInstitution, hostOf, institutions, programsOf } from "@/lib/institutions";
 import { specialities } from "@/lib/specialities";
 import { InstitutionTile } from "./institutions-browser";
@@ -20,7 +20,7 @@ export function InstitutionView({ id }: { id: string }) {
           {i.nameRu ? <p className="text-muted">{i.nameRu}</p> : null}
           <p className="mt-1 text-sm text-muted">{i.city ? `${i.city}, ` : ""}{i.country}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {i.origin === "bolashak" ? <Tag>Bolashak 2024–2026 list, no. {i.listNo}</Tag> : <Tag>Demo university, invented data</Tag>}
+            {i.origin === "bolashak" ? <Tag>Bolashak 2024–2026 list, no. {i.listNo}</Tag> : <Tag>Programmes in Pathly</Tag>}
           </div>
         </div>
       </div>
@@ -33,13 +33,13 @@ export function InstitutionView({ id }: { id: string }) {
           <dt className="text-muted">Website</dt>
           <dd>{i.websiteUrl ? <a href={i.websiteUrl} target="_blank" rel="noreferrer noopener" className="text-primary underline-offset-2 hover:underline">{hostOf(i.websiteUrl)}</a> : <span className="text-muted">not stored</span>}</dd>
           <dt className="text-muted">Source</dt>
-          <dd>{i.origin === "bolashak" ? "List of leading foreign universities recommended to Bolashak scholarship winners for 2024–2026. Name, country and website are copied from the list." : "Invented for the Pathly demo."}</dd>
+          <dd>{i.origin === "bolashak" ? "List of leading foreign universities recommended to Bolashak scholarship winners for 2024–2026. Name, country and website are copied from the list." : "Added with its programmes from verified official sources."}</dd>
         </dl>
         <p className="mt-4 text-sm leading-relaxed">
           {i.name} is {i.city ? `a university in ${i.city}, ${i.country}` : `a university in ${i.country}`}.
           {i.origin === "bolashak"
             ? ` It is number ${i.listNo} in the list of foreign universities recommended to winners of the Bolashak international scholarship for 2024–2026, among ${same.length + 1} listed in ${i.country}.`
-            : " It is a demo university with invented programmes, used to show how requirements, deadlines and sources work."}
+            : ""}
         </p>
         <p className="mt-2 text-xs text-muted">Pathly states only what its sources state. A fuller profile of this university is not available yet.</p>
       </section>

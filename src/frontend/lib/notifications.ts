@@ -1,7 +1,7 @@
 import { daysBetween, formatDate } from "./dates";
 import { evaluateProgram } from "./eligibility";
 import { completeness } from "./profile-fields";
-import { getProgram } from "./mock-data";
+import { getProgram } from "./catalogue";
 import { generateRoadmap } from "./roadmap";
 import type { Settings } from "./settings";
 import { effectiveStatus } from "./status";

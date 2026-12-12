@@ -1,9 +1,10 @@
 /**
+ * TEST FIXTURES ONLY: never shown on the website.
  * ILLUSTRATIVE DATA. Universities, programmes, requirements and sources below are invented for the
  * demo and do not describe any real institution. The `.example` domains are reserved and do not resolve.
  * Real pilot data must be verified against official sources before it is shown as fact (proposal 1.6).
  */
-import type { Deadline, Program, Requirement, Source, University } from "./types";
+import type { Deadline, Program, Requirement, Source, University } from "@/lib/types";
 
 const src = (host: string, path: string, title: string, tier: 1 | 2 | 3 = 1): Source => ({
   url: `https://${host}.example/${path}`,

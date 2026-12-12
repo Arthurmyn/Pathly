@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { formatDate } from "@/lib/dates";
 import { evaluateProgram, summarize } from "@/lib/eligibility";
-import { getProgram } from "@/lib/mock-data";
+import { getProgram } from "@/lib/catalogue";
 import { completeness } from "@/lib/profile-fields";
 import { generateRoadmap } from "@/lib/roadmap";
 import { effectiveStatus } from "@/lib/status";
@@ -12,7 +12,7 @@ import { useAppState } from "./app-state";
 import { OutcomeBar } from "./outcome-bar";
 import { ProgressRing } from "./rail";
 import { hasProfileData } from "./profile-utils";
-import { Button, Callout, Card, EmptyState, LinkButton, PageHeader } from "./ui";
+import { Callout, Card, EmptyState, LinkButton, PageHeader } from "./ui";
 
 export function Dashboard() {
   const state = useAppState();
@@ -51,7 +51,6 @@ export function Dashboard() {
             <div className="flex flex-wrap justify-center gap-2">
               <LinkButton href="/app/onboarding">Start AI onboarding</LinkButton>
               <LinkButton href="/app/profile" variant="secondary">Fill in my profile</LinkButton>
-              <Button variant="secondary" onClick={state.loadSampleProfile}>Use a sample profile</Button>
             </div>
           }
         >
