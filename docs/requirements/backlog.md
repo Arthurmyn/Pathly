@@ -87,7 +87,7 @@ Task IDs T3–T19 of the PA2 report map to these cards as listed in [effort-esti
 
 ## 3. Owners that differ from the PA2 report
 
-The board assigns some work differently from PA2 report v12 (Section 8). The board is followed: DIP-41 roadmap endpoints (Dinara; report: AJ), DIP-52 account deletion (Artur; report T12: DM), DIP-69 CI (Artur; report T13: DM), DIP-55 dataset re-check (Artur; report T19: DM), DIP-90 direction B run (Artur; report T8: DM), DIP-92 direction D (Artur; report T5, T6: DM), DIP-75 usability sessions (Artur; report T14: DM), DIP-91 direction C (Dinara; report: AJ), DIP-63 advisor chat UI (Artur; report T11: DM).
+The board assigns some work differently from PA2 report (Section 8). The board is followed: DIP-41 roadmap endpoints (Dinara; report: AJ), DIP-52 account deletion (Artur; report T12: DM), DIP-69 CI (Artur; report T13: DM), DIP-55 dataset re-check (Artur; report T19: DM), DIP-90 direction B run (Artur; report T8: DM), DIP-92 direction D (Artur; report T5, T6: DM), DIP-75 usability sessions (Artur; report T14: DM), DIP-91 direction C (Dinara; report: AJ), DIP-63 advisor chat UI (Artur; report T11: DM).
 
 ## 4. Completed backlog items (Section 10.1)
 

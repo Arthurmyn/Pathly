@@ -1,6 +1,6 @@
 # Sprint plan (10 weeks)
 
-> Updated on 16 Dec 2026 from the YouTrack board (cards DIP-41–DIP-98, read from screenshots of the board: titles and assignees; the cards carry no estimate, priority or state yet). **Week numbering changed:** all work up to tag `pa2` (PA1, PA2, pull requests #10–#41) is now **Week 1 (completed)**, and the remaining plan covers **Weeks 2–10**. PA2 report v12 (Section 8) still uses the earlier numbering, in which this work was Weeks 1–4 and the plan covered Weeks 5–10; the report sections to change are listed in Section 5 below.
+> Updated on 16 Dec 2026 from the YouTrack board (cards DIP-41–DIP-98, read from screenshots of the board: titles and assignees; the cards carry no estimate, priority or state yet). **Week numbering changed:** all work up to tag `pa2` (PA1, PA2, pull requests #10–#41) is now **Week 1 (completed)**, and the remaining plan covers **Weeks 2–10**. PA2 report (Section 8) still uses the earlier numbering, in which this work was Weeks 1–4 and the plan covered Weeks 5–10; the report sections to change are listed in Section 5 below.
 
 ![Ten-week plan](../img/gantt.png)
 

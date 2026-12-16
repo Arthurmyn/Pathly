@@ -2,7 +2,7 @@
 
 This file has two parts. **Part A** is the index of the evidence required by the PA2 brief (Section 5: "Evidence expected in the repository"): for every item it names the file, what it contains, how an assessor can verify it, and its status. **Part B** is the evidence log of the problem (interviews, survey, observation) with the requirement change log; its IDs E1–E11 and RC1–RC11 are cited by the PA2 report.
 
-The reference document is the PA2 report *PA2_Medeubek_Dinara_Pathly_v12.docx*. Implementation status is that of tag `pa2` (commit `3668e82`). Status values: **Complete** — the evidence exists and meets the item; **Partial** — it exists but something named in the "Status" column is missing; **Missing** — absent.
+The reference document is the PA2 report *PA2_Medeubek_Dinara*. Implementation status is that of tag `pa2` (commit `3668e82`). Status values: **Complete** — the evidence exists and meets the item; **Partial** — it exists but something named in the "Status" column is missing; **Missing** — absent.
 
 # Part A. Evidence index
 

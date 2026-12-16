@@ -1,6 +1,6 @@
 # Effort estimate
 
-> Updated on 16 Dec 2026 from the YouTrack board (cards DIP-41–DIP-98, read from screenshots of the board: titles and assignees; the cards carry no estimate, priority or state yet). **Week numbering changed:** all work up to tag `pa2` (PA1, PA2, pull requests #10–#41) is now **Week 1 (completed)**, and the remaining plan covers **Weeks 2–10**. PA2 report v12 (Section 8) still uses the earlier numbering, in which this work was Weeks 1–4 and the plan covered Weeks 5–10; the report sections to change are listed in [sprint-plan.md](sprint-plan.md), Section 5.
+> Updated on 16 Dec 2026 from the YouTrack board (cards DIP-41–DIP-98, read from screenshots of the board: titles and assignees; the cards carry no estimate, priority or state yet). **Week numbering changed:** all work up to tag `pa2` (PA1, PA2, pull requests #10–#41) is now **Week 1 (completed)**, and the remaining plan covers **Weeks 2–10**. PA2 report (Section 8) still uses the earlier numbering, in which this work was Weeks 1–4 and the plan covered Weeks 5–10; the report sections to change are listed in [sprint-plan.md](sprint-plan.md), Section 5.
 
 ## 1. Capacity
 
@@ -20,7 +20,7 @@ Arthur Jaxygaliyev's capacity is assumed equal to the course norm; he is in anot
 
 Three-point estimates in hours, E = (O + 4M + P) / 6, each including tests and the pull request. The YouTrack cards carry no estimate yet, so no hour figure was taken from YouTrack. Two sources are used, and the "Basis" column names which one applies to each card:
 
-- **PA2 estimate** — the card does the same work as a task estimated in PA2 report v12 (Section 8); its O, M and P are kept unchanged. The mapping is in Section 6.
+- **PA2 estimate** — the card does the same work as a task estimated in PA2 report (Section 8); its O, M and P are kept unchanged. The mapping is in Section 6.
 - **Size class** — the card has no earlier estimate. It is given the O/M/P of a PA2 task of comparable size: **S** = 2 / 3 / 5 h (E 3.2 h, as T16), **M** = 3 / 5 / 8 h (E 5.2 h, as T3 and T17), **L** = 5 / 8 / 13 h (E 8.3 h, as T4). These are proposals: each owner confirms or corrects the estimate on the card when the sprint starts, and the totals are recomputed.
 
 Actual hours are logged on the YouTrack cards from Week 2 and compared with E at each sprint end. [check_plan.py](check_plan.py) recomputes every E, the totals, the weekly loads and the buffer from the tables in this file.
@@ -124,7 +124,7 @@ Totals: stretch 26.4 h, outside the plan 31.2 h.
 
 ## 6. PA2 tasks and YouTrack cards
 
-| PA2 task (report v12) | PA2 owner | YouTrack card(s) and assignee | Change |
+| PA2 task (report) | PA2 owner | YouTrack card(s) and assignee | Change |
 |---|---|---|---|
 | T3 Chunk builder and retrieval | DM | DIP-47 (Dinara) | — |
 | T4 Advisor: validation, refusal, fault handling | DM | DIP-48, DIP-49 (Dinara); fault injection DIP-74 (Dinara, outside the plan) | Split across cards |

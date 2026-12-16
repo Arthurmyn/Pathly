@@ -1,6 +1,6 @@
 # Software Requirements Specification (SRS)
 
-> Consistent with the PA2 report *PA2_Medeubek_Dinara_Pathly_v12.docx* (Sections 1 and 2). Implementation status is the state of the repository at tag `pa2` (commit `3668e82`), not the diploma text. "Section N" in the text below refers to the PA2 report; repository files are linked.
+> Consistent with the PA2 report *PA2_Medeubek_Dinara* (Sections 1 and 2). Implementation status is the state of the repository at tag `pa2` (commit `3668e82`), not the diploma text. "Section N" in the text below refers to the PA2 report; repository files are linked.
 
 **Status legend.** Done = implemented and covered by automated tests at tag `pa2`; Partial = part implemented, the rest planned (named); Planned = not implemented; Design done = design artefact only (no code). Priorities: M = Must, S = Should.
 

@@ -2,7 +2,7 @@
 
 > Updated on 16 Dec 2026 for the plan of Weeks 2–10 ([sprint-plan.md](sprint-plan.md)): R03, R04, R06, R09 and R10 changed, R12 and R13 added. Week numbers follow the new numbering (all work up to tag `pa2` is Week 1).
 
-> Consistent with the PA2 report *PA2_Medeubek_Dinara_Pathly_v12.docx* (Section 9). Implementation status is the state of the repository at tag `pa2` (commit `3668e82`), not the diploma text. "Section N" in the text below refers to the PA2 report; repository files are linked.
+> Consistent with the PA2 report *PA2_Medeubek_Dinara* (Section 9). Implementation status is the state of the repository at tag `pa2` (commit `3668e82`), not the diploma text. "Section N" in the text below refers to the PA2 report; repository files are linked.
 
 Exposure (p × cost) of every row is re-computed by [check_plan.py](check_plan.py).
 

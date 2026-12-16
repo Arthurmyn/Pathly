@@ -1,6 +1,6 @@
 # 9. Verification and Evaluation Plan
 
-> Consistent with the PA2 report *PA2_Medeubek_Dinara_Pathly_v12.docx* (Section 7); owners and weeks of the runs follow the YouTrack plan of 16 Dec 2026 ([project-management/sprint-plan.md](project-management/sprint-plan.md)). This version replaces the PA1 plan (questions EQ1–EQ5, kept in the Git history at tag `pa2`); the mapping is in Section 9.1. Section 9.5 (matching-engine test catalogue) is unchanged. No evaluation run has taken place yet; results will be stored in `evaluation/results/`. The design is awaiting supervisor confirmation ([supervisor_feedback.md](supervisor_feedback.md), 11.4).
+> Consistent with the PA2 report *PA2_Medeubek_Dinara* (Section 7); owners and weeks of the runs follow the YouTrack plan of 16 Dec 2026 ([project-management/sprint-plan.md](project-management/sprint-plan.md)). This version replaces the PA1 plan (questions EQ1–EQ5, kept in the Git history at tag `pa2`); the mapping is in Section 9.1. Section 9.5 (matching-engine test catalogue) is unchanged. No evaluation run has taken place yet; results will be stored in `evaluation/results/`. The design is awaiting supervisor confirmation ([supervisor_feedback.md](supervisor_feedback.md), 11.4).
 
 ## 9.1. Evaluation directions and the PA1 labels
 

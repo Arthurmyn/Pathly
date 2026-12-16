@@ -22,7 +22,7 @@ The implementation and evaluation outcomes should be documented separately as th
 
 ## 11.3. Pre-defence commission comments and PA2 changes (December 2026)
 
-Source: PA2 report *PA2_Medeubek_Dinara_Pathly_v12.docx*, Section 11. The commission recommended proceeding and listed the revisions K1–K6. The table records what was done, where the evidence is, and what is still open. "Done in the documents" means the change is in the report and in this repository; it does **not** mean that the commission or the supervisor has accepted it.
+Source: PA2 report *PA2_Medeubek_Dinara*, Section 11. The commission recommended proceeding and listed the revisions K1–K6. The table records what was done, where the evidence is, and what is still open. "Done in the documents" means the change is in the report and in this repository; it does **not** mean that the commission or the supervisor has accepted it.
 
 | ID | Comment | Action taken | Evidence in the repository | Open |
 |---|---|---|---|---|

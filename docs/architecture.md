@@ -40,7 +40,7 @@ The language model helps with language: it reads the applicant's answers and pro
 
 ## 4. Diagrams
 
-The figure numbers are those of the PA2 report (*PA2_Medeubek_Dinara_Pathly_v12.docx*, Section 3). Every export in `docs/img/` is produced from its source by [diagrams/export.sh](../diagrams/export.sh); the PNG files of Figures 2–5, 7 and 14 are pixel-identical to the images in the report; Figures 1 and 8 are the same diagrams exported at a higher resolution; in Figure 6 the footer note was corrected on 16 Dec 2026 (a flagged Verified record is not listed in the administrator queue), so it differs from the report. Superseded PA1 drafts are kept in [diagrams/archive-pa1/](../diagrams/archive-pa1/) and [img/archive-pa1/](img/archive-pa1/).
+The figure numbers are those of the PA2 report (*PA2_Medeubek_Dinara*, Section 3). Every export in `docs/img/` is produced from its source by [diagrams/export.sh](../diagrams/export.sh); the PNG files of Figures 2–5, 7 and 14 are pixel-identical to the images in the report; Figures 1 and 8 are the same diagrams exported at a higher resolution; in Figure 6 the footer note was corrected on 16 Dec 2026 (a flagged Verified record is not listed in the administrator queue), so it differs from the report. Superseded PA1 drafts are kept in [diagrams/archive-pa1/](../diagrams/archive-pa1/) and [img/archive-pa1/](img/archive-pa1/).
 
 | Fig. | Diagram | Editable source | Export | What it shows |
 |---|---|---|---|---|

@@ -1,6 +1,6 @@
 # Proof of concept: eligibility matching engine
 
-> Consistent with the PA2 report *PA2_Medeubek_Dinara_Pathly_v12.docx* (Section 5) and with [ADR-0002](../decisions/ADR-0002-deterministic-eligibility-matching-engine.md). State of tag `pa2` (commit `3668e82`).
+> Consistent with the PA2 report *PA2_Medeubek_Dinara* (Section 5) and with [ADR-0002](../decisions/ADR-0002-deterministic-eligibility-matching-engine.md). State of tag `pa2` (commit `3668e82`).
 
 **Status of FR-08: Partial.** The engine, the explanations and the endpoint work and are tested; records flagged for a changed source are not handled yet (Section 5, task T16).
 

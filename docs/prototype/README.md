@@ -1,6 +1,6 @@
 # UX prototype, API examples and proof of concept
 
-> Consistent with the PA2 report *PA2_Medeubek_Dinara_Pathly_v12.docx* (Sections 5 and 6). State of tag `pa2` (commit `3668e82`).
+> Consistent with the PA2 report *PA2_Medeubek_Dinara* (Sections 5 and 6). State of tag `pa2` (commit `3668e82`).
 
 | File | Content | Status |
 |---|---|---|
