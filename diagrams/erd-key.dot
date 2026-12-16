@@ -1,0 +1,51 @@
+// ER diagram of Pathly for the PA2 report: key attributes only (full attribute list in erd.mmd).
+// Dashed tables are planned (FR-13, advisor chat, reminders); fields marked * are planned for FR-13. The 15 solid tables exist in src/backend/db/migrations.
+// Export: see diagrams/export.sh (dot -Tpng -Gdpi=200 and dot -Tsvg into docs/img/erd-key.*)
+graph ER { rankdir=TB; nodesep=0.12; ranksep=0.4; splines=true;
+node [shape=plaintext fontname="DejaVu Sans" fontsize=14];
+edge [fontname="DejaVu Sans" fontsize=10 color="#444444"];
+users [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="rounded"><tr><td bgcolor="#e6e6e6"><b>users</b></td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">email</td></tr><tr><td align="left">role</td></tr></table>>];
+applicant_profiles [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="rounded"><tr><td bgcolor="#e6e6e6"><b>applicant_profiles</b></td></tr><tr><td align="left">user_id PK, FK</td></tr><tr><td align="left">current_degree, field</td></tr><tr><td align="left">gpa, gpa_scale</td></tr><tr><td align="left">language_tests, exams</td></tr><tr><td align="left">target_level, intake</td></tr><tr><td align="left">skills*, interests*, career_goals*</td></tr></table>>];
+universities [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="rounded"><tr><td bgcolor="#e6e6e6"><b>universities</b></td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">name, country</td></tr><tr><td align="left">website_url</td></tr></table>>];
+programmes [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="rounded"><tr><td bgcolor="#e6e6e6"><b>programmes</b></td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">university_id FK</td></tr><tr><td align="left">direction_id FK*</td></tr><tr><td align="left">name, level, field</td></tr></table>>];
+academic_directions [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="dashed"><tr><td bgcolor="#f4f4f4"><b>academic_directions</b> (planned)</td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">name</td></tr><tr><td align="left">criteria (weights)</td></tr><tr><td align="left">is_active</td></tr></table>>];
+direction_recommendations [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="dashed"><tr><td bgcolor="#f4f4f4"><b>direction_recommendations</b> (planned)</td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">user_id FK</td></tr><tr><td align="left">direction_id FK</td></tr><tr><td align="left">rank, score</td></tr><tr><td align="left">matched_fields</td></tr></table>>];
+sources [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="rounded"><tr><td bgcolor="#e6e6e6"><b>sources</b></td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">url, tier</td></tr><tr><td align="left">last_hash</td></tr></table>>];
+source_snapshots [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="rounded"><tr><td bgcolor="#e6e6e6"><b>source_snapshots</b></td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">source_id FK</td></tr><tr><td align="left">content_sha256</td></tr></table>>];
+requirements [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="rounded"><tr><td bgcolor="#e6e6e6"><b>requirements</b></td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">programme_id FK</td></tr><tr><td align="left">source_id FK</td></tr><tr><td align="left">kind, pathway, value</td></tr><tr><td align="left">status</td></tr><tr><td align="left">verified_at, valid_until</td></tr><tr><td align="left">source_changed_at</td></tr></table>>];
+deadlines [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="rounded"><tr><td bgcolor="#e6e6e6"><b>deadlines</b></td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">programme_id FK</td></tr><tr><td align="left">source_id FK</td></tr><tr><td align="left">due_date, status</td></tr></table>>];
+verification_log [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="rounded"><tr><td bgcolor="#e6e6e6"><b>verification_log</b></td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">requirement_id FK</td></tr><tr><td align="left">admin_id FK</td></tr><tr><td align="left">from_status, to_status</td></tr></table>>];
+applications [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="rounded"><tr><td bgcolor="#e6e6e6"><b>applications</b></td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">user_id FK</td></tr><tr><td align="left">programme_id FK</td></tr></table>>];
+eligibility_results [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="rounded"><tr><td bgcolor="#e6e6e6"><b>eligibility_results</b></td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">application_id FK</td></tr><tr><td align="left">requirement_id FK</td></tr><tr><td align="left">outcome, explanation</td></tr></table>>];
+roadmaps [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="rounded"><tr><td bgcolor="#e6e6e6"><b>roadmaps</b></td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">application_id FK</td></tr><tr><td align="left">deadline_id FK</td></tr></table>>];
+roadmap_tasks [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="rounded"><tr><td bgcolor="#e6e6e6"><b>roadmap_tasks</b></td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">roadmap_id FK</td></tr><tr><td align="left">gap_requirement_id FK</td></tr><tr><td align="left">due_date, done</td></tr></table>>];
+reminders [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="dashed"><tr><td bgcolor="#f4f4f4"><b>reminders</b> (planned)</td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">application_id FK</td></tr><tr><td align="left">send_on</td></tr></table>>];
+conversations [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="dashed"><tr><td bgcolor="#f4f4f4"><b>conversations</b> (planned)</td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">user_id FK</td></tr><tr><td align="left">kind</td></tr></table>>];
+messages [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="dashed"><tr><td bgcolor="#f4f4f4"><b>messages</b> (planned)</td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">conversation_id FK</td></tr><tr><td align="left">citations</td></tr></table>>];
+knowledge_chunks [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" style="rounded"><tr><td bgcolor="#e6e6e6"><b>knowledge_chunks</b></td></tr><tr><td align="left">id PK</td></tr><tr><td align="left">source_id FK</td></tr><tr><td align="left">requirement_id FK</td></tr><tr><td align="left">body, status, search</td></tr></table>>];
+users -- applicant_profiles [taillabel="1" headlabel="1"];
+users -- applications [taillabel="1" headlabel="N"];
+users -- conversations [taillabel="1" headlabel="N" style=dashed];
+users -- verification_log [taillabel="1" headlabel="N"];
+applicant_profiles -- direction_recommendations [taillabel="1" headlabel="N" style=dashed];
+academic_directions -- direction_recommendations [taillabel="1" headlabel="N" style=dashed];
+academic_directions -- programmes [taillabel="1" headlabel="N" style=dashed];
+universities -- programmes [taillabel="1" headlabel="N"];
+programmes -- requirements [taillabel="1" headlabel="N"];
+programmes -- deadlines [taillabel="1" headlabel="N"];
+programmes -- applications [taillabel="1" headlabel="N"];
+sources -- requirements [taillabel="1" headlabel="N"];
+sources -- deadlines [taillabel="1" headlabel="N"];
+sources -- source_snapshots [taillabel="1" headlabel="N"];
+sources -- knowledge_chunks [taillabel="1" headlabel="N"];
+requirements -- verification_log [taillabel="1" headlabel="N"];
+requirements -- eligibility_results [taillabel="1" headlabel="N"];
+requirements -- knowledge_chunks [taillabel="1" headlabel="N"];
+requirements -- roadmap_tasks [taillabel="1" headlabel="N"];
+applications -- eligibility_results [taillabel="1" headlabel="N"];
+applications -- roadmaps [taillabel="1" headlabel="1"];
+applications -- reminders [taillabel="1" headlabel="N" style=dashed];
+roadmaps -- roadmap_tasks [taillabel="1" headlabel="N"];
+deadlines -- roadmaps [taillabel="1" headlabel="N"];
+conversations -- messages [taillabel="1" headlabel="N" style=dashed];
+}

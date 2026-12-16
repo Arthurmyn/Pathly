@@ -1,6 +1,8 @@
 # Architecture description
 
-This document describes the layers and components of Pathly, the role of the language model, the six diagrams and how components, requirements, data and tests line up. The stack and the alternatives are in [technology-comparison.md](technology-comparison.md) and [decisions/ADR-0001-tech-stack.md](decisions/ADR-0001-tech-stack.md). Diagram sources are in [../diagrams/](../diagrams/), exports in [img/](img/).
+> Updated for PA2: Section 4 lists the eight architecture diagrams of the PA2 report and their sources. Requirement identifiers and their status are in [requirements/srs.md](requirements/srs.md); the decisions are [ADR-0001–ADR-0004](decisions/). Sections 5 and 6 are kept as written for PA1 except where noted.
+
+This document describes the layers and components of Pathly, the role of the language model, the diagrams and how components, requirements, data and tests line up. The stack and the alternatives are in [technology-comparison.md](technology-comparison.md) and [decisions/ADR-0001-tech-stack.md](decisions/ADR-0001-tech-stack.md). Diagram sources are in [../diagrams/](../diagrams/), exports in [img/](img/).
 
 Requirement identifiers follow the code and the proposal: objectives O1-O5 ([proposal.md](proposal.md)), FR-05 (requirements with sources and verification dates), FR-07 (data status), FR-08 (eligibility outcomes), FR-09 (roadmap), NFR-04 (explainability) and NFR-05 (validity of data).
 
@@ -38,15 +40,21 @@ The language model helps with language: it reads the applicant's answers and pro
 
 ## 4. Diagrams
 
-| Diagram | Source | Export | What it shows |
-|---|---|---|---|
-| System context | [system-context.mmd](../diagrams/system-context.mmd) | [svg](img/system-context.svg), [png](img/system-context.png) | Pathly with its users and external systems. |
-| Use cases | [use-cases.mmd](../diagrams/use-cases.mmd) | [svg](img/use-cases.svg), [png](img/use-cases.png) | What applicants and administrators can do. |
-| Components | [components.mmd](../diagrams/components.mmd) | [svg](img/components.svg), [png](img/components.png) | Components of section 2 and how they call each other. |
-| Entity-relationship | [erd.mmd](../diagrams/erd.mmd) | [svg](img/erd.svg), [png](img/erd.png) | Planned data model. Requirements and deadlines carry source, status, verification date and validity date; knowledge chunks are plain text. |
-| Activity | [activity.mmd](../diagrams/activity.mmd) | [svg](img/activity.svg), [png](img/activity.png) | From registration to a personalised roadmap, including Unknown outcomes and undated tasks. |
-| Sequence | [sequence.mmd](../diagrams/sequence.mmd) | [svg](img/sequence.svg), [png](img/sequence.png) | Onboarding, eligibility analysis, advisor with refusal, administrator verification. |
-| State | [record-status.mmd](../diagrams/record-status.mmd) | [svg](img/record-status.svg), [png](img/record-status.png) | Allowed status transitions of a record; only a Tier 1 source leads to Verified. |
+The figure numbers are those of the PA2 report (*PA2_Medeubek_Dinara_Pathly_v12.docx*, Section 3). Every export in `docs/img/` is produced from its source by [diagrams/export.sh](../diagrams/export.sh); the PNG files of Figures 2–5, 7 and 14 are pixel-identical to the images in the report; Figures 1 and 8 are the same diagrams exported at a higher resolution; in Figure 6 the footer note was corrected on 16 Dec 2026 (a flagged Verified record is not listed in the administrator queue), so it differs from the report. Superseded PA1 drafts are kept in [diagrams/archive-pa1/](../diagrams/archive-pa1/) and [img/archive-pa1/](img/archive-pa1/).
+
+| Fig. | Diagram | Editable source | Export | What it shows |
+|---|---|---|---|---|
+| 1 | System context | [system-context.mmd](../diagrams/system-context.mmd) | [png](img/system-context.png), [svg](img/system-context.svg) | Pathly with the applicant, the administrator, the LLM API, e-mail and official websites |
+| 2 | Use cases | [use-cases.py](../diagrams/use-cases.py) | [png](img/use-cases.png), [svg](img/use-cases.svg) | UC1–UC11 with the requirements they realise, including FR-13 |
+| 3 | Components | [components.dot](../diagrams/components.dot) | [png](img/components.png), [svg](img/components.svg) | Deterministic domain logic (including the rule-based direction recommender) and the AI service |
+| 4 | Deployment | [deployment.py](../diagrams/deployment.py) | [png](img/deployment.png), [svg](img/deployment.svg) | Vercel frontend, Docker Compose host (backend, jobs, migrate, PostgreSQL 16), external services; LLM and e-mail planned |
+| 5 | Entity-relationship (key attributes) | [erd-key.dot](../diagrams/erd-key.dot); all attributes in [erd.mmd](../diagrams/erd.mmd) | [png](img/erd-key.png), [svg](img/erd-key.svg); full model [png](img/erd.png), [svg](img/erd.svg) | The 15 tables created by the migrations (solid) and 5 planned tables (dashed) |
+| 6 | State of a requirement record | [record-status.py](../diagrams/record-status.py) (layout); [record-status.mmd](../diagrams/record-status.mmd) (transition list; checked against the code by [check_state_diagram.py](../diagrams/check_state_diagram.py)) | [png](img/record-status.png), [svg](img/record-status.svg); Mermaid version [svg](img/record-status-mermaid.svg) | The 15 transitions of `ALLOWED_TRANSITIONS` in `app/domain/verification.py`; a changed source sets a flag, not a status (the drawing is compared with the .mmd by hand, see [diagrams/README.md](../diagrams/README.md)) |
+| 7 | Activity | [activity.py](../diagrams/activity.py) | [png](img/activity.png), [svg](img/activity.svg) | Target process after T16 and the chat onboarding, with swimlanes AI system, applicant, backend |
+| 8 | Sequence | [sequence.mmd](../diagrams/sequence.mmd) | [png](img/sequence.png), [svg](img/sequence.svg) | Onboarding, eligibility, advisor with refusal, administrator verification |
+| 14 | Ten-week plan | [gantt.py](../diagrams/gantt.py) | [png](img/gantt.png), [svg](img/gantt.svg) | Tasks T3–T19 and milestones M1–M3 |
+
+Planned parts are marked in the diagrams themselves (dashed tables in Figure 5, "planned" in Figures 3 and 4; Figure 7 is the target process, not the state at tag `pa2`).
 
 ## 5. Alignment of components, requirements, data and tests
 
@@ -69,7 +77,7 @@ The consistency pass (DIP-10) found the points below in the proposal text. The p
 | (a) States of eligibility | O4 names three states (Meets, Action Needed, Unknown); FR-08 and section 3.3 name four (Met, Not met, Pending, Unknown). The architecture and the demo use four. | Open: align O4 | Dinara Medeubek |
 | (b) Profile fields | FR-02 lists seven fields, O3 lists more (education, citizenship, document readiness). | Open: align the lists | Dinara Medeubek |
 | (c) Section 9.4 | Refers to "M4 to M6", which are not defined. | Open: needs the full proposal | Dinara Medeubek |
-| (d) Accuracy figure | 41.4% against 41.8% for reference [8]. | Open: check the source | Dinara Medeubek |
+| (d) Accuracy figure | 41.4% against 41.8% for reference [8]. | Resolved 16 Dec 2026: the published abstract of Chen et al. (2024) gives 41.4%; existing_system_comparison.md corrected | Dinara Medeubek |
 | (e) pgvector and embeddings | Sections 3.5, 7.1, 7.5 mention them. The decision is plain PostgreSQL without pgvector. | Decided in ADR-0001; proposal text to update | Dinara Medeubek |
 | (f) Numbering and typos | Section 7.1 appears twice; NFR-05 is truncated; "FR-0" in 7.8; "State" instead of "Stale" in Decision 4; "remainders" instead of "reminders" in FR-12. | "Stale" fixed in the technology comparison; the rest open | Dinara Medeubek |
 | (g) Prototype link | The link in section 8.2 is empty. The demo is at <https://stepup.website>. | Open: add the link | Artur Jaxygaliyev |

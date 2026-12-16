@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!-- Mockup W2: programme page and eligibility (scenario S2). Editable source of the W2 screen.
+     Export: see docs/prototype/README.md ("Regenerate the W2 export").
+     Uses only the four eligibility outcomes of the SRS: Met, Not met, Pending, Unknown.
+     Application steps (documents, interview) are tasks of the roadmap, not eligibility outcomes. -->
+<html><head><meta charset="utf-8"><title>W2 programme page and eligibility</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:781px;height:525px;background:#fff;font-family:"Liberation Serif","Times New Roman",serif;color:#111;padding:6px 10px}
+.win{border:2px solid #222;border-radius:8px;height:512px;overflow:hidden;background:#fff}
+.bar{height:34px;background:#ececec;border-bottom:1.5px solid #222;display:flex;align-items:center;justify-content:center;position:relative;font-weight:700;font-size:15px}
+.dots{position:absolute;left:12px;top:11px;display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;display:inline-block;border:1px solid #888}
+.r{background:#e25a4f}.y{background:#f0b13c}.g{background:#5cb85c}
+.in{padding:10px 14px}
+h1{font-size:17px;margin-bottom:3px}
+.meta{font-size:13px;margin-bottom:9px}.meta b{margin-left:14px}.meta b:first-child{margin-left:0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{border:1px solid #222;padding:8px 8px;text-align:left}
+th{background:#f0f0f0}
+.p{display:inline-block;min-width:78px;text-align:center;border-radius:12px;padding:2px 8px;font-size:10.5px;font-weight:700;border:1.5px solid}
+.met{background:#dff3dd;border-color:#4caf50}.pen{background:#fff0c7;border-color:#e3b23c}.unk{background:#fde0de;border-color:#e0605a}
+.sec{font-size:13.5px;font-weight:700;margin:12px 0 5px}
+.task td{background:#fafafa}
+.sum{border:1.5px solid #222;border-radius:6px;background:#f0f0f0;padding:8px 10px;margin-top:12px;font-size:12.5px;line-height:1.45}
+.sum b{font-size:13.5px}
+.btn{display:inline-block;border:1.5px solid #222;border-radius:4px;padding:7px 22px;font-weight:700;font-size:14px;margin:12px 8px 0 0;background:#fff}
+.btn.gr{background:#f0f0f0}
+</style></head><body>
+<div class="win">
+<div class="bar"><span class="dots"><i class="r"></i><i class="y"></i><i class="g"></i></span>Applicant: program page and eligibility</div>
+<div class="in">
+<h1>MSc Computer Science (illustrative program), University A</h1>
+<div class="meta"><b>Degree:</b> Master's <b>Country:</b> Kazakhstan <b>Intake:</b> Fall 2027</div>
+<table>
+<tr><th style="width:33%">Requirement</th><th style="width:20%">Your profile</th><th style="width:16%">Outcome</th><th>Source and verification</th></tr>
+<tr><td>Bachelor's degree in a related field</td><td>BSc SE, expected 2027</td><td><span class="p pen">PENDING</span></td><td>Official page, verified 12 Oct 2026</td></tr>
+<tr><td>Minimum GPA (illustrative: 3.0)</td><td>3.4 / 4.0</td><td><span class="p met">MET</span></td><td>Official page, verified 12 Oct 2026</td></tr>
+<tr><td>English certificate</td><td>IELTS 6.5</td><td><span class="p unk">UNKNOWN</span></td><td>Stale source (verified 2 Mar 2026)</td></tr>
+</table>
+<div class="sec">Application steps (added to the roadmap; not eligibility outcomes)</div>
+<table class="task">
+<tr><td style="width:33%">Document upload in the university app</td><td style="width:20%">not started</td><td style="width:16%">Roadmap task</td><td>Official page, verified 12 Oct 2026</td></tr>
+<tr><td>Online interview</td><td>not scheduled</td><td>Roadmap task</td><td>Official page, verified 12 Oct 2026</td></tr>
+</table>
+<div class="sum"><b>Summary: 1 met, 1 pending, 1 unknown (needs verification); 2 steps on the roadmap</b><br>
+Unknown is never shown as met or not met. Each row opens the source snapshot and the rule used.<br>
+Outcomes: MET, NOT MET, PENDING (planned, not yet taken), UNKNOWN (unverified, stale, missing or conflicting data).</div>
+<span class="btn">Add to shortlist</span><span class="btn gr">Generate roadmap</span>
+</div></div>
+</body></html>

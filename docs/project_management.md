@@ -1,5 +1,7 @@
 # 10. Project Management and Risks
 
+> PA1 version (October 2026), kept as written. The current plan is in [project-management/](project-management/): [effort estimate](project-management/effort-estimate.md), [sprint plan](project-management/sprint-plan.md) and [risk register](project-management/risk-register.md) (PA2). The responsibilities in 10.2 were updated in PA2: D. Medeubek also implemented backend domain logic (pull requests in [requirements/backlog.md](requirements/backlog.md), Section 4).
+
 ## 10.1. Repository and YouTrack
 
 **GitHub repository:** https://github.com/Arthurmyn/Pathly
