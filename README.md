@@ -32,6 +32,8 @@ Supervisor: Altynbek Seitenov. The allocation follows section 10.2 of the propos
 **In scope (MVP)**: applicant profiles and AI-assisted onboarding (Must); programme and university information with verified requirements (Must); eligibility matching and gap analysis (Must); personalised roadmaps (Must); source-grounded AI advisor and administrator verification workflow (Must); application checklist, deadline tracking and email reminders (Should).
 **Out of scope**: payments, live classes, community features, a mobile app, automatic scraping of university websites, document upload, and mentor, teacher and supervisor dashboards (future extension). The platform does not replace official application systems.
 
+**State at tag `pa2` (December 2026):** see the status columns of [docs/requirements/srs.md](docs/requirements/srs.md) and the [evidence index](docs/evidence.md). The list below is the earlier state.
+
 **Status on 24 Oct 2026 (pre-defense preparation):**
 - Done: repository structure and workflow (branches, `DIP-<n>` commits, pull requests, templates); backend skeleton (FastAPI, PostgreSQL, SQL migrations, Docker Compose, tests); frontend demo with the public area, the applicant workspace and the administrator area (see [src/frontend/README.md](src/frontend/README.md)); import of the Bolashak 2024-2026 university list and the 2026 priority specialities; documentation (proposal, evidence log, literature review, comparison with existing systems, technology comparison, ADR-0001, architecture description, evaluation plan, project management and risks, supervisor feedback); six Mermaid diagrams (system context, use cases, components, ERD, activity, sequence) with SVG and PNG exports.
 - Open (tracked in YouTrack): the requirements document, the UX prototype link, and the consistency points between the proposal and the other documents ([architecture.md](docs/architecture.md), section 6); confirmation of the technology decisions by the supervisor.
@@ -52,7 +54,8 @@ Supervisor: Altynbek Seitenov. The allocation follows section 10.2 of the propos
 - Documentation index: [docs/README.md](docs/README.md)
   - [Project proposal](docs/proposal.md), [evidence log](docs/evidence.md), [literature review](docs/literature_review.md), [comparison with existing systems](docs/existing_system_comparison.md)
   - [Technology comparison](docs/technology-comparison.md), [ADR-0001: technology stack](docs/decisions/ADR-0001-tech-stack.md), [architecture description](docs/architecture.md)
-  - Diagrams: [diagrams/](diagrams/) (Mermaid sources) and [docs/img/](docs/img/) (SVG and PNG exports)
+  - [PA2 evidence index](docs/evidence.md), [SRS](docs/requirements/srs.md), [backlog](docs/requirements/backlog.md), [ADRs](docs/decisions/), [prototype, API examples and proof of concept](docs/prototype/README.md), [plan, estimate and risks](docs/project-management/)
+  - Diagrams: [diagrams/](diagrams/) (Mermaid, Graphviz and Python sources) and [docs/img/](docs/img/) (SVG and PNG exports)
   - [Evaluation plan](docs/evaluation.md), [evaluation protocol](evaluation/README.md), [project management and risks](docs/project_management.md)
   - Working rules: see [Contributing](#contributing) below
 
@@ -63,7 +66,7 @@ Supervisor: Altynbek Seitenov. The allocation follows section 10.2 of the propos
 | `src/backend/` | Source code: FastAPI application, SQL migrations ([README](src/backend/README.md)) |
 | `src/ai/` | Source code: AI layer (not started) |
 | `docs/` | Documentation ([index](docs/README.md)): proposal, evidence, literature review, comparisons, ADR, architecture description; images in `docs/img/` |
-| `diagrams/` | Editable Mermaid sources; readable exports in `docs/img/` (command to regenerate them in [diagrams/README.md](diagrams/README.md)) |
+| `diagrams/` | Editable diagram sources (Mermaid, Graphviz, Python); exports in `docs/img/` (`sh diagrams/export.sh`, see [diagrams/README.md](diagrams/README.md)) |
 | `tests/` | Automated tests: `backend/` (pytest) and `frontend/` (Vitest) ([README](tests/README.md)) |
 | `evaluation/` | Evaluation protocol and, later, datasets |
 | `config/` | Configuration templates |

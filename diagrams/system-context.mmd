@@ -1,10 +1,8 @@
+%% System context of Pathly (PA2). Teacher, mentor and supervisor roles removed after the pre-defence (K1, K3): they are not users of the MVP.
 flowchart LR
-  A[Applicant] --> P[Unified Applicant Platform]
-  T[Teacher] --> P
-  M[Mentor] --> P
-  S[Supervisor] --> P
-  AD[Administrator] --> P
-  P --> LLM[LLM API provider]
-  P --> EM[Email service]
-  AD -. verifies sources .-> KB[(Official university websites)]
-  P -. reads verified data .-> KB
+  A["Applicant<br/>(Master's, Bolashak list)"] -->|"profile, questions"| P["Pathly"]
+  AD["Administrator<br/>(project team)"] -->|"enters and verifies records"| P
+  P -->|"minimal profile fields, retrieved records"| LLM["LLM API provider"]
+  P -->|"reminders"| EM["Email service"]
+  P -. "daily freshness check" .-> KB[("Official websites:<br/>universities, Bolashak, test bodies")]
+  AD -. "reads Tier 1 sources" .-> KB
