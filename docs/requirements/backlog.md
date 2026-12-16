@@ -1,6 +1,6 @@
 # Product backlog
 
-> Updated on 16 Dec 2026 from the YouTrack board; plan numbering Week 1 (completed) to Week 10. Section 4 is consistent with the PA2 report *PA2_Medeubek_Dinara_Pathly_v12.docx* (Section 10.1); Sections 1–3 replace its Sections 1.4 and 8 (see [../project-management/sprint-plan.md](../project-management/sprint-plan.md), Section 5). Implementation status is the state of the repository at tag `pa2` (commit `3668e82`), not the diploma text. "Section N" in the text below refers to the PA2 report; repository files are linked.
+> Updated on 16 Dec 2026 from the YouTrack board; plan numbering Week 1 (completed) to Week 10. Section 4 is consistent with the PA2 report *PA2_Medeubek_Dinara_Pathly.docx* (Section 10.1); Sections 1–3 replace its Sections 1.4 and 8 (see [../project-management/sprint-plan.md](../project-management/sprint-plan.md), Section 5). Implementation status is the state of the repository at tag `pa2` (commit `3668e82`), not the diploma text. "Section N" in the text below refers to the PA2 report; repository files are linked.
 
 Tasks are tracked on the YouTrack board [project DIP](https://udp.youtrack.cloud/dashboard?id=177-0). "new" in the YouTrack column means the item has no card yet (to be created when the sprint starts).
 

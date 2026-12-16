@@ -1,6 +1,6 @@
 # Requirements traceability
 
-> Consistent with the PA2 report *PA2_Medeubek_Dinara_Pathly_v12.docx* (Sections 1, 7 and 10.2). Status at tag `pa2` (commit `3668e82`). [check_traceability.py](check_traceability.py) checks that every requirement ID of [srs.md](srs.md) appears here and that every test file named here exists.
+> Consistent with the PA2 report *PA2_Medeubek_Dinara_Pathly.docx* (Sections 1, 7 and 10.2). Status at tag `pa2` (commit `3668e82`). [check_traceability.py](check_traceability.py) checks that every requirement ID of [srs.md](srs.md) appears here and that every test file named here exists.
 
 ## 1. Requirement → acceptance test → automated tests
 
