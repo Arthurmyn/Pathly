@@ -26,13 +26,13 @@ In the table, "Not found" means that the feature was not identified in the sourc
 | Programme search and comparison | Yes | Yes | Not found | No structured programme catalogue | Yes, through a pilot catalogue |
 | Per-programme requirements and deadlines | Yes, per college | Yes | Yes, including language requirements | Based on model knowledge unless external sources are used | Yes, with source links and verification dates |
 | Visible verification status and date | Not found | Not found | Official sources available; no unified status model identified | No maintained verification status | Yes, with a five-state verification model |
-| Personalised eligibility and gap analysis | Not found | Matching emails only, according to reviewed sources | No structured requirement-by-requirement analysis identified | Unreliable without verification; 41.8% accuracy reported in [8] | Yes, for each requirement |
+| Personalised eligibility and gap analysis | Not found | Matching emails only, according to reviewed sources | No structured requirement-by-requirement analysis identified | Unreliable without verification; 41.4% accuracy reported in [8] | Yes, for each requirement |
 | Personalised roadmap | Deadline checklist | Not found | Not found | Generic text can be generated | Yes, based on eligibility gaps and deadlines |
 | AI assistant grounded in sources | Not found | Not found in the reviewed sources | Not found | Can generate answers, but grounding is not guaranteed by default | Yes, using verified sources |
 | Application submission or tracking | Yes | No direct application submission identified | Application process available through official channels, including eGov.kz where applicable | No direct submission or tracking | Tracking and planning; submission remains on official channels |
 | Kazakhstan context | Not specifically focused on Kazakhstan | International programme discovery, not specifically focused on Kazakhstan | Yes | Depends on the prompt and available information | Yes, with a Kazakhstan-focused pilot |
 
-Note: The table reflects the sources reviewed for this project. "Not found" and other qualified entries should not be interpreted as definitive statements that a system does not offer a feature. The 41.8% accuracy figure should be interpreted according to the exact task, dataset, and evaluation method reported in [8].
+Note: The table reflects the sources reviewed for this project. "Not found" and other qualified entries should not be interpreted as definitive statements that a system does not offer a feature. The 41.4% accuracy figure should be interpreted according to the exact task, dataset, and evaluation method reported in [8].
 
 ## 4.3. Why the Proposed Solution Is Needed
 
@@ -42,7 +42,7 @@ However, based on the reviewed sources, applicants may still need to combine inf
 
 Pathly aims to connect these activities in one workflow. Its proposed features include a structured programme catalogue, source links and verification dates, requirement-by-requirement eligibility analysis, and a personalised roadmap based on identified gaps and deadlines. The AI advisor will help applicants explore suitable academic directions and understand programme information, while verified data and deterministic rules will govern formal eligibility results.
 
-The reported 41.8% accuracy figure in [8] supports the need to evaluate AI-generated admission answers carefully. It should not be treated as a universal accuracy rate for all LLM assistants or all admission questions. Pathly will therefore need to be evaluated for eligibility accuracy, source reliability, answer grounding, roadmap quality, and usability.
+The reported 41.4% accuracy figure in [8] supports the need to evaluate AI-generated admission answers carefully. It should not be treated as a universal accuracy rate for all LLM assistants or all admission questions. Pathly will therefore need to be evaluated for eligibility accuracy, source reliability, answer grounding, roadmap quality, and usability.
 
 ## 4.4. Sources
 

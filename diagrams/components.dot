@@ -1,0 +1,29 @@
+// Component view (PA2 report, Figure 3). The direction recommender is rule-based and does not use the LLM.
+// Export: see diagrams/export.sh (dot -Tpng -Gdpi=250 and dot -Tsvg into docs/img/components.*)
+digraph C { rankdir=TB; compound=true; nodesep=0.15; ranksep=0.35;
+ node [shape=box style="rounded,filled" fillcolor=white fontname="DejaVu Sans" fontsize=13 margin="0.08,0.04" width=2.2];
+ edge [fontname="DejaVu Sans" fontsize=11.5 color="#444444" arrowsize=0.7];
+ FE [label="Next.js frontend\n(Vercel)" width=1.8];
+ API [label="FastAPI backend\nREST/JSON,\nJWT roles" width=1.8];
+ subgraph cluster_dom { label="Deterministic domain logic"; fontname="DejaVu Sans"; fontsize=13; style="rounded,dashed"; color="#777777";
+  AUTH [label="Auth and roles"]; CAT [label="Programme catalogue"]; VER [label="Verification service\nand admin workflow"];
+  RULES [label="Matching engine\nand gap analysis"]; REC [label="Direction recommender\n(FR-13, rule-based)"]; RM [label="Roadmap generator"]; REM [label="Tracking and reminders"];
+  {rank=same; REC; CAT} {rank=same; AUTH; VER} {rank=same; RULES; RM}
+  CAT -> AUTH -> RULES -> REM [style=invis]; REC -> VER -> RM [style=invis];
+  REC -> CAT [style=dashed label="tags"];
+ }
+ subgraph cluster_ai { label="AI service"; fontname="DejaVu Sans"; fontsize=13; style="rounded,dashed"; color="#777777";
+  EXT [label="Onboarding extraction"]; ADV [label="Advisor: citation check\nand refusal"]; RET [label="Retriever:\nVerified records only"]; LLMI [label="Provider-neutral\nLLM interface"];
+  {rank=same; EXT; ADV} {rank=same; RET; LLMI}
+  ADV -> RET; EXT -> LLMI; ADV -> LLMI;
+ }
+ DB [label="PostgreSQL 16" shape=cylinder fillcolor="#f2f2f2" width=1.7];
+ LLM [label="External LLM API" fillcolor="#f2f2f2" width=1.8]; EMAIL [label="E-mail service" fillcolor="#f2f2f2" width=1.8];
+ FE -> API [label="HTTPS"];
+ API -> REC [lhead=cluster_dom];
+ API -> ADV [lhead=cluster_ai];
+ REM -> DB [ltail=cluster_dom label="SQL"];
+ RET -> DB [label="SQL: Verified only"];
+ LLMI -> LLM; REM -> EMAIL [style=dashed label="planned"];
+ {rank=same; DB; EMAIL; LLM}
+}

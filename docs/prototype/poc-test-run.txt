@@ -1,0 +1,140 @@
+# Recorded 2026-12-16 09:06 UTC. Code under test: commit 3668e82 (tag pa2); the working tree differs from it only in documentation and diagram files.
+# Python 3.13.18, pytest 8.4.2, pytest-cov 7.1.0, PostgreSQL 16.15; TEST_DATABASE_URL set to a local PostgreSQL 16 database.
+# The output below is unedited.
+
+$ python -m pytest tests/backend/test_matching_*.py tests/backend/test_eligibility_*.py --cov=src/backend/app/domain/matching --cov-report=term
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.4.2, pluggy-1.6.0
+rootdir: /home/claude/repo/Pathly/tests/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, platformdirs-4.13.5, cov-7.1.0
+collected 288 items
+
+tests/backend/test_matching_catalogue.py ............................... [ 10%]
+..............................                                           [ 21%]
+tests/backend/test_matching_engine.py .................................. [ 32%]
+....................                                                     [ 39%]
+tests/backend/test_matching_operators.py ............................... [ 50%]
+................................................................         [ 72%]
+tests/backend/test_eligibility_endpoint.py ..............                [ 77%]
+tests/backend/test_eligibility_rules.py ...................              [ 84%]
+tests/backend/test_eligibility_summary.py .............................. [ 94%]
+...............                                                          [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                                           Stmts   Miss  Cover
+------------------------------------------------------------------
+src/backend/app/domain/matching/__init__.py        4      0   100%
+src/backend/app/domain/matching/describe.py       90      4    96%
+src/backend/app/domain/matching/engine.py        180      4    98%
+src/backend/app/domain/matching/normalise.py      24      0   100%
+src/backend/app/domain/matching/operators.py      93      0   100%
+src/backend/app/domain/matching/summary.py        56      0   100%
+------------------------------------------------------------------
+TOTAL                                            447      8    98%
+============================= 288 passed in 2.45s ==============================
+
+$ python -m pytest tests/backend --cov=src/backend/app --cov-report=term
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.4.2, pluggy-1.6.0
+rootdir: /home/claude/repo/Pathly/tests/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, platformdirs-4.13.5, cov-7.1.0
+collected 990 items
+
+tests/backend/test_access_control.py ................................... [  3%]
+......                                                                   [  4%]
+tests/backend/test_admin_catalogue.py .................................. [  7%]
+...............................                                          [ 10%]
+tests/backend/test_admin_queue.py ...................................    [ 14%]
+tests/backend/test_applicant_schema.py ................................. [ 17%]
+............................                                             [ 20%]
+tests/backend/test_auth.py .............................                 [ 23%]
+tests/backend/test_domain_records.py ................................... [ 26%]
+........................                                                 [ 29%]
+tests/backend/test_eligibility_endpoint.py ..............                [ 30%]
+tests/backend/test_eligibility_rules.py ...................              [ 32%]
+tests/backend/test_eligibility_summary.py .............................. [ 35%]
+...............                                                          [ 37%]
+tests/backend/test_freshness_job.py .....................                [ 39%]
+tests/backend/test_freshness_rules.py ..........................         [ 41%]
+tests/backend/test_health.py ...                                         [ 42%]
+tests/backend/test_knowledge_schema.py ..........................        [ 44%]
+tests/backend/test_matching_catalogue.py ............................... [ 47%]
+..............................                                           [ 51%]
+tests/backend/test_matching_engine.py .................................. [ 54%]
+....................                                                     [ 56%]
+tests/backend/test_matching_operators.py ............................... [ 59%]
+................................................................         [ 66%]
+tests/backend/test_migrations.py .....                                   [ 66%]
+tests/backend/test_profile_api.py ...................................... [ 70%]
+........                                                                 [ 71%]
+tests/backend/test_programme_catalogue.py .............................. [ 74%]
+........                                                                 [ 75%]
+tests/backend/test_requirements_schema.py .............................. [ 78%]
+...................................                                      [ 81%]
+tests/backend/test_roadmap_generator.py ................................ [ 84%]
+......................                                                   [ 87%]
+tests/backend/test_source_archive.py ....................                [ 89%]
+tests/backend/test_universities_repository.py ..                         [ 89%]
+tests/backend/test_verification_rules.py ............................... [ 92%]
+...............................                                          [ 95%]
+tests/backend/test_verification_service.py ............................. [ 98%]
+...............                                                          [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                                                 Stmts   Miss  Cover
+------------------------------------------------------------------------
+src/backend/app/__init__.py                              0      0   100%
+src/backend/app/config.py                               19      1    95%
+src/backend/app/db.py                                   18     10    44%
+src/backend/app/dependencies.py                          3      0   100%
+src/backend/app/domain/__init__.py                       0      0   100%
+src/backend/app/domain/eligibility.py                  124      1    99%
+src/backend/app/domain/freshness.py                     36      0   100%
+src/backend/app/domain/matching/__init__.py              4      0   100%
+src/backend/app/domain/matching/describe.py             90      4    96%
+src/backend/app/domain/matching/engine.py              180      4    98%
+src/backend/app/domain/matching/normalise.py            24      0   100%
+src/backend/app/domain/matching/operators.py            93      0   100%
+src/backend/app/domain/matching/summary.py              56      0   100%
+src/backend/app/domain/records.py                       86      0   100%
+src/backend/app/domain/roadmap.py                      190      0   100%
+src/backend/app/domain/verification.py                  20      0   100%
+src/backend/app/jobs/__init__.py                         0      0   100%
+src/backend/app/jobs/fetch.py                           62     12    81%
+src/backend/app/jobs/freshness.py                       83      1    99%
+src/backend/app/main.py                                 37      7    81%
+src/backend/app/repositories/__init__.py                 0      0   100%
+src/backend/app/repositories/profiles.py                31      0   100%
+src/backend/app/repositories/programmes.py              53      0   100%
+src/backend/app/repositories/records.py                  8      0   100%
+src/backend/app/repositories/universities.py            17      0   100%
+src/backend/app/repositories/users.py                   27      0   100%
+src/backend/app/repositories/verification_queue.py      59      0   100%
+src/backend/app/routers/__init__.py                      0      0   100%
+src/backend/app/routers/admin.py                        69      2    97%
+src/backend/app/routers/applications.py                 17      0   100%
+src/backend/app/routers/auth.py                         79      0   100%
+src/backend/app/routers/catalogue.py                   146      2    99%
+src/backend/app/routers/profile.py                      21      0   100%
+src/backend/app/routers/programmes.py                   18      0   100%
+src/backend/app/schemas/__init__.py                      0      0   100%
+src/backend/app/schemas/catalogue.py                   181      1    99%
+src/backend/app/schemas/eligibility.py                  59      0   100%
+src/backend/app/schemas/profile.py                     106      0   100%
+src/backend/app/schemas/programmes.py                   60      0   100%
+src/backend/app/security.py                             44      0   100%
+src/backend/app/services/__init__.py                     0      0   100%
+src/backend/app/services/catalogue.py                  150      3    98%
+src/backend/app/services/eligibility.py                 15      0   100%
+src/backend/app/services/eligibility_report.py          27      0   100%
+src/backend/app/services/source_archive.py              66      0   100%
+src/backend/app/services/verification.py                73      0   100%
+------------------------------------------------------------------------
+TOTAL                                                 2451     48    98%
+============================= 990 passed in 35.74s =============================
