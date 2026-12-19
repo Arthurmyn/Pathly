@@ -1,5 +1,8 @@
 erDiagram
   USERS ||--o| APPLICANT_PROFILES : has
+  APPLICANT_PROFILES ||--o{ DIRECTION_RECOMMENDATIONS : "receives (FR-13, planned)"
+  ACADEMIC_DIRECTIONS ||--o{ DIRECTION_RECOMMENDATIONS : "ranked in"
+  ACADEMIC_DIRECTIONS ||--o{ PROGRAMMES : "tags"
   USERS ||--o{ APPLICATIONS : creates
   USERS ||--o{ CONVERSATIONS : starts
   USERS ||--o{ VERIFICATION_LOG : "acts in"
@@ -48,7 +51,25 @@ erDiagram
     boolean documents_ready
     text intake "Spring, Summer or Fall and a year"
     int budget_usd
+    jsonb interests "FR-13, planned"
+    jsonb skills "FR-13, planned"
+    jsonb career_goals "FR-13, planned"
     timestamptz updated_at
+  }
+  ACADEMIC_DIRECTIONS {
+    bigint id PK
+    text name
+    jsonb criteria "weights per group, FR-13, planned"
+    boolean is_active
+  }
+  DIRECTION_RECOMMENDATIONS {
+    bigint id PK
+    bigint user_id FK
+    bigint direction_id FK
+    int rank
+    numeric score
+    jsonb matched_fields
+    timestamptz computed_at
   }
   UNIVERSITIES {
     bigint id PK
@@ -60,6 +81,7 @@ erDiagram
   PROGRAMMES {
     bigint id PK
     bigint university_id FK
+    bigint direction_id FK "FR-13, planned"
     text slug
     text name
     text level

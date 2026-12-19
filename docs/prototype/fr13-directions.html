@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"DejaVu Sans",Arial,sans-serif;background:#f4f4f2;color:#1b1d26;width:1440px;height:900px;display:flex}
+.side{width:250px;padding:26px 20px;font-size:15px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;margin-bottom:34px}
+.logo i{width:26px;height:26px;border-radius:7px;background:#4a63ff;display:inline-block}
+.grp{font-size:11px;letter-spacing:.08em;color:#777;margin:22px 0 10px}
+.it{padding:9px 8px;color:#333}.it.on{color:#4a63ff;font-weight:600;border-left:3px solid #4a63ff;margin-left:-20px;padding-left:25px}
+.main{flex:1;margin:14px 14px 14px 0;background:#fbfbfa;border:1px solid #e3e3e0;border-radius:22px;padding:30px 34px;overflow:hidden}
+.crumb{font-size:13px;color:#666;margin-bottom:22px}.crumb b{color:#1b1d26}
+h1{font-size:30px;font-weight:500;margin-bottom:8px}
+.sub{color:#666;font-size:15px;margin-bottom:18px;max-width:900px}
+.basis{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;font-size:13px}
+.chip{border:1px solid #dcdcd8;border-radius:20px;padding:5px 12px;background:#fff}
+.chip.k{background:#eef0ff;border-color:#cdd4ff;color:#2f43c7}
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.card{background:#fff;border:1px solid #e3e3e0;border-radius:16px;padding:18px}
+.rank{font-size:12px;color:#888;margin-bottom:6px}
+.card h2{font-size:18px;font-weight:600;margin-bottom:10px}
+.why{font-size:13px;color:#444;line-height:1.5;margin-bottom:12px}
+.why b{color:#1b1d26}
+.lab{font-size:11px;letter-spacing:.07em;color:#888;margin:10px 0 6px}
+.prog{font-size:13px;border-top:1px solid #eee;padding:8px 0;display:flex;justify-content:space-between}
+.st{font-size:12px;display:flex;align-items:center;gap:5px;color:#555}
+.dot{width:8px;height:8px;border-radius:50%;background:#1e9e63;display:inline-block}.dot.u{background:#fff;border:1.5px solid #777}
+.btns{display:flex;gap:8px;margin-top:12px}
+.b{font-size:13px;border-radius:20px;padding:7px 14px;border:1px solid #dcdcd8;background:#fff}.b.p{background:#4a63ff;color:#fff;border-color:#4a63ff}
+.note{margin-top:18px;font-size:12.5px;color:#666;border:1px dashed #d0d0cc;border-radius:12px;padding:10px 14px}
+.tag{position:absolute;right:40px;top:28px;background:#fff3d6;color:#7a5200;border:1px solid #f0d58a;border-radius:8px;font-size:12px;padding:5px 10px}
+</style></head><body>
+<div class="side">
+<div class="logo"><i></i>Pathly</div>
+<div class="grp">PLAN</div><div class="it">Dashboard</div><div class="it">Roadmap</div><div class="it">Applications</div><div class="it">Programmes</div><div class="it">Institutions</div>
+<div class="grp">ASSISTANT</div><div class="it on">Directions</div><div class="it">Advisor</div><div class="it">AI onboarding</div>
+<div class="grp">ACCOUNT</div><div class="it">Profile</div><div class="it">Settings</div>
+</div>
+<div class="main" style="position:relative">
+<div class="tag">Design mockup · FR-13 · synthetic profile</div>
+<div class="crumb">Workspace / <b>Directions</b></div>
+<h1>Academic directions for you</h1>
+<div class="sub">Ranked by rule-based scoring of your confirmed profile against the criteria of each direction. Each direction shows the matched profile fields and its catalogue programmes. Eligibility is checked separately, requirement by requirement.</div>
+<div class="basis"><span class="chip k">Education: BSc Software Engineering, GPA 3.4 / 4.0</span><span class="chip k">Skills: Python, SQL, statistics</span><span class="chip k">Interests: data analysis, machine learning</span><span class="chip k">Career goal: data scientist</span><span class="chip">Edit in profile</span></div>
+<div class="cards">
+<div class="card"><div class="rank">1 of 3 · score 0.78</div><h2>Data Science</h2>
+<div class="why">Matched: <b>interests</b> (data analysis, machine learning), <b>skills</b> (Python, SQL, statistics) and <b>career goal</b> (data scientist). Education: BSc Software Engineering, GPA 3.4 meets the GPA criterion of the direction.</div>
+<div class="lab">PROGRAMMES IN THE CATALOGUE (status, verification date, source)</div>
+<div class="prog"><span>MSc Data Science</span><span class="st"><span class="dot"></span>Verified · 10 Nov 2026 · <u>source</u></span></div>
+<div class="prog"><span>MSc Applied Data Analytics</span><span class="st"><span class="dot u"></span>Unverified · <u>source</u></span></div>
+<div class="btns"><span class="b p">Show 2 programmes</span><span class="b">Not for me</span></div></div>
+<div class="card"><div class="rank">2 of 3 · score 0.55</div><h2>Computer Science</h2>
+<div class="why">Matched: <b>degree background</b> (Software Engineering, GPA 3.4) and <b>skills</b> (Python, SQL). Interests and career goal point elsewhere.</div>
+<div class="lab">PROGRAMMES IN THE CATALOGUE (status, verification date, source)</div>
+<div class="prog"><span>MSc Computer Science</span><span class="st"><span class="dot"></span>Verified · 10 Nov 2026 · <u>source</u></span></div>
+<div class="prog"><span>MSc Software Systems</span><span class="st"><span class="dot"></span>Verified · 10 Nov 2026 · <u>source</u></span></div>
+<div class="prog"><span>MSc Advanced Computing</span><span class="st"><span class="dot u"></span>Unverified · <u>source</u></span></div>
+<div class="btns"><span class="b p">Show 3 programmes</span><span class="b">Not for me</span></div></div>
+<div class="card"><div class="rank">3 of 3 · score 0.25</div><h2>Business Analytics</h2>
+<div class="why">Matched: <b>interests</b> only (data analysis). No business background or goal in the profile, so this is a weak suggestion.</div>
+<div class="lab">PROGRAMMES IN THE CATALOGUE (status, verification date, source)</div>
+<div class="prog"><span>MSc Business Analytics</span><span class="st"><span class="dot u"></span>Unverified · <u>source</u></span></div>
+<div class="btns"><span class="b p">Show 1 programme</span><span class="b">Not for me</span></div></div>
+</div>
+<div class="note">The ranking is a suggestion based on the profile and is not verified admission data. Requirements, eligibility and deadlines of each programme keep their own status, source and verification date. Programme names are illustrative.</div>
+</div></body></html>

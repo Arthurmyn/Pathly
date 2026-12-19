@@ -1,9 +1,11 @@
 # Interview Records E3 and E4
 
-## E3. Bachelor's/Master's Applicant
+Two interviews were held: E3 (this file) and E5 ([interview_records_e5.md](interview_records_e5.md)). E4 is withdrawn.
 
-- **Date:** 12–14 October 2026
-- **Participant or source:** Applicant interested in Bachelor's and Master's programmes
+## E3. Third-year Bachelor's Student (Applicant)
+
+- **Date:** 12 October 2026
+- **Participant or source:** Third-year Bachelor's student at Astana IT University (applicant)
 - **Format:** Semi-structured interview
 - **Status:** Done
 
@@ -15,18 +17,6 @@ The applicant found it difficult to compare universities, check eligibility, and
 - Support programme comparison.
 - Generate personalised admission roadmaps.
 
-## E4. Recent University Applicant or Graduate
+## E4. Withdrawn
 
-- **Date:** 12–14 October 2026
-- **Participant or source:** Recent university applicant or graduate
-- **Format:** Semi-structured interview
-- **Status:** Done
-
-### Main Findings
-The graduate reported difficulties tracking deadlines and remembering document requirements.
-
-### Requirement or Change It Caused
-- Add an application checklist.
-- Implement deadline tracking.
-- Display source information for admission requirements.
-- Include a verification date and an appropriate data-status label for each requirement.
+No separate interview was held for E4; the entry is withdrawn from the evidence log (see evidence.md). Only two interviews were held: E3 (above) and E5 ([interview_records_e5.md](interview_records_e5.md)).
