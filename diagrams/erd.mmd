@@ -2,9 +2,6 @@ erDiagram
   USERS ||--o| APPLICANT_PROFILES : has
   USERS ||--o{ APPLICATIONS : creates
   USERS ||--o{ CONVERSATIONS : starts
-  USERS ||--o{ ONBOARDING_DRAFTS : "proposes profile in"
-  USERS ||--o{ ONBOARDING_EXTRACTIONS : "calls the model in"
-  ONBOARDING_DRAFTS |o--o{ ONBOARDING_EXTRACTIONS : "filled by"
   USERS ||--o{ VERIFICATION_LOG : "acts in"
   UNIVERSITIES ||--o{ PROGRAMMES : offers
   PROGRAMMES ||--o{ REQUIREMENTS : has
@@ -172,31 +169,6 @@ erDiagram
     bigint task_id PK, FK
     bigint depends_on_id PK, FK
     bigint roadmap_id "both tasks in the same roadmap"
-  }
-  ONBOARDING_DRAFTS {
-    bigint id PK
-    bigint user_id FK "one open draft per user"
-    jsonb proposal "validated values, not used by matching"
-    jsonb rejected "values that failed validation, with reasons"
-    text status "open or confirmed"
-    timestamptz created_at
-    timestamptz updated_at
-    timestamptz confirmed_at
-  }
-  ONBOARDING_EXTRACTIONS {
-    bigint id PK
-    bigint user_id FK
-    bigint draft_id FK "null after the draft is discarded"
-    text call_id
-    text provider
-    text model
-    text model_version
-    text served_model
-    text outcome
-    int duration_ms
-    text_array accepted_fields
-    text_array rejected_fields
-    timestamptz at
   }
   REMINDERS {
     bigint id PK

@@ -13,8 +13,6 @@ TABLES = {
     "applicant_profiles",
     "applications",
     "application_checklist_ticks",
-    "onboarding_drafts",
-    "onboarding_extractions",
     "eligibility_results",
     "roadmaps",
     "roadmap_tasks",

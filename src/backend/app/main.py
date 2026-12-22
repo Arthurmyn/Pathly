@@ -8,16 +8,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.db import close_pool, get_conn, open_pool
-from app.routers import (
-    admin,
-    applications,
-    auth,
-    catalogue,
-    onboarding,
-    profile,
-    programmes,
-    roadmap,
-)
+from app.routers import admin, applications, auth, catalogue, profile, programmes, roadmap
 
 
 @asynccontextmanager
@@ -43,7 +34,6 @@ app.include_router(programmes.router)
 app.include_router(profile.router)
 app.include_router(applications.router)
 app.include_router(roadmap.router)
-app.include_router(onboarding.router)
 
 
 @app.exception_handler(RequestValidationError)
