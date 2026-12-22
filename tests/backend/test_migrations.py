@@ -20,6 +20,7 @@ TABLES = {
     "verification_log",
     "knowledge_chunks",
     "source_snapshots",
+    "reminders",
 }
 
 

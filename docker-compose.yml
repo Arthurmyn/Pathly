@@ -42,14 +42,24 @@ services:
       migrate:
         condition: service_completed_successfully
 
-  # Daily freshness job (DIP-31): Verified records past their validity become Stale, and records
+  # Daily jobs. Freshness (DIP-31): Verified records past their validity become Stale, and records
   # whose source page changed are flagged. In production run `python -m app.jobs.freshness` from
-  # cron instead. Needs internet access to check the source pages.
+  # cron instead. Needs internet access to check the source pages. Reminders (DIP-43) run right
+  # after it: `python -m app.jobs.reminders`.
   jobs:
     build: ./src/backend
-    command: ["sh", "-c", "while true; do python -m app.jobs.freshness; sleep 86400; done"]
+    command: ["sh", "-c", "while true; do python -m app.jobs.freshness; python -m app.jobs.reminders; sleep 86400; done"]
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      # Reminder e-mails (DIP-43). The default sender only logs; set EMAIL_BACKEND=smtp and the
+      # SMTP_* variables in .env to send for real.
+      REMINDER_OFFSETS_DAYS: ${REMINDER_OFFSETS_DAYS:-7,3,1}
+      EMAIL_BACKEND: ${EMAIL_BACKEND:-console}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_FROM: ${EMAIL_FROM:-noreply@localhost}
     depends_on:
       db:
         condition: service_healthy

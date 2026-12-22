@@ -184,6 +184,16 @@ pytest ../../tests/backend/test_matching_catalogue.py ../../tests/backend/test_m
 
 Saving and the endpoints are in the next section. Tests: `tests/backend/test_roadmap_generator.py` covers tasks per gap, dates, ordering, cycles, deadline violations, and 500 seeded random plans.
 
+## E-mail reminders (DIP-43)
+`python -m app.jobs.reminders` runs once a day, after the freshness job (the `jobs` service in `docker-compose.yml` runs both). Options: `--today YYYY-MM-DD`, `--offsets 14,7,1`, `--dry-run` (report only, send and record nothing). Settings (environment): `REMINDER_OFFSETS_DAYS` (default `7,3,1`, days before the date), `EMAIL_BACKEND` (`console` by default, which only logs a line; `smtp` needs `SMTP_HOST`, and uses `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_FROM`).
+
+- **Rules** (`app/domain/reminders.py`, pure Python). The N-day reminder is due on the day N days before the date. A run that missed some days still sends it, late, until the date has passed, and of several reached intervals only the most urgent one, so a late start never sends three e-mails at once. A reminder already sent for the same item, date and interval is not sent again; when a date moves, the reminders for the new date start over.
+- **What is reminded.** Deadlines of the programme whose record is Verified today (a record past its last valid day is Stale, so it is not reminded) with operator `lte` or `eq`; tasks of the current roadmap that are not done and have a date, when the roadmap's deadline is Verified today. Unverified, stale, conflicting and missing dates give no reminder, and a task whose date is "to verify" has no date. Only applications that are `shortlisted` or `preparing`, for applicant accounts.
+- **One e-mail per application per run**, listing everything due, with the date, the verification date and the source of a deadline.
+- **The mail service** is an interface (`app/services/email.py`: `EmailSender.send(Email)`, raising `EmailError`). The job depends only on it; tests pass a stub (`tests/backend/stub_email.py`). A failed send records nothing, so the next run tries again; the exit code is 1 when a send failed.
+- **Storage.** Table `reminders` (migration `20261216000100_create_reminders.sql`), unique per application, item, date and interval. It is written in the same transaction as the send.
+- Limits: a task is checked against the deadline its roadmap was dated from (`roadmaps.deadline_id`), not against a separate documents deadline; the roadmap itself is not recomputed by the job. A crash between the send and the commit can send a reminder twice. Tests: `tests/backend/test_reminder_rules.py` and `tests/backend/test_reminder_job.py`.
+
 ## Freshness job (DIP-31)
 `python -m app.jobs.freshness` runs once a day (the `jobs` service in `docker-compose.yml` loops it every 24 hours; in production use cron). Options: `--today YYYY-MM-DD` runs as if it were that day, `--skip-sources` skips the network part. It needs only `DATABASE_URL`.
 
@@ -264,6 +274,7 @@ In the same transaction PUT recomputes `eligibility_results` for every applicati
 | `app/jobs/fetch.py` | Safe page download for the source check |
 | `app/services/source_archive.py` | `SourceArchive`: snapshots of source pages and the evidence behind a requirement |
 | `app/domain/roadmap.py` | Roadmap generator: tasks from gaps, dates from deadlines, topological order and the deadline check |
+| `app/domain/reminders.py`, `app/jobs/reminders.py`, `app/services/email.py` | E-mail reminders: rules, the daily job, the e-mail service interface (DIP-43) |
 | `app/services/roadmaps.py` | Saving a generated roadmap as a version, carrying done tasks over, recomputation triggers (DIP-41) |
 | `app/domain/matching/` | Matching engine: operators, normalisation, evaluation steps and explanations; `describe.py` and `summary.py` for the eligibility report |
 | `app/routers/applications.py` | Shortlist, status and checklist routes (DIP-42) and `GET /applications/{id}/eligibility` |

@@ -173,8 +173,11 @@ erDiagram
   REMINDERS {
     bigint id PK
     bigint application_id FK
-    date send_on
-    boolean sent
+    text kind "deadline or task"
+    text subject_key "deadline-id or task-key"
+    date due_date "the verified date reminded about"
+    int offset_days "days before due_date"
+    date sent_on
   }
   CONVERSATIONS {
     bigint id PK
