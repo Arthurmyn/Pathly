@@ -19,6 +19,7 @@ from app.repositories.verification_queue import (
     counts,
 )
 from app.routers.auth import require_administrator
+from app.services import roadmaps
 from app.services.verification import NotAdministrator, RequirementNotFound, VerificationService
 
 # The guard sits on the router, so every route added here is administrator-only by default.
@@ -112,6 +113,7 @@ def change_requirement_status(
         raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from None
     except NotAdministrator:  # the account lost its role between the guard and the change
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Your role cannot do this") from None
+    roadmaps.recompute_for_requirement(conn, requirement_id, today)
     dates = conn.execute(
         "SELECT verified_at, valid_until FROM requirements WHERE id = %s", (requirement_id,)
     ).fetchone()

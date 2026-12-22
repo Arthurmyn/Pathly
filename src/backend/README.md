@@ -22,8 +22,8 @@ Not enforced by the database yet: only a Tier 1 source can make a record Verifie
 | `applicant_profiles` | One profile per user: degree, field, target level and countries, GPA, language tests and exams (JSONB), work experience, funding, documents | Every answer may be NULL until onboarding finishes; GPA is 0 to 4; enumerated answers take only the values the rules know |
 | `applications` | A programme the applicant prepares for | One per user and programme; a programme with applications cannot be deleted |
 | `eligibility_results` | Latest outcome of each requirement for an application, with the effective record status and the date of evaluation | Outcome is met, not_met, pending or unknown; a record that is not Verified can only give Unknown; one result per requirement and application |
-| `roadmaps` | The current roadmap of an application and the verified deadline its dates count back from | One per application; the deadline is NULL when it is not Verified |
-| `roadmap_tasks` | Title, reason, type, offset in days, date, `asap`, `done`, and the requirement that caused the task | A task marked `asap` has a date; the offset is not negative |
+| `roadmaps` | Every version of an application's roadmap and the verified deadline its dates count back from | Versions are numbered per application; exactly one is current (DIP-41); the deadline is NULL when it is not Verified |
+| `roadmap_tasks` | Title, reason, type, offset in days, date, `asap`, `done`, the requirement that caused the task, a stable `key` and `kept` (DIP-41) | A task marked `asap` has a date; the offset is not negative; `key` is unique in a roadmap; a kept task is done |
 | `roadmap_task_dependencies` | Which tasks a task waits for | Both tasks belong to the same roadmap; a task does not wait for itself |
 
 Deleting a user deletes their profile, applications, results and roadmaps. Every foreign key has an index (checked by a test).
@@ -181,7 +181,7 @@ pytest ../../tests/backend/test_matching_catalogue.py ../../tests/backend/test_m
 - **Order.** Topological sort. Among the tasks that are ready, the earlier due date goes first, then the larger offset, then the key. A cycle raises `CycleError` naming the tasks in it. A dependency on a task that is not in the plan, or a duplicate key, raises `RoadmapError`.
 - **Check.** `check_plan(tasks, deadline_dates)` raises `DeadlineViolation`, listing every problem, when a task is dated after its own deadline or before a task it waits for. A task on the deadline day is accepted, and dates still to be verified are not checked. `generate` runs this check on its own result.
 
-Not built yet: saving to `roadmaps`, `roadmap_tasks` and `roadmap_task_dependencies`, and an endpoint. Tests: `tests/backend/test_roadmap_generator.py` covers tasks per gap, dates, ordering, cycles, deadline violations, and 500 seeded random plans.
+Saving and the endpoints are in the next section. Tests: `tests/backend/test_roadmap_generator.py` covers tasks per gap, dates, ordering, cycles, deadline violations, and 500 seeded random plans.
 
 ## Freshness job (DIP-31)
 `python -m app.jobs.freshness` runs once a day (the `jobs` service in `docker-compose.yml` loops it every 24 hours; in production use cron). Options: `--today YYYY-MM-DD` runs as if it were that day, `--skip-sources` skips the network part. It needs only `DATABASE_URL`.
@@ -207,6 +207,16 @@ Tests: `tests/backend/test_freshness_job.py` (time travel to Stale for requireme
 | `evidence(requirement_id)` | Source URL and tier, and the snapshot the requirement was verified against |
 
 Tracing: `requirements.snapshot_id` points to a snapshot of the requirement's own source (composite foreign key), and a CHECK makes it required for every Verified requirement. `VerificationService` sets it to the latest snapshot of the source when verifying, and refuses when the source has no snapshot or the daily job has seen a newer version of the page. Stale and Conflict keep the snapshot; Unverified and Missing drop it. Storing a snapshot also sets the source's `last_hash`. Tests: `tests/backend/test_source_archive.py`.
+
+## Roadmap endpoints and recomputation (DIP-41)
+`GET /applications/{application_id}/roadmap` and `PATCH /roadmap/tasks/{task_id}` (body `{"done": true|false}`) are for the applicant who owns the application (401 without a token, 403 for an administrator, 404 for an unknown id or someone else's). Code: `app/routers/roadmap.py`, `app/services/roadmaps.py`, `app/schemas/roadmap.py`; migration `20261214000100_version_roadmaps.sql`.
+
+- **Inputs.** The same as the eligibility report: the stored profile, the programme's requirements run through the matching engine, and the programme's application and documents deadlines (a verified one first, then the earliest) go into `generate`. The first `GET` creates version 1; a task `due_date` is null and `date_status` is `to_verify` when no verified deadline exists.
+- **Versions.** Each recomputation generates the plan again and compares it with the current version (every field of every task except `done`). The same plan changes nothing, so a profile edit that does not matter adds no version. A different plan becomes version N+1 and the old version is left exactly as it was (`is_current` false); the task ids of the new version are new.
+- **Completed tasks are kept.** A task done in the old version is done in the new one when the plan still has a task with the same `key` (for example `req-12-take`, `doc-cv`). When the plan no longer asks for it (the gap was closed), it is copied into the new version with `kept: true`, so finished work never disappears. A kept task cannot be changed (409). A kept task whose gap comes back is an ordinary done task again.
+- **Triggers.** `PUT /profile` recomputes every roadmap of the applicant; `PATCH /roadmap/tasks/{id}` saves the flag and recomputes; `PATCH /admin/requirements/{id}/status` recomputes the roadmaps of every application to that programme. All run in the request's transaction, and only for applications that already have a roadmap. A plan the generator rejects is logged and the current version stays.
+- **Old ids.** A `PATCH` on a task of an older version is a 409 ("read it again").
+- Not triggered yet: catalogue edits (`/admin/...` CRUD), deadline changes, and the daily freshness job. The next recompute (any trigger above) picks them up, because statuses are evaluated for the day of the recompute. Tests: `tests/backend/test_roadmap_api.py`.
 
 ## Applicant profile API and eligibility recomputation (DIP-36)
 `GET /profile` and `PUT /profile`, applicant role only (administrators get 403). GET returns the stored profile, or an empty one with `updated_at: null`. PUT replaces the whole profile (a field left out becomes empty) and answers with the stored profile.
@@ -236,6 +246,7 @@ In the same transaction PUT recomputes `eligibility_results` for every applicati
 | `app/jobs/fetch.py` | Safe page download for the source check |
 | `app/services/source_archive.py` | `SourceArchive`: snapshots of source pages and the evidence behind a requirement |
 | `app/domain/roadmap.py` | Roadmap generator: tasks from gaps, dates from deadlines, topological order and the deadline check |
+| `app/services/roadmaps.py` | Saving a generated roadmap as a version, carrying done tasks over, recomputation triggers (DIP-41) |
 | `app/domain/matching/` | Matching engine: operators, normalisation, evaluation steps and explanations; `describe.py` and `summary.py` for the eligibility report |
 | `app/routers/applications.py` | `GET /applications/{id}/eligibility` |
 | `app/services/eligibility_report.py` | Builds the eligibility report from the profile and the programme's records |
