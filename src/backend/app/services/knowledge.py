@@ -18,14 +18,18 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import psycopg
 
+from app.domain.guardrails import Notice
 from app.domain.knowledge import (
     DEADLINE,
     REQUIREMENT,
     ChunkDraft,
     build_chunk,
+    current_status,
+    last_valid_day,
     is_current,
     is_usable,
 )
+from app.domain.records import DataStatus
 from app.repositories.records import deadline_record, requirement_record
 
 _SUBJECT = "p.name || ' (' || u.name || ')' AS subject, p.id AS programme"
@@ -154,6 +158,40 @@ def _update(conn: psycopg.Connection, chunk_id: int, draft: ChunkDraft) -> None:
         "verified_at = %s, valid_until = %s WHERE id = %s",
         (draft.source_id, draft.body, draft.verified_at, draft.valid_until, chunk_id),
     )
+
+
+def unusable_records(
+    conn: psycopg.Connection,
+    today: date,
+    programme_id: int,
+    record_kinds: Optional[Sequence[str]] = None,
+) -> List[Notice]:
+    """The programme's records that are Stale or in Conflict today (a Verified record past its
+    window counts as Stale), narrowed to `record_kinds` as in `search`. The advisor states these
+    statuses instead of answering from them."""
+    wanted = set(record_kinds or ())
+    notices = []
+    for kind, _id, _programme, _source, _subject, record in _live_records(conn, programme_id):
+        record_kind = record.kind if kind == REQUIREMENT else DEADLINE
+        if wanted and record_kind not in wanted:
+            continue
+        status = current_status(record, today)
+        if status not in (DataStatus.STALE, DataStatus.CONFLICT):
+            continue
+        notices.append(
+            Notice(
+                kind=kind,
+                record_kind=record_kind,
+                label="%s (%s)" % (record.label, record.pathway),
+                status=status.value,
+                verified_at=record.verified_at,
+                valid_until=last_valid_day(record),
+                conflict_note=record.conflict_note,
+                source_url=record.source.url,
+                source_title=record.source.title,
+            )
+        )
+    return notices
 
 
 def search(

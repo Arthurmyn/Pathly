@@ -53,10 +53,36 @@ class Scope(BaseModel):
     )
 
 
+class RecordNotice(BaseModel):
+    """A record of the programme that is Stale or in Conflict, so it was not used."""
+
+    kind: Literal["requirement", "deadline"]
+    record_kind: str
+    label: str
+    status: Literal["stale", "conflict"]
+    verified_at: Optional[date] = None
+    valid_until: Optional[date] = Field(None, description="The last day it was valid")
+    conflict_note: Optional[str] = None
+    source_url: str
+    source_title: str
+
+
 class AdvisorAnswer(BaseModel):
-    status: Literal["answered", "no_verified_sources", "not_answerable", "uncited"] = Field(
+    status: Literal[
+        "answered",
+        "off_topic",
+        "programme_not_in_catalogue",
+        "no_verified_sources",
+        "record_stale",
+        "record_conflict",
+        "not_answerable",
+        "invalid_citation",
+        "unsupported_figure",
+        "incomplete_answer",
+    ] = Field(
         description="answered: `answer` is grounded and `sources` lists what it cites. "
-        "Anything else is a refusal: nothing is claimed, and `official_url` is where to check."
+        "Anything else is a refusal with that reason: nothing is claimed, and `answer` is a "
+        "fixed text (for record_stale and record_conflict it states the record's status)."
     )
     answer: str = Field(
         description="Every statement ends with [C<chunk_id>] naming a source. For a refusal, "
@@ -66,6 +92,10 @@ class AdvisorAnswer(BaseModel):
         description="The cited passages, in order of first citation; never empty when answered"
     )
     scope: Scope
+    notices: List[RecordNotice] = Field(
+        description="Stale or Conflict records of the programme (of the kinds asked about) that "
+        "were not used; stated in the refusal text, and listed here also beside an answer"
+    )
     official_url: Optional[str] = Field(
         None, description="The programme's official page, when the programme is known"
     )
