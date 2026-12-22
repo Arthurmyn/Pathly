@@ -46,6 +46,14 @@ LIMIT 5;
 ```
 Not enforced by the database: that `admin_id` is a user with the administrator role. The application layer checks it.
 
+## Knowledge chunk builder and verified-only retrieval (DIP-44)
+`app/services/knowledge.py` (rules in `app/domain/knowledge.py`, pure Python; migration `20261217000100_extend_knowledge_chunks.sql`).
+
+- **Builder.** `sync(conn, today, programme_id=None)` makes one chunk per Verified requirement or deadline: one sentence such as `MSc Data Science (Example University). Standard entry: IELTS at least 6.5, no section below 6.`, with the record's `source_id`, `verified_at` and last valid day (`valid_until`, or the default window of `app/domain/freshness.py`). Chunks of a record that is Stale, Unverified, Missing, in Conflict, expired or deleted are deleted; running it twice changes nothing. The job `python -m app.jobs.knowledge [--today] [--programme]` runs it daily (the `jobs` service in `docker-compose.yml`). Built chunks have `built = true` and a link to exactly one record (`requirement_id` or `deadline_id`, one chunk per record).
+- **Retrieval.** `search(conn, query, today, programme_id=None, limit=5)` runs the full-text query (`websearch_to_tsquery('english', ...)`, `ts_rank_cd`, GIN index) over built chunks with `status = 'verified'` and `valid_until >= today`, then checks every candidate against the LIVE record on `today`: the record must be Verified (`effective_status`, so a Tier 1 source) and inside its validity window, the chunk's source must be the record's, and the chunk text must equal what the record says now. So a Stale, Unverified, Missing or Conflict record is never returned, even before the next `sync`, and a record whose value changed is withheld until its chunk is rebuilt. Each result (`Passage`) carries the text, kind, record id, programme, the source (url, title, tier), `verified_at` and `valid_until`.
+- Hand-made chunks (no linked record) cannot be checked, so `search` never returns them. The query is a web-style search: all words must match, `or` widens it.
+- Not done: an API endpoint, embeddings, and any use by the advisor (it will call `search`). Tests: `tests/backend/test_knowledge_builder.py` (rules, builder, every non-verified status, the validity boundary, forged chunks, the schema).
+
 ## Authentication (DIP-27)
 | Endpoint | Does | Result |
 |---|---|---|
@@ -315,6 +323,7 @@ In the same transaction PUT recomputes `eligibility_results` for every applicati
 | `app/services/profiles.py` | Saving the profile and recomputing eligibility and roadmaps (`PUT /profile` and the onboarding confirmation) |
 | `app/llm/` | LLM client: neutral types and errors, `LLMClient`, settings, the Claude API provider and the fake (DIP-44) |
 | `app/domain/reminders.py`, `app/jobs/reminders.py`, `app/services/email.py` | E-mail reminders: rules, the daily job, the e-mail service interface (DIP-43) |
+| `app/domain/knowledge.py`, `app/services/knowledge.py`, `app/jobs/knowledge.py` | Knowledge chunk builder and verified-only full-text retrieval (DIP-44) |
 | `app/services/roadmaps.py` | Saving a generated roadmap as a version, carrying done tasks over, recomputation triggers (DIP-41) |
 | `app/domain/matching/` | Matching engine: operators, normalisation, evaluation steps and explanations; `describe.py` and `summary.py` for the eligibility report |
 | `app/routers/applications.py` | Shortlist, status and checklist routes (DIP-42) and `GET /applications/{id}/eligibility` |

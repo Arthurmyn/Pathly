@@ -29,6 +29,7 @@ erDiagram
   SOURCES ||--o{ KNOWLEDGE_CHUNKS : "text taken from"
   PROGRAMMES |o--o{ KNOWLEDGE_CHUNKS : describes
   REQUIREMENTS |o--o{ KNOWLEDGE_CHUNKS : "explained by"
+  DEADLINES |o--o{ KNOWLEDGE_CHUNKS : "explained by"
 
   USERS {
     bigint id PK
@@ -226,8 +227,12 @@ erDiagram
     bigint source_id FK
     bigint programme_id FK "optional"
     bigint requirement_id FK "optional, of the same programme"
+    bigint deadline_id FK "optional, of the same programme; not with a requirement"
     text body "plain text, no embeddings"
     text status "only verified chunks are used"
+    date verified_at "of the record the chunk was built from"
+    date valid_until "last valid day of that record"
+    boolean built "owned by the chunk builder"
     tsvector search "generated from body, GIN index"
     timestamptz created_at
   }
