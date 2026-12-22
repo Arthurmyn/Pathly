@@ -15,6 +15,7 @@ erDiagram
   REQUIREMENTS ||--o{ ROADMAP_TASKS : "causes gap task"
   REQUIREMENTS ||--o{ ELIGIBILITY_RESULTS : "evaluated in"
   APPLICATIONS ||--o{ ELIGIBILITY_RESULTS : has
+  APPLICATIONS ||--o{ APPLICATION_CHECKLIST_TICKS : "has ticked"
   APPLICATIONS ||--o{ ROADMAPS : "has versions"
   DEADLINES |o--o{ ROADMAPS : "dates counted from"
   ROADMAPS ||--o{ ROADMAP_TASKS : contains
@@ -124,8 +125,14 @@ erDiagram
     bigint id PK
     bigint user_id FK
     bigint programme_id FK
-    boolean enrolled
+    text status "shortlisted preparing submitted accepted rejected withdrawn enrolled"
+    timestamptz status_changed_at
     timestamptz created_at
+  }
+  APPLICATION_CHECKLIST_TICKS {
+    bigint application_id PK,FK
+    text item_key PK "req-<requirement id> or doc-<document key>"
+    timestamptz done_at
   }
   ELIGIBILITY_RESULTS {
     bigint id PK

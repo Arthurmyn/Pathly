@@ -119,6 +119,14 @@ def test_the_routes_this_task_protects_are_covered():
         # DIP-41: the roadmap of the applicant's own application and its tasks.
         ("GET", "/applications/{application_id}/roadmap"),
         ("PATCH", "/roadmap/tasks/{task_id}"),
+        # DIP-42: the applicant's own applications (the shortlist), their status and checklist.
+        ("POST", "/applications"),
+        ("GET", "/applications"),
+        ("GET", "/applications/{application_id}"),
+        ("PATCH", "/applications/{application_id}"),
+        ("DELETE", "/applications/{application_id}"),
+        ("GET", "/applications/{application_id}/checklist"),
+        ("PUT", "/applications/{application_id}/checklist/{item_key}"),
     } | CATALOGUE_ROUTES
 
 

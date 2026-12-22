@@ -482,3 +482,49 @@ def test_password_hash_is_optional_in_the_schema(conn):
     # Added by DIP-27. The application always sets it; the database allows accounts without one.
     add_user(conn, "nopassword@example.com")
     assert _one(conn, "SELECT password_hash FROM users")["password_hash"] is None
+
+
+# --- application status and checklist ticks (DIP-42) ---------------------------------------------
+
+
+def test_a_new_application_is_shortlisted(conn, ids):
+    row = _one(
+        conn, "SELECT status, status_changed_at FROM applications WHERE id = %s",
+        (ids["application"],),
+    )
+    assert row["status"] == "shortlisted" and row["status_changed_at"] is not None
+
+
+def test_an_unknown_application_status_is_rejected(conn, ids):
+    rejects(
+        conn,
+        errors.CheckViolation,
+        lambda: conn.execute(
+            "UPDATE applications SET status = 'bogus' WHERE id = %s", (ids["application"],)
+        ),
+    )
+
+
+def tick(conn, application, key):
+    conn.execute(
+        "INSERT INTO application_checklist_ticks (application_id, item_key) VALUES (%s, %s)",
+        (application, key),
+    )
+
+
+@pytest.mark.parametrize("key", ["req-1", "req-12345", "doc-cv", "doc-motivation-letter"])
+def test_valid_checklist_keys_are_accepted(conn, ids, key):
+    tick(conn, ids["application"], key)
+
+
+@pytest.mark.parametrize("key", ["", "req-", "req-x", "doc-", "doc-CV", "doc--cv", "cv", "req-1 "])
+def test_invalid_checklist_keys_are_rejected(conn, ids, key):
+    rejects(conn, errors.CheckViolation, lambda: tick(conn, ids["application"], key))
+
+
+def test_an_item_is_ticked_once_and_ticks_go_with_their_application(conn, ids):
+    tick(conn, ids["application"], "doc-cv")
+    rejects(conn, errors.UniqueViolation, lambda: tick(conn, ids["application"], "doc-cv"))
+    rejects(conn, errors.ForeignKeyViolation, lambda: tick(conn, -1, "doc-cv"))
+    conn.execute("DELETE FROM applications WHERE id = %s", (ids["application"],))
+    assert _count(conn, "application_checklist_ticks") == 0

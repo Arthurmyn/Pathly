@@ -20,13 +20,14 @@ Not enforced by the database yet: only a Tier 1 source can make a record Verifie
 |---|---|---|
 | `users` | E-mail and role | Role is `applicant` or `administrator`; the e-mail is stored in lower case and is unique |
 | `applicant_profiles` | One profile per user: degree, field, target level and countries, GPA, language tests and exams (JSONB), work experience, funding, documents | Every answer may be NULL until onboarding finishes; GPA is 0 to 4; enumerated answers take only the values the rules know |
-| `applications` | A programme the applicant prepares for | One per user and programme; a programme with applications cannot be deleted |
+| `applications` | A programme the applicant prepares for, its `status` and when the status last changed (DIP-42) | One per user and programme; a programme with applications cannot be deleted; the status is one of the seven below |
+| `application_checklist_ticks` | Checklist items the applicant has ticked, by key, and when (DIP-42) | One tick per item and application; the key is `req-<id>` or `doc-<key>`; deleted with the application |
 | `eligibility_results` | Latest outcome of each requirement for an application, with the effective record status and the date of evaluation | Outcome is met, not_met, pending or unknown; a record that is not Verified can only give Unknown; one result per requirement and application |
 | `roadmaps` | Every version of an application's roadmap and the verified deadline its dates count back from | Versions are numbered per application; exactly one is current (DIP-41); the deadline is NULL when it is not Verified |
 | `roadmap_tasks` | Title, reason, type, offset in days, date, `asap`, `done`, the requirement that caused the task, a stable `key` and `kept` (DIP-41) | A task marked `asap` has a date; the offset is not negative; `key` is unique in a roadmap; a kept task is done |
 | `roadmap_task_dependencies` | Which tasks a task waits for | Both tasks belong to the same roadmap; a task does not wait for itself |
 
-Deleting a user deletes their profile, applications, results and roadmaps. Every foreign key has an index (checked by a test).
+Deleting a user deletes their profile, applications, checklist ticks, results and roadmaps. Every foreign key has an index (checked by a test).
 Not enforced by the database: that only applicants own applications, and that dependencies have no cycles. The application layer checks these.
 
 ## Verification log and knowledge chunks (DIP-26)
@@ -218,6 +219,23 @@ Tracing: `requirements.snapshot_id` points to a snapshot of the requirement's ow
 - **Old ids.** A `PATCH` on a task of an older version is a 409 ("read it again").
 - Not triggered yet: catalogue edits (`/admin/...` CRUD), deadline changes, and the daily freshness job. The next recompute (any trigger above) picks them up, because statuses are evaluated for the day of the recompute. Tests: `tests/backend/test_roadmap_api.py`.
 
+## Applications, shortlist and checklist (DIP-42)
+All routes are for the applicant who owns the application (401 without a token, 403 for an administrator, 404 for an unknown id or someone else's). Code: `app/routers/applications.py`, `app/services/applications.py`, `app/domain/applications.py` (pure rules), `app/schemas/applications.py`; migration `20261215000100_add_application_status_and_checklist.sql`.
+
+| Route | Does |
+|---|---|
+| `POST /applications` `{"programme_id"}` | Shortlists a programme (201, status `shortlisted`) and recomputes the applicant's eligibility results; 404 for an unknown programme; 409 with `application_id` when it is already in the shortlist |
+| `GET /applications[?status=...]` | The applicant's applications, newest first, each with its programme and `next_statuses`; `status` may repeat (`?status=shortlisted` is the shortlist) |
+| `GET /applications/{id}` | One application |
+| `PATCH /applications/{id}` `{"status"}` | Changes the status if the change is allowed (409 otherwise, with the allowed ones); the same status changes nothing; `status_changed_at` is set on a change |
+| `DELETE /applications/{id}` | 204; removes it with its results, roadmap and ticks |
+| `GET /applications/{id}/checklist[?pathway=...]` | The checklist with `total` and `done` |
+| `PUT /applications/{id}/checklist/{item_key}` `{"done"}` | Ticks or unticks one item; 404 for a key that is not on the current checklist |
+
+- **Statuses.** `shortlisted -> preparing -> submitted -> accepted -> enrolled`; `submitted -> rejected`; `preparing -> shortlisted`; every open status may become `withdrawn`; `withdrawn` and `rejected` may go back to `shortlisted`; `enrolled` is final. Pathly does not submit anything: the status is what the applicant reports. The row is locked while the change is checked, so two changes at once cannot skip a step. The migration turns `enrolled = true` into the `enrolled` status, and its down part turns it back.
+- **Checklist.** Built from the programme's requirements on every read, so it follows them when the administrator adds, edits or removes one: one item per requirement (`req-<id>`, with the rule, the record status today, the verification text and the source), the programme's `documents_ready` requirements as documents, then the standard documents every application needs (`doc-passport`, `doc-transcript`, `doc-recommendations`, `doc-cv`, `doc-motivation`, `doc-translation`, the same list the roadmap uses). An item whose record is not Verified today has `to_verify: true`. Only the ticks are stored; a tick on a requirement that was removed no longer counts.
+- Ticks and roadmap tasks are separate: ticking `doc-cv` does not mark the roadmap task `doc-cv` done. Tests: `tests/backend/test_applications_api.py`, `tests/backend/test_application_rules.py`.
+
 ## Applicant profile API and eligibility recomputation (DIP-36)
 `GET /profile` and `PUT /profile`, applicant role only (administrators get 403). GET returns the stored profile, or an empty one with `updated_at: null`. PUT replaces the whole profile (a field left out becomes empty) and answers with the stored profile.
 
@@ -248,7 +266,8 @@ In the same transaction PUT recomputes `eligibility_results` for every applicati
 | `app/domain/roadmap.py` | Roadmap generator: tasks from gaps, dates from deadlines, topological order and the deadline check |
 | `app/services/roadmaps.py` | Saving a generated roadmap as a version, carrying done tasks over, recomputation triggers (DIP-41) |
 | `app/domain/matching/` | Matching engine: operators, normalisation, evaluation steps and explanations; `describe.py` and `summary.py` for the eligibility report |
-| `app/routers/applications.py` | `GET /applications/{id}/eligibility` |
+| `app/routers/applications.py` | Shortlist, status and checklist routes (DIP-42) and `GET /applications/{id}/eligibility` |
+| `app/domain/applications.py`, `app/services/applications.py`, `app/schemas/applications.py` | Status transitions and the checklist builder; their storage; the request and response models (DIP-42) |
 | `app/services/eligibility_report.py` | Builds the eligibility report from the profile and the programme's records |
 | `app/domain/eligibility.py` | Eligibility rules (port of the frontend rules) |
 | `app/schemas/profile.py`, `app/repositories/profiles.py`, `app/routers/profile.py` | Profile API: validation, storage, `GET`/`PUT /profile` |
