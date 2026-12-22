@@ -7,16 +7,7 @@ from fastapi.testclient import TestClient
 from app.config import get_settings
 from app.db import get_conn
 from app.main import app
-from app.routers import (
-    admin,
-    applications,
-    auth,
-    catalogue,
-    onboarding,
-    profile,
-    programmes,
-    roadmap,
-)
+from app.routers import admin, applications, auth, catalogue, profile, programmes, roadmap
 from app.routers.auth import ROLES, require_roles
 from app.security import create_access_token
 from test_auth import PASSWORD, SECRET, make_settings, register
@@ -77,7 +68,6 @@ ROUTERS = [
     profile.router,
     applications.router,
     roadmap.router,
-    onboarding.router,
 ]
 
 
@@ -137,11 +127,6 @@ def test_the_routes_this_task_protects_are_covered():
         ("DELETE", "/applications/{application_id}"),
         ("GET", "/applications/{application_id}/checklist"),
         ("PUT", "/applications/{application_id}/checklist/{item_key}"),
-        # DIP-45: onboarding profile extraction and confirmation.
-        ("GET", "/onboarding/draft"),
-        ("POST", "/onboarding/extract"),
-        ("POST", "/onboarding/draft/confirm"),
-        ("DELETE", "/onboarding/draft"),
     } | CATALOGUE_ROUTES
 
 
