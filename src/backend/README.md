@@ -194,6 +194,25 @@ Saving and the endpoints are in the next section. Tests: `tests/backend/test_roa
 - **Storage.** Table `reminders` (migration `20261216000100_create_reminders.sql`), unique per application, item, date and interval. It is written in the same transaction as the send.
 - Limits: a task is checked against the deadline its roadmap was dated from (`roadmaps.deadline_id`), not against a separate documents deadline; the roadmap itself is not recomputed by the job. A crash between the send and the commit can send a reminder twice. Tests: `tests/backend/test_reminder_rules.py` and `tests/backend/test_reminder_job.py`.
 
+## LLM client (DIP-44)
+`app/llm/` is the one way the backend calls a language model. Code builds an `LLMRequest` (messages, optional system prompt, optional `max_tokens`, and a `purpose` such as `advisor`) and calls `LLMClient.complete`, which returns an `LLMResponse` (text, `stop_reason` `end`, `max_tokens` or `other`, and the call record) or raises an `LLMError`. Nothing outside `app/llm/anthropic_provider.py` imports a vendor SDK. No endpoint uses it yet.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `LLM_PROVIDER` | not set | `anthropic` or `fake`. Building a client without it is a configuration error |
+| `LLM_MODEL` | `claude-opus-5-5` | Model name sent to the provider |
+| `LLM_MODEL_VERSION` | the model name | Version label recorded with every call |
+| `LLM_TIMEOUT_SECONDS`, `LLM_MAX_RETRIES` | 60, 2 | Per attempt; retries after the first attempt (0–10) |
+| `LLM_MAX_TOKENS` | 16000 | Default output limit of a request |
+| `LLM_EFFORT` | provider default | `low`, `medium`, `high`, `xhigh`, `max` |
+| `LLM_REFUSAL_FALLBACK` | `true` | The Claude API runs a request the model declines on its default fallback model |
+| `ANTHROPIC_API_KEY` | not set | Needed by `anthropic`; a secret, never logged or printed |
+
+- **Providers.** `AnthropicProvider` uses the official `anthropic` SDK (Python 3.10+, installed with the backend on 3.10+; the Docker image has 3.12). Timeouts and retries are the SDK's: it retries connection errors, 408, 409, 429 and 5xx with backoff and honours `retry-after`, up to `LLM_MAX_RETRIES` times. `FakeProvider` (`app/llm/fake.py`) answers from a script of texts, replies, errors or functions and keeps every request; tests pass it to `build_client(provider=...)` or `LLMClient`. `LLM_PROVIDER=fake` gives canned replies, for running without an account.
+- **Controlled errors.** Whatever fails ends as one of `LLMTimeout` (`timeout`), `LLMUnavailable` (`unavailable`), `LLMRateLimited` (`rate_limited`), `LLMConfigurationError` (`configuration`: missing key or SDK, 401, 402, 403, 404 unknown model), `LLMRequestRejected` (`rejected`: 400, 413, 422), `LLMRefused` (`refused`: the model declined) or `LLMError` (`internal`: anything unexpected, logged). Each has a `code`, `retryable` and a fixed `message`; the provider's own message is never passed on, only its class name in the record.
+- **Recorded with every call**, success or failure (`CallRecord`): call id, purpose, provider, configured model and version, the model the provider reports as having served the call (differs when a fallback answered), outcome, start time, duration, tokens, stop reason, provider request id and error class. Never the prompt or the reply. The default `LogRecorder` writes one JSON line to the `pathly.llm` log; `MemoryRecorder` keeps them in a list for tests and evaluation runs. A recorder that fails is logged and does not fail the call.
+- Tests: `tests/backend/test_llm_client.py` (fake provider, configuration) and `tests/backend/test_llm_anthropic.py` (the real SDK against a mock HTTP transport: request, reply, every error status, timeouts, retry counts); neither needs a key or the network.
+
 ## Freshness job (DIP-31)
 `python -m app.jobs.freshness` runs once a day (the `jobs` service in `docker-compose.yml` loops it every 24 hours; in production use cron). Options: `--today YYYY-MM-DD` runs as if it were that day, `--skip-sources` skips the network part. It needs only `DATABASE_URL`.
 
@@ -274,6 +293,7 @@ In the same transaction PUT recomputes `eligibility_results` for every applicati
 | `app/jobs/fetch.py` | Safe page download for the source check |
 | `app/services/source_archive.py` | `SourceArchive`: snapshots of source pages and the evidence behind a requirement |
 | `app/domain/roadmap.py` | Roadmap generator: tasks from gaps, dates from deadlines, topological order and the deadline check |
+| `app/llm/` | LLM client: neutral types and errors, `LLMClient`, settings, the Claude API provider and the fake (DIP-44) |
 | `app/domain/reminders.py`, `app/jobs/reminders.py`, `app/services/email.py` | E-mail reminders: rules, the daily job, the e-mail service interface (DIP-43) |
 | `app/services/roadmaps.py` | Saving a generated roadmap as a version, carrying done tasks over, recomputation triggers (DIP-41) |
 | `app/domain/matching/` | Matching engine: operators, normalisation, evaluation steps and explanations; `describe.py` and `summary.py` for the eligibility report |
