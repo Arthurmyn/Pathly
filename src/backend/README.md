@@ -194,6 +194,24 @@ Saving and the endpoints are in the next section. Tests: `tests/backend/test_roa
 - **Storage.** Table `reminders` (migration `20261216000100_create_reminders.sql`), unique per application, item, date and interval. It is written in the same transaction as the send.
 - Limits: a task is checked against the deadline its roadmap was dated from (`roadmaps.deadline_id`), not against a separate documents deadline; the roadmap itself is not recomputed by the job. A crash between the send and the commit can send a reminder twice. Tests: `tests/backend/test_reminder_rules.py` and `tests/backend/test_reminder_job.py`.
 
+## Onboarding profile extraction (DIP-45)
+Applicants only. Code: `app/domain/onboarding.py` (pure rules), `app/services/onboarding.py`, `app/routers/onboarding.py`, `app/schemas/onboarding.py`; migration `20261217000100_create_onboarding_drafts.sql`.
+
+| Route | Does |
+|---|---|
+| `GET /onboarding/draft` | The open draft, or the starting point (`status` `not_started`: the saved profile and the first questions) |
+| `POST /onboarding/extract` `{"text"}` | Reads profile values from the applicant's words (up to 4000 characters) into the draft |
+| `POST /onboarding/draft/confirm` `{"confirmed": true, "profile"?}` | Saves the proposal, or the applicant's corrected `profile`, as the profile; 422 while required fields are missing |
+| `DELETE /onboarding/draft` | Discards the draft (204) |
+
+- **Privacy.** Before the text goes into the prompt, e-mail addresses, the account's own e-mail and its local part, phone numbers (`+` and 9 or more digits), other runs of 9 or more digits (identity numbers), document numbers (1–3 letters and 6 or more digits) and names the applicant introduces (`my name is`, `call me`, `I'm` / `I am` followed by a capitalised word, `меня зовут`, `менің атым`) are replaced by `[email]`, `[phone]`, `[id]`, `[name]`. The prompt holds no user id, draft id or account data. Neither the text nor the model's answer is stored. Limit: a name written without an introduction is not recognised.
+- **Schema and validation.** A fixed system prompt asks for one JSON object with the fields of `PUT /profile`; the applicant's text is marked as data, not instructions. Each returned field (each item, for lists) is checked with the same validation as `PUT /profile`. A value out of range, of the wrong kind or for an unknown key is listed in `rejected` with the reason and never enters the proposal. An answer that is not a JSON object is a 502 (`invalid_output`).
+- **Merging.** New values replace old ones; countries are added; a language test or an exam replaces the entry with the same name. A new draft starts from the saved profile.
+- **Follow-up questions.** Required: `current_degree`, `target_level`, `field`, `target_countries`, `gpa` (with its scale), `language_tests` (a score or a plan), `intake`. `questions` asks fixed questions for the first three that are missing; the model does not write them.
+- **Confirmation is the only way to matching.** The draft is in `onboarding_drafts`, which only the onboarding modules use (a test checks this). Eligibility, the report and roadmaps read `applicant_profiles`, written by `PUT /profile` and by the confirmation, which share `app/services/profiles.py` (save and recompute in one transaction).
+- **Calls.** Every model call is a row in `onboarding_extractions`: provider, model, version, served model, outcome, duration, accepted and rejected field names; no text. 20 calls per applicant per hour (failed ones count; a discarded draft does not reset it), then 429. The model being unavailable or unconfigured is a 503; refused, failed otherwise or unreadable is a 502, with `{"code", "message", "retryable"}`.
+- Tests: `tests/backend/test_onboarding_rules.py`, `tests/backend/test_onboarding_api.py`.
+
 ## LLM client (DIP-44)
 `app/llm/` is the one way the backend calls a language model. Code builds an `LLMRequest` (messages, optional system prompt, optional `max_tokens`, and a `purpose` such as `advisor`) and calls `LLMClient.complete`, which returns an `LLMResponse` (text, `stop_reason` `end`, `max_tokens` or `other`, and the call record) or raises an `LLMError`. Nothing outside `app/llm/anthropic_provider.py` imports a vendor SDK. No endpoint uses it yet.
 
@@ -293,6 +311,8 @@ In the same transaction PUT recomputes `eligibility_results` for every applicati
 | `app/jobs/fetch.py` | Safe page download for the source check |
 | `app/services/source_archive.py` | `SourceArchive`: snapshots of source pages and the evidence behind a requirement |
 | `app/domain/roadmap.py` | Roadmap generator: tasks from gaps, dates from deadlines, topological order and the deadline check |
+| `app/domain/onboarding.py`, `app/services/onboarding.py`, `app/routers/onboarding.py` | Onboarding extraction: redaction, prompt, validation, follow-up questions; drafts and confirmation (DIP-45) |
+| `app/services/profiles.py` | Saving the profile and recomputing eligibility and roadmaps (`PUT /profile` and the onboarding confirmation) |
 | `app/llm/` | LLM client: neutral types and errors, `LLMClient`, settings, the Claude API provider and the fake (DIP-44) |
 | `app/domain/reminders.py`, `app/jobs/reminders.py`, `app/services/email.py` | E-mail reminders: rules, the daily job, the e-mail service interface (DIP-43) |
 | `app/services/roadmaps.py` | Saving a generated roadmap as a version, carrying done tasks over, recomputation triggers (DIP-41) |

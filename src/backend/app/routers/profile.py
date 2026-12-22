@@ -12,12 +12,11 @@ from fastapi import APIRouter, Depends
 
 from app.db import get_conn
 from app.dependencies import get_today
-from app.repositories.profiles import ProfileRepository, to_domain
+from app.repositories.profiles import ProfileRepository
 from app.repositories.users import User
 from app.routers.auth import require_roles
 from app.schemas.profile import ProfileIn, ProfileOut
-from app.services import roadmaps
-from app.services.eligibility import recompute_for_user
+from app.services.profiles import save_and_recompute
 
 router = APIRouter(prefix="/profile", tags=["profile"])
 require_applicant = require_roles("applicant")
@@ -45,8 +44,4 @@ def put_profile(
     today: date = Depends(get_today),
 ) -> ProfileOut:
     """Save the whole profile (fields left out become empty) and recompute eligibility."""
-    with conn.transaction():
-        saved = ProfileRepository(conn).save(user.id, profile)
-        recompute_for_user(conn, user.id, to_domain(profile), today)
-        roadmaps.recompute_for_user(conn, user.id, today)
-    return saved
+    return save_and_recompute(conn, user.id, profile, today)

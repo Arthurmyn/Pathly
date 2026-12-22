@@ -73,3 +73,15 @@ def build_client(
     settings = settings or LLMSettings()
     model = ModelConfig(settings.model, settings.model_version, settings.max_tokens)
     return LLMClient(provider or build_provider(settings), model, recorder)
+
+
+_client: Optional[LLMClient] = None
+
+
+def get_llm_client() -> LLMClient:
+    """FastAPI dependency: the client for the environment's settings, built once. Raises
+    LLMConfigurationError while the LLM is not configured; tests override this dependency."""
+    global _client
+    if _client is None:
+        _client = build_client()
+    return _client
