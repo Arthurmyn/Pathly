@@ -239,6 +239,18 @@ Applicants only. Code: `app/domain/onboarding.py` (pure rules), `app/services/on
 - **Recorded with every call**, success or failure (`CallRecord`): call id, purpose, provider, configured model and version, the model the provider reports as having served the call (differs when a fallback answered), outcome, start time, duration, tokens, stop reason, provider request id and error class. Never the prompt or the reply. The default `LogRecorder` writes one JSON line to the `pathly.llm` log; `MemoryRecorder` keeps them in a list for tests and evaluation runs. A recorder that fails is logged and does not fail the call.
 - Tests: `tests/backend/test_llm_client.py` (fake provider, configuration) and `tests/backend/test_llm_anthropic.py` (the real SDK against a mock HTTP transport: request, reply, every error status, timeouts, retry counts); neither needs a key or the network.
 
+## Advisor answers with citations (DIP-48)
+`POST /advisor/ask` (applicants only: 401 without a token, 403 for an administrator) with `{"question": "...", "programme_id": 1}` (`programme_id` optional). Code: `app/routers/advisor.py`, `app/services/advisor.py`, pure rules in `app/domain/advisor.py`, models in `app/schemas/advisor.py`.
+
+1. **Mapping.** The question is redacted first (`app/domain/redaction.py`, shared with onboarding: e-mail, phone and identity numbers, introduced names). The programme is `programme_id`, or the one programme the question names (by name or slug; two names or none give no programme). `requirement_types` maps keywords to record kinds (`gpa_min`, `language_min`, `degree_required`, `exam_required`, `work_experience_min`, `documents_ready`, and `deadline`). Both are reported in `scope`.
+2. **Retrieval.** `knowledge.search` (DIP-47, verified records inside their validity window, re-checked live) with the question's words joined by `or`, narrowed to the programme and the record kinds. If the kinds find nothing the search is widened to all kinds (`scope.widened`). Up to 5 passages.
+3. **Model call.** One request (`purpose` `advisor`) holds the question and only those passages, each as `[C<chunk id>] text`, with rules: answer from the passages alone, end every statement with its `[C<id>]`, reply `NO_ANSWER` if they do not answer, make no eligibility verdict. If nothing verified is retrieved the model is **not called**.
+4. **Citation check.** The reply is shown only if it cites at least one retrieved passage, cites no other id, writes every citation as `[C<number>]`, and every sentence with a number or date carries a citation, and it was not cut off. Otherwise one retry with the problem named; then a refusal.
+5. **Response.** `status` is `answered`, or a refusal (`no_verified_sources`, `not_answerable`, `uncited`) with a fixed text, no sources and the programme's `official_url`. An answered response lists `sources` (the cited passages, in order of first citation): `chunk_id`, `text`, `source_url`, `source_title`, `source_tier`, `verified_at`, `valid_until`, `programme_id`, `kind`, `record_kind`. Every `[C<id>]` in the answer has an entry in `sources`.
+6. **Errors.** 404 for an unknown `programme_id`; 503/502 when the language model is not configured, unavailable or fails (same body as onboarding, the call is recorded); 422 for a bad body (question 1–500 characters).
+
+Limits: no rate limit and no conversation history yet; the keyword mapping is English only; the check proves the answer cites passages it was given, not that the model read them correctly. Tests: `tests/backend/test_advisor.py`.
+
 ## Freshness job (DIP-31)
 `python -m app.jobs.freshness` runs once a day (the `jobs` service in `docker-compose.yml` loops it every 24 hours; in production use cron). Options: `--today YYYY-MM-DD` runs as if it were that day, `--skip-sources` skips the network part. It needs only `DATABASE_URL`.
 
@@ -323,6 +335,7 @@ In the same transaction PUT recomputes `eligibility_results` for every applicati
 | `app/services/profiles.py` | Saving the profile and recomputing eligibility and roadmaps (`PUT /profile` and the onboarding confirmation) |
 | `app/llm/` | LLM client: neutral types and errors, `LLMClient`, settings, the Claude API provider and the fake (DIP-44) |
 | `app/domain/reminders.py`, `app/jobs/reminders.py`, `app/services/email.py` | E-mail reminders: rules, the daily job, the e-mail service interface (DIP-43) |
+| `app/domain/advisor.py`, `app/services/advisor.py`, `app/routers/advisor.py` | Advisor answers: mapping, retrieval, the model call and the citation check (DIP-48); `app/domain/redaction.py` is the shared redaction |
 | `app/domain/knowledge.py`, `app/services/knowledge.py`, `app/jobs/knowledge.py` | Knowledge chunk builder and verified-only full-text retrieval (DIP-47) |
 | `app/services/roadmaps.py` | Saving a generated roadmap as a version, carrying done tasks over, recomputation triggers (DIP-41) |
 | `app/domain/matching/` | Matching engine: operators, normalisation, evaluation steps and explanations; `describe.py` and `summary.py` for the eligibility report |

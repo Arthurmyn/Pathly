@@ -10,6 +10,7 @@ from app.config import get_settings
 from app.db import close_pool, get_conn, open_pool
 from app.routers import (
     admin,
+    advisor,
     applications,
     auth,
     catalogue,
@@ -44,6 +45,7 @@ app.include_router(profile.router)
 app.include_router(applications.router)
 app.include_router(roadmap.router)
 app.include_router(onboarding.router)
+app.include_router(advisor.router)
 
 
 @app.exception_handler(RequestValidationError)

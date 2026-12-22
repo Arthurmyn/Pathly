@@ -14,7 +14,7 @@ are not returned.
 
 from dataclasses import dataclass
 from datetime import date
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 import psycopg
 
@@ -59,6 +59,7 @@ class Passage:
     chunk_id: int
     text: str
     kind: str  # requirement or deadline
+    record_kind: str  # the requirement's kind (gpa_min, ...) or "deadline"
     record_id: int
     programme_id: int
     source_url: str
@@ -161,24 +162,32 @@ def search(
     today: date,
     programme_id: Optional[int] = None,
     limit: int = 5,
+    record_kinds: Optional[Sequence[str]] = None,
 ) -> List[Passage]:
     """The best passages for a question, best first; only from Verified records inside their
-    validity window on `today`. An empty or stop-word-only question returns nothing."""
+    validity window on `today`. `record_kinds` narrows the search to those requirement kinds
+    (for example "gpa_min") and to deadlines when "deadline" is listed. An empty or stop-word-only
+    question returns nothing."""
     if limit < 1 or not query.strip():
         return []
+    kinds = list(record_kinds) if record_kinds else None
     candidates = conn.execute(
         "SELECT c.id, c.body, c.source_id, c.programme_id, c.requirement_id, c.deadline_id, "
         "c.verified_at, c.valid_until, ts_rank_cd(c.search, q.query) AS rank, "
-        "s.url, s.title, s.tier, p.name || ' (' || u.name || ')' AS subject "
+        "s.url, s.title, s.tier, p.name || ' (' || u.name || ')' AS subject, "
+        "rq.kind AS requirement_kind "
         "FROM knowledge_chunks c JOIN sources s ON s.id = c.source_id "
-        "JOIN programmes p ON p.id = c.programme_id JOIN universities u ON u.id = p.university_id, "
+        "JOIN programmes p ON p.id = c.programme_id JOIN universities u ON u.id = p.university_id "
+        "LEFT JOIN requirements rq ON rq.id = c.requirement_id, "
         "websearch_to_tsquery('english', %s) AS q(query) "
         "WHERE c.built AND c.status = 'verified' AND c.search @@ q.query "
         "AND (c.valid_until IS NULL OR c.valid_until >= %s) "
         "AND (%s::bigint IS NULL OR c.programme_id = %s) "
         "AND (c.requirement_id IS NOT NULL OR c.deadline_id IS NOT NULL) "
+        "AND (%s::text[] IS NULL OR (c.deadline_id IS NOT NULL AND 'deadline' = ANY(%s)) "
+        "OR rq.kind = ANY(%s)) "
         "ORDER BY rank DESC, c.id",
-        (query, today, programme_id, programme_id),
+        (query, today, programme_id, programme_id, kinds, kinds, kinds),
     ).fetchall()
     found: List[Passage] = []
     for row in candidates:
@@ -214,6 +223,7 @@ def search(
                 chunk_id=row["id"],
                 text=row["body"],
                 kind=kind,
+                record_kind=row["requirement_kind"] if kind == REQUIREMENT else "deadline",
                 record_id=record_id,
                 programme_id=row["programme_id"],
                 source_url=row["url"],

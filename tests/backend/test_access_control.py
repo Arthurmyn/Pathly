@@ -9,6 +9,7 @@ from app.db import get_conn
 from app.main import app
 from app.routers import (
     admin,
+    advisor,
     applications,
     auth,
     catalogue,
@@ -78,6 +79,7 @@ ROUTERS = [
     applications.router,
     roadmap.router,
     onboarding.router,
+    advisor.router,
 ]
 
 
@@ -142,6 +144,8 @@ def test_the_routes_this_task_protects_are_covered():
         ("POST", "/onboarding/extract"),
         ("POST", "/onboarding/draft/confirm"),
         ("DELETE", "/onboarding/draft"),
+        # DIP-48: the advisor.
+        ("POST", "/advisor/ask"),
     } | CATALOGUE_ROUTES
 
 
