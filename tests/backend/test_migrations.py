@@ -12,6 +12,7 @@ TABLES = {
     "users",
     "applicant_profiles",
     "applications",
+    "application_checklist_ticks",
     "eligibility_results",
     "roadmaps",
     "roadmap_tasks",
@@ -62,6 +63,38 @@ def test_each_migration_rolls_back_on_its_own(database_url, make_schema):
             conn.execute(down)
             assert _tables(conn, schema) == before
             conn.execute(up)  # keep it applied for the next migration
+
+
+def test_the_enrolled_flag_becomes_the_enrolled_status_and_back(database_url, make_schema):
+    """DIP-42 replaces applications.enrolled with a status; both directions keep the fact."""
+    schema = make_schema()
+    migrations = load_migrations()
+    index = next(i for i, (name, _, _) in enumerate(migrations) if "application_status" in name)
+    with psycopg.connect(database_url, options="-c search_path=%s" % schema) as conn:
+        for _, up, _ in migrations[:index]:
+            conn.execute(up)
+        conn.execute("INSERT INTO users (email, role) VALUES ('a@example.com', 'applicant')")
+        conn.execute("INSERT INTO universities (name, country) VALUES ('U', 'Kazakhstan')")
+        for slug, enrolled in (("one", True), ("two", False)):
+            conn.execute(
+                "INSERT INTO programmes (university_id, slug, name, level, field, language, "
+                "format, official_url) SELECT id, %s, %s, 'master', 'F', 'English', 'online', "
+                "'https://u.example/' || %s FROM universities",
+                (slug, slug, slug),
+            )
+            conn.execute(
+                "INSERT INTO applications (user_id, programme_id, enrolled) "
+                "SELECT u.id, p.id, %s FROM users u, programmes p WHERE p.slug = %s",
+                (enrolled, slug),
+            )
+        order = "SELECT %s FROM applications a JOIN programmes p ON p.id = a.programme_id "
+        order += "ORDER BY p.slug"
+
+        _, up, down = migrations[index]
+        conn.execute(up)
+        assert [r[0] for r in conn.execute(order % "a.status")] == ["enrolled", "shortlisted"]
+        conn.execute(down)
+        assert [r[0] for r in conn.execute(order % "a.enrolled")] == [True, False]
 
 
 def test_every_foreign_key_has_an_index(conn):
