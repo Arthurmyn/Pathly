@@ -45,10 +45,11 @@ services:
   # Daily jobs. Freshness (DIP-31): Verified records past their validity become Stale, and records
   # whose source page changed are flagged. In production run `python -m app.jobs.freshness` from
   # cron instead. Needs internet access to check the source pages. Reminders (DIP-43) run right
-  # after it: `python -m app.jobs.reminders`.
+  # after it: `python -m app.jobs.reminders`, then the knowledge chunks (DIP-47):
+  # `python -m app.jobs.knowledge`.
   jobs:
     build: ./src/backend
-    command: ["sh", "-c", "while true; do python -m app.jobs.freshness; python -m app.jobs.reminders; sleep 86400; done"]
+    command: ["sh", "-c", "while true; do python -m app.jobs.freshness; python -m app.jobs.reminders; python -m app.jobs.knowledge; sleep 86400; done"]
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       # Reminder e-mails (DIP-43). The default sender only logs; set EMAIL_BACKEND=smtp and the
