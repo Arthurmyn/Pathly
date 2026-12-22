@@ -1,8 +1,8 @@
 """Applicant profile (DIP-36): GET and PUT /profile for the signed-in applicant.
 
 PUT validates every value at the boundary (422 for a value out of range or on an unknown scale),
-replaces the profile and recomputes the eligibility results of all the applicant's applications
-in the same transaction, so stored results always follow the stored profile.
+replaces the profile and recomputes the eligibility results and the roadmaps of all the
+applicant's applications in the same transaction, so stored results always follow the profile.
 """
 
 from datetime import date
@@ -16,6 +16,7 @@ from app.repositories.profiles import ProfileRepository, to_domain
 from app.repositories.users import User
 from app.routers.auth import require_roles
 from app.schemas.profile import ProfileIn, ProfileOut
+from app.services import roadmaps
 from app.services.eligibility import recompute_for_user
 
 router = APIRouter(prefix="/profile", tags=["profile"])
@@ -47,4 +48,5 @@ def put_profile(
     with conn.transaction():
         saved = ProfileRepository(conn).save(user.id, profile)
         recompute_for_user(conn, user.id, to_domain(profile), today)
+        roadmaps.recompute_for_user(conn, user.id, today)
     return saved

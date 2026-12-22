@@ -15,7 +15,7 @@ erDiagram
   REQUIREMENTS ||--o{ ROADMAP_TASKS : "causes gap task"
   REQUIREMENTS ||--o{ ELIGIBILITY_RESULTS : "evaluated in"
   APPLICATIONS ||--o{ ELIGIBILITY_RESULTS : has
-  APPLICATIONS ||--o| ROADMAPS : has
+  APPLICATIONS ||--o{ ROADMAPS : "has versions"
   DEADLINES |o--o{ ROADMAPS : "dates counted from"
   ROADMAPS ||--o{ ROADMAP_TASKS : contains
   APPLICATIONS ||--o{ REMINDERS : schedules
@@ -138,7 +138,9 @@ erDiagram
   }
   ROADMAPS {
     bigint id PK
-    bigint application_id FK "one per application"
+    bigint application_id FK
+    int version "unique per application"
+    boolean is_current "one current per application"
     bigint deadline_id FK "null when deadline is not verified"
     date generated_on
   }
@@ -146,6 +148,7 @@ erDiagram
     bigint id PK
     bigint roadmap_id FK
     bigint gap_requirement_id FK
+    text key "stable name across versions"
     text title
     text reason
     text type "action verify submit"
@@ -153,6 +156,7 @@ erDiagram
     date due_date "null when deadline is not verified"
     boolean asap
     boolean done
+    boolean kept "done, no longer in the plan"
   }
   ROADMAP_TASK_DEPENDENCIES {
     bigint task_id PK, FK

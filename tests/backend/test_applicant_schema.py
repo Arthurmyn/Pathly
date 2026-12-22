@@ -339,12 +339,23 @@ def test_one_result_per_requirement_and_application(conn, ids):
 # --- roadmaps ------------------------------------------------------------------------------------
 
 
-def test_an_application_has_one_roadmap(conn, ids):
+def test_an_application_has_one_current_roadmap_and_unique_versions(conn, ids):
+    # Version 1 is current (DIP-41); a second current one, or a second version 1, is refused.
     rejects(
         conn,
         errors.UniqueViolation,
         lambda: conn.execute(
-            "INSERT INTO roadmaps (application_id, generated_on) VALUES (%s, '2026-12-09')",
+            "INSERT INTO roadmaps (application_id, generated_on, version) "
+            "VALUES (%s, '2026-12-09', 2)",
+            (ids["application"],),
+        ),
+    )
+    rejects(
+        conn,
+        errors.UniqueViolation,
+        lambda: conn.execute(
+            "INSERT INTO roadmaps (application_id, generated_on, is_current) "
+            "VALUES (%s, '2026-12-09', false)",
             (ids["application"],),
         ),
     )
