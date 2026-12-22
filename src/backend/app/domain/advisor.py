@@ -9,18 +9,14 @@ The steps around the language model:
 3. `build_prompt` gives the model the question and ONLY the retrieved passages, each with its
    identifier, and the rules: answer from them alone, end every statement with the identifier
    `[C<id>]` of the passage it comes from, and say NO_ANSWER when they do not answer.
-4. `check_answer` reads the reply and accepts it only if it cites at least one retrieved passage,
-   cites nothing else, and every sentence that states a number or a date carries a citation.
-
-An answer that fails the check is never shown as an answer.
+4. The reply is checked by `app/domain/guardrails.py` (`validate_answer`), which also holds the
+   refusal reasons and their texts. An answer that fails the check is never shown as an answer.
 """
 
 import re
-from dataclasses import dataclass
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Iterable, List, Optional, Sequence, Tuple
 
 DEADLINE = "deadline"
-NO_ANSWER = "NO_ANSWER"
 MAX_QUESTION = 500
 
 # Requirement kinds (and "deadline") a question may be about: the first group that matches.
@@ -102,48 +98,3 @@ RETRY_NOTE = (
     "Your answer did not follow the rules: %s. Answer again using only the passages, end every "
     "factual sentence with its identifier such as [C12], or reply exactly NO_ANSWER."
 )
-
-
-# --- checking the answer ------------------------------------------------------------------------
-
-_CITATION = re.compile(r"\[C(\d+)\]")
-_ANY_BRACKET = re.compile(r"\[[^\[\]]*C\d*[^\[\]]*\]")
-_SENTENCE = re.compile(r"(?<=[.!?])\s+|\n+")
-_FACT = re.compile(r"\d")
-
-
-@dataclass(frozen=True)
-class Checked:
-    """`ok` is True for an answer that may be shown; `declined` for NO_ANSWER; otherwise
-    `problems` says what is wrong (for the retry note and the log, never for the applicant)."""
-
-    ok: bool
-    declined: bool
-    text: str
-    cited: Tuple[int, ...]  # chunk ids in order of first citation
-    problems: Tuple[str, ...] = ()
-
-
-def check_answer(reply: str, allowed: Iterable[int]) -> Checked:
-    allowed_ids = set(allowed)
-    text = reply.strip()
-    if text.strip(" .\n") == NO_ANSWER:
-        return Checked(False, True, "", ())
-    problems: List[str] = []
-    cited: Dict[int, None] = {}
-    for match in _CITATION.finditer(text):
-        chunk_id = int(match.group(1))
-        if chunk_id not in allowed_ids:
-            problems.append("[C%d] is not one of the passages" % chunk_id)
-        cited.setdefault(chunk_id)
-    malformed = [m for m in _ANY_BRACKET.findall(text) if not _CITATION.fullmatch(m)]
-    if malformed:
-        problems.append("a citation is not written as [C<number>]")
-    if not cited:
-        problems.append("the answer cites no passage")
-    for sentence in _SENTENCE.split(text):
-        if _FACT.search(_CITATION.sub("", sentence)) and not _CITATION.search(sentence):
-            problems.append("a sentence with a number or date has no citation")
-            break
-    problems = list(dict.fromkeys(problems))
-    return Checked(not problems, False, text, tuple(cited), tuple(problems))

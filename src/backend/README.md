@@ -239,17 +239,37 @@ Applicants only. Code: `app/domain/onboarding.py` (pure rules), `app/services/on
 - **Recorded with every call**, success or failure (`CallRecord`): call id, purpose, provider, configured model and version, the model the provider reports as having served the call (differs when a fallback answered), outcome, start time, duration, tokens, stop reason, provider request id and error class. Never the prompt or the reply. The default `LogRecorder` writes one JSON line to the `pathly.llm` log; `MemoryRecorder` keeps them in a list for tests and evaluation runs. A recorder that fails is logged and does not fail the call.
 - Tests: `tests/backend/test_llm_client.py` (fake provider, configuration) and `tests/backend/test_llm_anthropic.py` (the real SDK against a mock HTTP transport: request, reply, every error status, timeouts, retry counts); neither needs a key or the network.
 
-## Advisor answers with citations (DIP-48)
+## Advisor answers with citations (DIP-48) and refusal policy (DIP-49)
 `POST /advisor/ask` (applicants only: 401 without a token, 403 for an administrator) with `{"question": "...", "programme_id": 1}` (`programme_id` optional). Code: `app/routers/advisor.py`, `app/services/advisor.py`, pure rules in `app/domain/advisor.py`, models in `app/schemas/advisor.py`.
 
 1. **Mapping.** The question is redacted first (`app/domain/redaction.py`, shared with onboarding: e-mail, phone and identity numbers, introduced names). The programme is `programme_id`, or the one programme the question names (by name or slug; two names or none give no programme). `requirement_types` maps keywords to record kinds (`gpa_min`, `language_min`, `degree_required`, `exam_required`, `work_experience_min`, `documents_ready`, and `deadline`). Both are reported in `scope`.
 2. **Retrieval.** `knowledge.search` (DIP-47, verified records inside their validity window, re-checked live) with the question's words joined by `or`, narrowed to the programme and the record kinds. If the kinds find nothing the search is widened to all kinds (`scope.widened`). Up to 5 passages.
 3. **Model call.** One request (`purpose` `advisor`) holds the question and only those passages, each as `[C<chunk id>] text`, with rules: answer from the passages alone, end every statement with its `[C<id>]`, reply `NO_ANSWER` if they do not answer, make no eligibility verdict. If nothing verified is retrieved the model is **not called**.
-4. **Citation check.** The reply is shown only if it cites at least one retrieved passage, cites no other id, writes every citation as `[C<number>]`, and every sentence with a number or date carries a citation, and it was not cut off. Otherwise one retry with the problem named; then a refusal.
+4. **Citation check (old wording, see Guardrails below).** The reply is shown only if it cites at least one retrieved passage, cites no other id, writes every citation as `[C<number>]`, and every sentence with a number or date carries a citation, and it was not cut off. Otherwise one retry with the problem named; then a refusal.
 5. **Response.** `status` is `answered`, or a refusal (`no_verified_sources`, `not_answerable`, `uncited`) with a fixed text, no sources and the programme's `official_url`. An answered response lists `sources` (the cited passages, in order of first citation): `chunk_id`, `text`, `source_url`, `source_title`, `source_tier`, `verified_at`, `valid_until`, `programme_id`, `kind`, `record_kind`. Every `[C<id>]` in the answer has an entry in `sources`.
 6. **Errors.** 404 for an unknown `programme_id`; 503/502 when the language model is not configured, unavailable or fails (same body as onboarding, the call is recorded); 422 for a bad body (question 1–500 characters).
 
 Limits: no rate limit and no conversation history yet; the keyword mapping is English only; the check proves the answer cites passages it was given, not that the model read them correctly. Tests: `tests/backend/test_advisor.py`.
+
+### Guardrails (DIP-49)
+`status` is `answered` or exactly one refusal reason. A refusal has a fixed text, no sources and nothing the model wrote. The reasons, in the order they are decided (`app/domain/guardrails.py`, `REASONS`):
+
+| `status` | When | Model called? |
+|---|---|---|
+| `off_topic` | the question uses none of the vocabulary of admission (requirements, deadlines, documents, degrees, tests, ...) | no |
+| `programme_not_in_catalogue` | it names a university or a degree programme the catalogue does not have (`MSc Robotics`, `Oxford University`, `BSc Data Science` when only the MSc exists). Skipped when `programme_id` is given | no |
+| `record_conflict` / `record_stale` | no verified passage answers it, and the programme's record of the asked kind is in Conflict / Stale (a Verified record past its window counts as Stale). The text states the status, the last verification and validity dates and, for Conflict, the note; the old value is not repeated. Conflict is stated before Stale. The search is not widened to other kinds | no |
+| `no_verified_sources` | nothing verified answers it and no Stale or Conflict record explains why (Unverified and Missing records give this) | no |
+| `not_answerable` | the model, given the passages, replied `NO_ANSWER` | yes |
+| `invalid_citation` | the answer cites no passage, a chunk that was not retrieved, or writes a citation other than `[C<number>]`; or a sentence with a number or date cites nothing | yes (one retry) |
+| `unsupported_figure` | a number or date in a sentence is not stated by the passage(s) that sentence cites | yes (one retry) |
+| `incomplete_answer` | the answer was cut off at the token limit | yes (one retry) |
+
+- **Figures.** Numbers are compared by value (`6.5`, `6,5`, `6.50` are equal). Dates are read as `2027-02-01`, `1 February 2027`, `February 1, 2027`, `1st of February 2027`, `1 February` and `February 2027` and compared by day; a partial date must agree with a date of the passage; a bare year must be a year of a date or a number of the passage. Spelled-out numbers ("seven") are not read.
+- **`notices`.** Stale or Conflict records of the programme (of the kinds asked about) are listed in `notices`, beside an answer too, so a verified answer never hides that another rule of the same kind is in Conflict.
+- **Catalogue check.** Names are found by rule (`MSc X`, `Master's in X`, `X University`, `University of X`) and compared word by word with the catalogue's universities and with each programme's name, slug, field and level. A name the rules do not recognise, or a lower-case misspelling, can pass; the model is then still limited to the passages.
+- **Topic check.** A vocabulary list: it turns away what is plainly something else (weather, jokes, instructions to ignore the rules). A question that merely contains an admission word is on topic; the passages decide whether it can be answered.
+- Tests: `tests/backend/test_guardrails.py` (unit tests of every reason and of the figure and date rules), `tests/backend/test_advisor_refusals.py` (each reason through the endpoint, that the model is not called when it should not be).
 
 ## Freshness job (DIP-31)
 `python -m app.jobs.freshness` runs once a day (the `jobs` service in `docker-compose.yml` loops it every 24 hours; in production use cron). Options: `--today YYYY-MM-DD` runs as if it were that day, `--skip-sources` skips the network part. It needs only `DATABASE_URL`.
@@ -335,7 +355,7 @@ In the same transaction PUT recomputes `eligibility_results` for every applicati
 | `app/services/profiles.py` | Saving the profile and recomputing eligibility and roadmaps (`PUT /profile` and the onboarding confirmation) |
 | `app/llm/` | LLM client: neutral types and errors, `LLMClient`, settings, the Claude API provider and the fake (DIP-44) |
 | `app/domain/reminders.py`, `app/jobs/reminders.py`, `app/services/email.py` | E-mail reminders: rules, the daily job, the e-mail service interface (DIP-43) |
-| `app/domain/advisor.py`, `app/services/advisor.py`, `app/routers/advisor.py` | Advisor answers: mapping, retrieval, the model call and the citation check (DIP-48); `app/domain/redaction.py` is the shared redaction |
+| `app/domain/advisor.py`, `app/services/advisor.py`, `app/routers/advisor.py` | Advisor answers: mapping, retrieval and the model call (DIP-48); `app/domain/guardrails.py`: refusal policy and answer validation (DIP-49); `app/domain/redaction.py` is the shared redaction |
 | `app/domain/knowledge.py`, `app/services/knowledge.py`, `app/jobs/knowledge.py` | Knowledge chunk builder and verified-only full-text retrieval (DIP-47) |
 | `app/services/roadmaps.py` | Saving a generated roadmap as a version, carrying done tasks over, recomputation triggers (DIP-41) |
 | `app/domain/matching/` | Matching engine: operators, normalisation, evaluation steps and explanations; `describe.py` and `summary.py` for the eligibility report |

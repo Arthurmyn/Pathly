@@ -94,3 +94,12 @@ def build_chunk(
 def is_current(stored_body: str, subject: str, record: Union[Requirement, Deadline]) -> bool:
     """True when a stored chunk still says what the live record says."""
     return stored_body == chunk_text(subject, record)
+
+
+def current_status(record: Union[Requirement, Deadline], today: date) -> DataStatus:
+    """The status of a record today: as `effective_status`, except that a Verified record past its
+    validity window (explicit or default) counts as Stale."""
+    status = record.effective_status(today)
+    if status is DataStatus.VERIFIED and is_expired(last_valid_day(record), today):
+        return DataStatus.STALE
+    return status

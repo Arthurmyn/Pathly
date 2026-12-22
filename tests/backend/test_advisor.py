@@ -11,7 +11,6 @@ import pytest
 
 from app.domain.advisor import (
     build_prompt,
-    check_answer,
     match_programme,
     requirement_types,
     retrieval_query,
@@ -81,33 +80,6 @@ def test_the_prompt_holds_the_question_and_only_the_given_passages():
     assert "[C12] GPA at least 3.5." in message and "[C13] Apply by May." in message
     assert message.count("[C") == 2
     assert "ONLY" in system and "NO_ANSWER" in system and "[C12]" in system
-
-
-@pytest.mark.parametrize(
-    "reply, ok, problem",
-    [
-        ("IELTS at least 6.5 [C1].", True, None),
-        ("GPA at least 3.5 [C1]. The deadline is 1 February 2027 [C2].", True, None),
-        ("Two passages. [C1][C2]", True, None),
-        ("IELTS at least 6.5.", False, "cites no passage"),
-        ("IELTS at least 6.5 [C99].", False, "not one of the passages"),
-        ("GPA is 3.5 [C1]. The deadline is 1 February 2027.", False, "number or date"),
-        ("IELTS at least 6.5 [chunk 1].", False, "cites no passage"),
-        ("IELTS at least 6.5 [C1, C2].", False, "[C<number>]"),
-        ("", False, "cites no passage"),
-    ],
-)
-def test_an_answer_is_accepted_only_with_valid_citations(reply, ok, problem):
-    checked = check_answer(reply, {1, 2})
-    assert checked.ok is ok and not checked.declined
-    if problem:
-        assert any(problem in p for p in checked.problems)
-
-
-def test_citations_are_listed_in_order_of_first_use_and_no_answer_is_a_decline():
-    assert check_answer("A [C2]. B [C1]. C [C2].", {1, 2}).cited == (2, 1)
-    assert check_answer("NO_ANSWER", {1}).declined
-    assert check_answer(" NO_ANSWER. \n", {1}).declined
 
 
 # --- the endpoint -----------------------------------------------------------------------------
@@ -226,8 +198,10 @@ def test_nothing_verified_means_no_model_call_and_a_pointer_to_the_official_page
     conn.execute("UPDATE deadlines SET status = 'stale'")
     body = ask(client, me[1], "What GPA do I need for MSc Data Science?")
     assert llm.requests == []
-    assert body["status"] == "no_verified_sources" and body["sources"] == []
-    assert "https://example.edu/msc" in body["answer"] and body["call_id"] is None
+    # The fixture has a Conflict GPA rule as well; Conflict is stated first.
+    assert body["status"] == "record_conflict" and body["sources"] == []
+    assert "Conflict" in body["answer"] and "https://example.edu/msc" in body["answer"]
+    assert body["call_id"] is None
 
 
 @pytest.mark.parametrize("status", ["unverified", "stale", "missing", "conflict"])
@@ -239,7 +213,9 @@ def test_a_record_that_is_not_verified_is_never_cited_or_sent(client, conn, me, 
     add_requirement(conn, world, "Minimum GPA", "gpa_min", 3.5, status=status, source=source)
     knowledge.sync(conn, TODAY)
     body = ask(client, me[1], "What GPA do I need?", programme_id=world["programme"])
-    assert body["status"] == "no_verified_sources" and body["sources"] == [] and llm.requests == []
+    expected = {"stale": "record_stale", "conflict": "record_conflict"}.get(status)
+    assert body["status"] == (expected or "no_verified_sources")
+    assert body["sources"] == [] and llm.requests == []
 
 
 def test_a_validity_window_that_ended_means_no_answer(client, me, built, llm):
@@ -249,7 +225,7 @@ def test_a_validity_window_that_ended_means_no_answer(client, me, built, llm):
     assert ask(client, me[1], "What IELTS score do I need?")["status"] == "answered"
     app.dependency_overrides[get_today] = lambda: last_day + timedelta(days=1)
     body = ask(client, me[1], "What IELTS score do I need?", programme_id=built["programme"])
-    assert body["status"] == "no_verified_sources" and len(llm.requests) == 1
+    assert body["status"] == "record_stale" and len(llm.requests) == 1
 
 
 def test_no_answer_from_the_model_is_a_refusal_with_no_sources(client, me, built, llm):
@@ -284,7 +260,7 @@ def test_an_uncited_answer_is_retried_once_then_shown_if_it_is_fixed(client, me,
 def test_an_answer_that_never_cites_properly_is_never_shown(client, me, built, llm, bad):
     llm._steps.extend([bad, bad])
     body = ask(client, me[1], "What IELTS score do I need?")
-    assert body["status"] == "uncited" and body["sources"] == []
+    assert body["status"] == "invalid_citation" and body["sources"] == []
     assert bad not in body["answer"] and len(llm.requests) == 2
 
 
@@ -294,22 +270,22 @@ def test_a_cut_off_answer_is_not_shown(client, me, built, llm):
     cut = cite_first("IELTS 6.5 [C{id}].")
     llm._steps.extend([lambda r: ProviderReply(cut(r), "max_tokens"), "IELTS 6.5 [C1]"])
     body = ask(client, me[1], "What IELTS score do I need?")
-    assert body["status"] == "uncited"
+    assert body["status"] == "invalid_citation"
 
 
 def test_a_question_that_cannot_be_mapped_is_still_answered_from_verified_passages(
     client, me, built, llm
 ):
-    llm._steps.append(cite_first("The MSc is on campus. IELTS 6.5 [C{id}]."))
+    llm._steps.append(cite_first("A verified record exists for this [C{id}]."))
     body = ask(client, me[1], "Tell me about requirements for entry")
     assert body["scope"]["requirement_types"] == [] and body["scope"]["programme_id"] is None
 
 
 def test_the_search_is_widened_when_the_mapped_types_find_nothing(client, me, built, llm):
-    llm._steps.append(cite_first("Apply by 1 February 2027 [C{id}]."))
+    llm._steps.append(cite_first("A verified record exists for this [C{id}]."))
     body = ask(client, me[1], "What work experience or deadline applies for this application?")
     assert body["scope"]["widened"] is False and body["status"] == "answered"
-    llm._steps.append(cite_first("Apply by 1 February 2027 [C{id}]."))
+    llm._steps.append(cite_first("A verified record exists for this [C{id}]."))
     widened = ask(client, me[1], "What transcripts must I send before the application deadline?")
     assert widened["scope"]["requirement_types"] == ["documents_ready", "deadline"]
 
