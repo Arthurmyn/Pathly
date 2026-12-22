@@ -1,0 +1,78 @@
+"""Request and response models of the advisor (DIP-48). Their JSON schema is the API contract."""
+
+from datetime import date
+from typing import List, Literal, Optional
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.domain.advisor import MAX_QUESTION
+
+
+class AskRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    question: str = Field(
+        min_length=1,
+        max_length=MAX_QUESTION,
+        description="The applicant's question. E-mails, phone and identity numbers and "
+        "introduced names are removed before it reaches the language model.",
+    )
+    programme_id: Optional[int] = Field(
+        None,
+        ge=1,
+        description="Ask about this programme. Without it, the programme is taken from the "
+        "question if it names exactly one.",
+    )
+
+
+class Source(BaseModel):
+    """A passage the answer cites, with where it comes from and when it was verified."""
+
+    chunk_id: int = Field(description="The identifier used in the answer, as [C<chunk_id>]")
+    text: str
+    kind: Literal["requirement", "deadline"]
+    record_kind: str = Field(description="The requirement kind (for example gpa_min) or deadline")
+    programme_id: int
+    source_url: str
+    source_title: str
+    source_tier: int
+    verified_at: date
+    valid_until: Optional[date] = Field(None, description="The last day the record is valid")
+
+
+class Scope(BaseModel):
+    """How the question was mapped before retrieval."""
+
+    programme_id: Optional[int] = None
+    programme_name: Optional[str] = None
+    requirement_types: List[str] = Field(
+        description="Record kinds the question was mapped to; empty when none was recognised"
+    )
+    widened: bool = Field(
+        description="Nothing matched the requirement types, so the search was widened to all"
+    )
+
+
+class AdvisorAnswer(BaseModel):
+    status: Literal["answered", "no_verified_sources", "not_answerable", "uncited"] = Field(
+        description="answered: `answer` is grounded and `sources` lists what it cites. "
+        "Anything else is a refusal: nothing is claimed, and `official_url` is where to check."
+    )
+    answer: str = Field(
+        description="Every statement ends with [C<chunk_id>] naming a source. For a refusal, "
+        "a fixed text that points to the official page"
+    )
+    sources: List[Source] = Field(
+        description="The cited passages, in order of first citation; never empty when answered"
+    )
+    scope: Scope
+    official_url: Optional[str] = Field(
+        None, description="The programme's official page, when the programme is known"
+    )
+    call_id: Optional[str] = Field(None, description="Id of the language model call, if any")
+
+
+class LLMFailure(BaseModel):
+    code: str
+    message: str
+    retryable: bool
