@@ -247,12 +247,12 @@ def test_every_refusal_reason_is_reachable_and_has_its_own_status(client, conn, 
 
 def test_the_schema_lists_every_reason_and_refusals_validate(client, me, built, llm):
     spec = app.openapi()
-    answer = spec["components"]["schemas"]["AdvisorAnswer"]
+    answer = spec["components"]["schemas"]["AdvisorReply"]
     statuses = set(answer["properties"]["status"]["enum"])
     from app.domain.guardrails import REASONS
 
     assert statuses == {"answered", *REASONS}
     body = ask(client, me[1], "Tell me a joke")
     jsonschema.validate(
-        body, {"$ref": "#/components/schemas/AdvisorAnswer", "components": spec["components"]}
+        body, {"$ref": "#/components/schemas/AdvisorReply", "components": spec["components"]}
     )

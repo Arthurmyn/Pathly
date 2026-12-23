@@ -1,6 +1,6 @@
 """Request and response models of the advisor (DIP-48). Their JSON schema is the API contract."""
 
-from datetime import date
+from datetime import date, datetime
 from typing import List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -22,6 +22,13 @@ class AskRequest(BaseModel):
         ge=1,
         description="Ask about this programme. Without it, the programme is taken from the "
         "question if it names exactly one.",
+    )
+    conversation_id: Optional[int] = Field(
+        None,
+        ge=1,
+        description="Continue this conversation of the applicant (DIP-50); a new one when left "
+        "out. Earlier messages are stored, not sent to the model: each question is answered "
+        "on its own.",
     )
 
 
@@ -100,6 +107,42 @@ class AdvisorAnswer(BaseModel):
         None, description="The programme's official page, when the programme is known"
     )
     call_id: Optional[str] = Field(None, description="Id of the language model call, if any")
+
+
+class AdvisorReply(AdvisorAnswer):
+    """The answer with where it was stored in the chat history (DIP-50)."""
+
+    conversation_id: int
+    question_id: int = Field(description="The stored question message")
+    answer_id: int = Field(description="The stored answer message")
+
+
+class MessageOut(BaseModel):
+    id: int
+    author: Literal["user", "assistant"]
+    body: str = Field(description="The question as sent to the model (redacted), or the answer")
+    status: Optional[str] = Field(
+        None, description="For an answer: answered, or the refusal reason"
+    )
+    refused: bool
+    cited_chunk_ids: List[int] = Field(description="Knowledge chunks the answer cites")
+    programme_id: Optional[int] = None
+    at: datetime
+
+
+class ConversationSummary(BaseModel):
+    id: int
+    title: str = Field(description="The first question, shortened")
+    started_at: datetime
+    updated_at: datetime
+    messages: int
+
+
+class ConversationOut(BaseModel):
+    id: int
+    started_at: datetime
+    updated_at: datetime
+    messages: List[MessageOut]
 
 
 class LLMFailure(BaseModel):

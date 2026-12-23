@@ -15,6 +15,8 @@ TABLES = {
     "application_checklist_ticks",
     "onboarding_drafts",
     "onboarding_extractions",
+    "conversations",
+    "messages",
     "eligibility_results",
     "roadmaps",
     "roadmap_tasks",
@@ -31,6 +33,14 @@ def _tables(conn, schema):
         "SELECT table_name FROM information_schema.tables WHERE table_schema = %s", (schema,)
     ).fetchall()
     return {row[0] for row in rows}
+
+
+def test_every_migration_has_its_own_version():
+    """dbmate keys migrations by the number before the first underscore: two files with the same
+    number make `dbmate up` fail on a fresh database."""
+    versions = [name.split("_", 1)[0] for name, _, _ in load_migrations()]
+    duplicates = sorted({v for v in versions if versions.count(v) > 1})
+    assert duplicates == [], "give each migration its own version: %s" % duplicates
 
 
 def test_every_migration_has_up_and_down():

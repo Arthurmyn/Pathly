@@ -47,7 +47,7 @@ LIMIT 5;
 Not enforced by the database: that `admin_id` is a user with the administrator role. The application layer checks it.
 
 ## Knowledge chunk builder and verified-only retrieval (DIP-47)
-`app/services/knowledge.py` (rules in `app/domain/knowledge.py`, pure Python; migration `20261217000100_extend_knowledge_chunks.sql`).
+`app/services/knowledge.py` (rules in `app/domain/knowledge.py`, pure Python; migration `20261217000200_extend_knowledge_chunks.sql`).
 
 - **Builder.** `sync(conn, today, programme_id=None)` makes one chunk per Verified requirement or deadline: one sentence such as `MSc Data Science (Example University). Standard entry: IELTS at least 6.5, no section below 6.`, with the record's `source_id`, `verified_at` and last valid day (`valid_until`, or the default window of `app/domain/freshness.py`). Chunks of a record that is Stale, Unverified, Missing, in Conflict, expired or deleted are deleted; running it twice changes nothing. The job `python -m app.jobs.knowledge [--today] [--programme]` runs it daily (the `jobs` service in `docker-compose.yml`). Built chunks have `built = true` and a link to exactly one record (`requirement_id` or `deadline_id`, one chunk per record).
 - **Retrieval.** `search(conn, query, today, programme_id=None, limit=5)` runs the full-text query (`websearch_to_tsquery('english', ...)`, `ts_rank_cd`, GIN index) over built chunks with `status = 'verified'` and `valid_until >= today`, then checks every candidate against the LIVE record on `today`: the record must be Verified (`effective_status`, so a Tier 1 source) and inside its validity window, the chunk's source must be the record's, and the chunk text must equal what the record says now. So a Stale, Unverified, Missing or Conflict record is never returned, even before the next `sync`, and a record whose value changed is withheld until its chunk is rebuilt. Each result (`Passage`) carries the text, kind, record id, programme, the source (url, title, tier), `verified_at` and `valid_until`.
@@ -249,7 +249,7 @@ Applicants only. Code: `app/domain/onboarding.py` (pure rules), `app/services/on
 5. **Response.** `status` is `answered`, or a refusal (`no_verified_sources`, `not_answerable`, `uncited`) with a fixed text, no sources and the programme's `official_url`. An answered response lists `sources` (the cited passages, in order of first citation): `chunk_id`, `text`, `source_url`, `source_title`, `source_tier`, `verified_at`, `valid_until`, `programme_id`, `kind`, `record_kind`. Every `[C<id>]` in the answer has an entry in `sources`.
 6. **Errors.** 404 for an unknown `programme_id`; 503/502 when the language model is not configured, unavailable or fails (same body as onboarding, the call is recorded); 422 for a bad body (question 1–500 characters).
 
-Limits: no rate limit and no conversation history yet; the keyword mapping is English only; the check proves the answer cites passages it was given, not that the model read them correctly. Tests: `tests/backend/test_advisor.py`.
+Limits: no rate limit; the keyword mapping is English only; the check proves the answer cites passages it was given, not that the model read them correctly. Tests: `tests/backend/test_advisor.py`.
 
 ### Guardrails (DIP-49)
 `status` is `answered` or exactly one refusal reason. A refusal has a fixed text, no sources and nothing the model wrote. The reasons, in the order they are decided (`app/domain/guardrails.py`, `REASONS`):
@@ -270,6 +270,21 @@ Limits: no rate limit and no conversation history yet; the keyword mapping is En
 - **Catalogue check.** Names are found by rule (`MSc X`, `Master's in X`, `X University`, `University of X`) and compared word by word with the catalogue's universities and with each programme's name, slug, field and level. A name the rules do not recognise, or a lower-case misspelling, can pass; the model is then still limited to the passages.
 - **Topic check.** A vocabulary list: it turns away what is plainly something else (weather, jokes, instructions to ignore the rules). A question that merely contains an admission word is on topic; the passages decide whether it can be answered.
 - Tests: `tests/backend/test_guardrails.py` (unit tests of every reason and of the figure and date rules), `tests/backend/test_advisor_refusals.py` (each reason through the endpoint, that the model is not called when it should not be).
+
+## Advisor chat history (DIP-50)
+Every answered or refused question of `POST /advisor/ask` is stored (`app/services/chat_history.py`, migration `20261218000100_create_conversations.sql`):
+
+| Table | Holds | Rules the database enforces |
+|---|---|---|
+| `conversations` | Owner, `kind` (`advisor`; `onboarding` reserved), `started_at`, `updated_at` | Deleted with the user |
+| `messages` | `author` (`user` or `assistant`), `body`, `status`, `refused`, `cited_chunk_ids`, `programme_id`, `call_id`, `at` | A question has no status, no refusal flag and no citations; an answer has a status, `refused` is true exactly when the status is not `answered`, and an answer cites chunks exactly when it is not refused; body 1–20 000 characters. Deleted with the conversation; the programme is set to null when the programme is deleted |
+
+- **What is stored.** The question as the model saw it (redacted: e-mail, phone and identity numbers, introduced names), the answer text, `status`, `refused`, the cited chunk ids (in order of first citation, the same as `sources`), the programme of the scope and the model call id. `cited_chunk_ids` has no foreign key: chunks are rebuilt (DIP-47), so the ids are a record of what was cited, not a live link. Question and answer are written in one transaction.
+- **Not stored.** A request that fails (422, 404, 502/503 from the model) stores nothing.
+- **Conversations.** The response adds `conversation_id`, `question_id` and `answer_id`. Sending `conversation_id` adds the question to that conversation (404 if it is not the applicant's, checked before the model is called). Previous messages are **not** sent to the model: each question is answered on its own.
+- **Endpoints** (applicants only): `GET /advisor/conversations` (newest first, with a title from the first question, up to 80 characters, and the number of messages), `GET /advisor/conversations/{id}` (messages in order), `DELETE /advisor/conversations/{id}` (204; 404 if not the applicant's), `DELETE /advisor/conversations` (204, deletes all of them).
+- **With the account.** Deleting a user deletes their conversations and messages (foreign keys with `ON DELETE CASCADE`). There is no account-deletion endpoint yet.
+- Tests: `tests/backend/test_advisor_history.py` (with the fake language model).
 
 ## Freshness job (DIP-31)
 `python -m app.jobs.freshness` runs once a day (the `jobs` service in `docker-compose.yml` loops it every 24 hours; in production use cron). Options: `--today YYYY-MM-DD` runs as if it were that day, `--skip-sources` skips the network part. It needs only `DATABASE_URL`.
@@ -356,6 +371,7 @@ In the same transaction PUT recomputes `eligibility_results` for every applicati
 | `app/llm/` | LLM client: neutral types and errors, `LLMClient`, settings, the Claude API provider and the fake (DIP-44) |
 | `app/domain/reminders.py`, `app/jobs/reminders.py`, `app/services/email.py` | E-mail reminders: rules, the daily job, the e-mail service interface (DIP-43) |
 | `app/domain/advisor.py`, `app/services/advisor.py`, `app/routers/advisor.py` | Advisor answers: mapping, retrieval and the model call (DIP-48); `app/domain/guardrails.py`: refusal policy and answer validation (DIP-49); `app/domain/redaction.py` is the shared redaction |
+| `app/services/chat_history.py` | Advisor chat history: storing questions and answers, listing and deleting conversations (DIP-50) |
 | `app/domain/knowledge.py`, `app/services/knowledge.py`, `app/jobs/knowledge.py` | Knowledge chunk builder and verified-only full-text retrieval (DIP-47) |
 | `app/services/roadmaps.py` | Saving a generated roadmap as a version, carrying done tasks over, recomputation triggers (DIP-41) |
 | `app/domain/matching/` | Matching engine: operators, normalisation, evaluation steps and explanations; `describe.py` and `summary.py` for the eligibility report |

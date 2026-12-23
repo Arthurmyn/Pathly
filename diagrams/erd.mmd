@@ -26,6 +26,7 @@ erDiagram
   ROADMAP_TASKS ||--o{ ROADMAP_TASK_DEPENDENCIES : "waits for"
   ROADMAP_TASKS ||--o{ ROADMAP_TASK_DEPENDENCIES : "is needed by"
   CONVERSATIONS ||--o{ MESSAGES : contains
+  PROGRAMMES |o--o{ MESSAGES : "asked about"
   SOURCES ||--o{ KNOWLEDGE_CHUNKS : "text taken from"
   PROGRAMMES |o--o{ KNOWLEDGE_CHUNKS : describes
   REQUIREMENTS |o--o{ KNOWLEDGE_CHUNKS : "explained by"
@@ -213,13 +214,18 @@ erDiagram
     bigint user_id FK
     text kind "onboarding or advisor"
     timestamptz started_at
+    timestamptz updated_at
   }
   MESSAGES {
     bigint id PK
     bigint conversation_id FK
     text author "user or assistant"
-    text body
-    jsonb citations
+    text body "the question is stored redacted"
+    text status "answered or the refusal reason; assistant only"
+    boolean refused
+    bigint_array cited_chunk_ids "KNOWLEDGE_CHUNKS ids, no FK"
+    bigint programme_id FK "optional"
+    text call_id "the model call, if any"
     timestamptz at
   }
   KNOWLEDGE_CHUNKS {

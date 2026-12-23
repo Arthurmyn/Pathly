@@ -97,6 +97,11 @@ def _unknown_names(conn: psycopg.Connection, question: str) -> List[str]:
     )
 
 
+def redacted_question(user: User, question: str) -> str:
+    """The question as the model sees it and as the chat history stores it."""
+    return redact(question, known=(user.email, user.email.split("@", 1)[0]))
+
+
 def ask(
     conn: psycopg.Connection,
     llm: LLMClient,
@@ -106,7 +111,7 @@ def ask(
     today: date,
 ) -> AdvisorAnswer:
     """Answer one question. Raises ProgrammeNotFound, or an LLMError from the model call."""
-    question = redact(question, known=(user.email, user.email.split("@", 1)[0]))
+    question = redacted_question(user, question)
     programme = _programme(conn, question, programme_id)
     types = rules.requirement_types(question)
     scope = Scope(
