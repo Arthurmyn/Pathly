@@ -146,6 +146,11 @@ def test_the_routes_this_task_protects_are_covered():
         ("DELETE", "/onboarding/draft"),
         # DIP-48: the advisor.
         ("POST", "/advisor/ask"),
+        # DIP-50: the applicant's advisor chat history.
+        ("GET", "/advisor/conversations"),
+        ("GET", "/advisor/conversations/{conversation_id}"),
+        ("DELETE", "/advisor/conversations/{conversation_id}"),
+        ("DELETE", "/advisor/conversations"),
     } | CATALOGUE_ROUTES
 
 

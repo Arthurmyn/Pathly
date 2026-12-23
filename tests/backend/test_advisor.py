@@ -348,5 +348,5 @@ def test_responses_match_the_openapi_schema(client, me, built, llm):
     refused = ask(client, me[1], "What IELTS score do I need?")
     for body in (answered, refused):
         jsonschema.validate(
-            body, {"$ref": "#/components/schemas/AdvisorAnswer", "components": spec["components"]}
+            body, {"$ref": "#/components/schemas/AdvisorReply", "components": spec["components"]}
         )
