@@ -14,9 +14,10 @@ from datetime import date
 from typing import List
 
 import psycopg
-from fastapi import APIRouter, Depends, HTTPException, Response, status
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
+from app import errors, ratelimit
+from app.config import Settings, get_settings
 from app.db import get_conn
 from app.dependencies import get_today
 from app.llm import LLMClient, LLMConfigurationError, LLMError
@@ -34,6 +35,13 @@ from app.services import advisor as service
 from app.services import chat_history as history
 
 router = APIRouter(prefix="/advisor", tags=["advisor"])
+
+
+def limit_advisor(
+    user: User = Depends(require_applicant), settings: Settings = Depends(get_settings)
+) -> None:
+    """At most `rate_limit_advisor_per_minute` questions per account per minute (429 after)."""
+    ratelimit.enforce("advisor", str(user.id), settings.rate_limit_advisor_per_minute)
 
 
 def _failure(error: LLMError) -> dict:
@@ -61,8 +69,10 @@ def llm_client() -> LLMClient:
     },
 )
 def ask(
+    request: Request,
     body: AskRequest,
     user: User = Depends(require_applicant),
+    _limit: None = Depends(limit_advisor),
     conn: psycopg.Connection = Depends(get_conn),
     llm: LLMClient = Depends(llm_client),
     today: date = Depends(get_today),
@@ -90,7 +100,9 @@ def ask(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Programme not found") from None
     except LLMError as error:
         code = 503 if error.retryable or error.code == "configuration" else 502
-        return JSONResponse(status_code=code, content={"detail": _failure(error)})
+        return errors.error_response(
+            code, _failure(error), request_id=errors.request_id_of(request)
+        )
     return AdvisorReply(**answer.model_dump(), **stored)
 
 

@@ -163,7 +163,9 @@ def test_login_with_invalid_credentials_is_401_with_one_message(client, email, p
     register(client)
     response = login(client, email, password)
     assert response.status_code == 401
-    assert response.json() == {"detail": "Incorrect e-mail or password"}
+    body = response.json()
+    assert (body["code"], body["message"]) == ("unauthorized", "Incorrect e-mail or password")
+    assert body["detail"] == "Incorrect e-mail or password"
     assert response.headers["www-authenticate"] == "Bearer"
 
 

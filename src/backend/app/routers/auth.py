@@ -2,11 +2,12 @@ import re
 from typing import Optional
 
 import psycopg
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg import errors
 from pydantic import BaseModel, Field, SecretStr, field_validator
 
+from app import ratelimit
 from app.config import Settings, get_settings
 from app.db import get_conn
 from app.repositories.users import User, UserRepository
@@ -69,7 +70,18 @@ def _token_for(user: User, settings: Settings) -> TokenResponse:
     )
 
 
-@router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
+def limit_auth(request: Request, settings: Settings = Depends(get_settings)) -> None:
+    """At most `rate_limit_auth_per_minute` registrations and logins per client address per
+    minute, counted together (429 after)."""
+    ratelimit.enforce("auth", ratelimit.client_key(request), settings.rate_limit_auth_per_minute)
+
+
+@router.post(
+    "/register",
+    response_model=TokenResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(limit_auth)],
+)
 def register(
     body: RegisterRequest,
     conn: psycopg.Connection = Depends(get_conn),
@@ -87,7 +99,7 @@ def register(
     return _token_for(user, settings)
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post("/login", response_model=TokenResponse, dependencies=[Depends(limit_auth)])
 def login(
     body: LoginRequest,
     conn: psycopg.Connection = Depends(get_conn),

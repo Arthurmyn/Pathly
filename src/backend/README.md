@@ -286,6 +286,17 @@ Every answered or refused question of `POST /advisor/ask` is stored (`app/servic
 - **With the account.** Deleting a user deletes their conversations and messages (foreign keys with `ON DELETE CASCADE`). There is no account-deletion endpoint yet.
 - Tests: `tests/backend/test_advisor_history.py` (with the fake language model).
 
+## Errors, logging, CORS and rate limits (DIP-51)
+**Errors.** Every error is JSON `{"code", "message", "request_id", "detail"}` (`app/errors.py`, handlers in `app/main.py`): `code` is machine-readable (`unauthorized` 401, `forbidden` 403, `not_found` 404, `method_not_allowed` 405, `conflict` 409, `validation_error` 422, `rate_limited` 429, `internal_error` 500, `bad_gateway` 502, `service_unavailable` 503), `message` is for people, `request_id` matches the `X-Request-ID` header and the access log. `detail` is what the API returned before (a string, the validation errors without the submitted values, or an object such as the language model failure) and stays for existing clients. A 500 has no `detail` and never the exception text; a controlled failure (the advisor's model errors) keeps its own `code` (`unavailable`, `refused`, ...). A 429 has `Retry-After`.
+
+**Logging.** One JSON line per log record on stderr for every `pathly.*` logger (`app/logging_config.py`, level from `LOG_LEVEL`). The access log (`pathly.access`, `app/middleware.py`) has `method`, `route` (the template: `/applications/{application_id}/roadmap`, never the real path), `status`, `duration_ms`, `request_id`. It has no query string, header, body, client address or account id. An unexpected exception is logged with its class and where it was raised, not its message (database messages can contain submitted values) and answers 500. A caller's `X-Request-ID` is kept if it is 8-64 letters, digits, `-` or `_`.
+
+**CORS.** Only `FRONTEND_ORIGIN` (default `http://localhost:3000`; several origins separated by commas; `*` and anything that is not `scheme://host[:port]` is refused at start). Methods GET, POST, PUT, PATCH, DELETE; headers `Authorization`, `Content-Type`, `X-Request-ID`; no credentials (tokens travel in the `Authorization` header); `X-Request-ID` and `Retry-After` are exposed. Error responses, including 500, carry the CORS headers.
+
+**Rate limits** (`app/ratelimit.py`): a sliding one-minute window. `POST /auth/register` and `POST /auth/login` share a limit of `RATE_LIMIT_AUTH_PER_MINUTE` (default 10) per client address; `POST /advisor/ask` is limited to `RATE_LIMIT_ADVISOR_PER_MINUTE` (default 20) per account, counted after the sign-in check, so unauthenticated requests do not use an account's allowance. 0 turns a limit off. Counters are in the memory of each worker and are never logged: with several workers the limit is per worker, and behind a reverse proxy the client address is the proxy's unless the server is set to trust its forwarded header. Use a gateway or a shared store for a hard global limit.
+
+Tests: `tests/backend/test_api_hardening.py` (each error type, request id, the log without personal data, CORS allowed and refused, the limits).
+
 ## Freshness job (DIP-31)
 `python -m app.jobs.freshness` runs once a day (the `jobs` service in `docker-compose.yml` loops it every 24 hours; in production use cron). Options: `--today YYYY-MM-DD` runs as if it were that day, `--skip-sources` skips the network part. It needs only `DATABASE_URL`.
 
@@ -391,6 +402,7 @@ In the same transaction PUT recomputes `eligibility_results` for every applicati
 | `app/services/catalogue.py` | `CatalogueService`: the SQL and the status rules on edit |
 | `app/schemas/catalogue.py` | Request and response models with the validation |
 | `app/repositories/verification_queue.py` | Reads for the queue and the history of one requirement |
+| `app/errors.py`, `app/middleware.py`, `app/logging_config.py`, `app/ratelimit.py` | Uniform errors, request id and access log, JSON logging, rate limits (DIP-51) |
 | `app/db.py` | Connection pool and the `get_conn` request dependency |
 | `app/repositories/` | Plain SQL access that returns typed Pydantic models |
 | `db/migrations/` | Versioned `.sql` migrations with `-- migrate:up` and `-- migrate:down` parts |
