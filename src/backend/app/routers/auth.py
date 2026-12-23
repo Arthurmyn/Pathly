@@ -2,7 +2,7 @@ import re
 from typing import Optional
 
 import psycopg
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg import errors
 from pydantic import BaseModel, Field, SecretStr, field_validator
@@ -18,6 +18,7 @@ from app.security import (
     hash_password,
     verify_password,
 )
+from app.services import accounts
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -43,6 +44,12 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     # Not validated further: anything that is not a known account is the same 401.
     email: str = Field(max_length=254)
+    password: SecretStr = Field(max_length=128)
+
+
+class DeleteAccountRequest(BaseModel):
+    # The password again: a token alone (say, left on a shared computer) cannot delete the
+    # account.
     password: SecretStr = Field(max_length=128)
 
 
@@ -165,3 +172,38 @@ require_administrator = require_roles("administrator")
 def me(user: User = Depends(require_any_role)) -> User:
     """The signed-in account."""
     return user
+
+
+require_applicant_account = require_roles("applicant")
+
+
+@router.delete(
+    "/me",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    summary="Delete the account and all of its data",
+    responses={
+        403: {"description": "An administrator account, or the password is wrong"},
+        429: {"description": "Too many attempts"},
+    },
+)
+def delete_me(
+    body: DeleteAccountRequest,
+    user: User = Depends(require_applicant_account),
+    conn: psycopg.Connection = Depends(get_conn),
+    settings: Settings = Depends(get_settings),
+) -> Response:
+    """Deletes the applicant's account, profile, applications (with checklist, eligibility results,
+    roadmaps and reminders), onboarding drafts and advisor chat history, at once and for good.
+    The password confirms it. Afterwards the token is refused (401) and the e-mail can register
+    again as a new account. Administrator accounts cannot be deleted here (403)."""
+    ratelimit.enforce("delete-account", str(user.id), settings.rate_limit_auth_per_minute)
+    account = UserRepository(conn).get_credentials(user.email)
+    password = body.password.get_secret_value()
+    if not verify_password(password, account.password_hash if account else None):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Incorrect password")
+    try:
+        accounts.delete_account(conn, user.id)
+    except accounts.AccountNotFound:  # deleted by a parallel request in the meantime
+        raise _unauthorized("Invalid or expired token") from None
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
