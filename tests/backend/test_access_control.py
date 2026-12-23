@@ -102,9 +102,7 @@ def test_every_route_is_public_or_has_a_role_guard():
 
 def test_the_audit_sees_every_route_in_the_openapi_schema():
     exposed = {
-        (method.upper(), path)
-        for path, item in app.openapi()["paths"].items()
-        for method in item
+        (method.upper(), path) for path, item in app.openapi()["paths"].items() for method in item
     }
     audited = {(m, p) for m, p, _ in _routes()}
     assert exposed == audited, "register the new router in ROUTERS"
@@ -151,6 +149,8 @@ def test_the_routes_this_task_protects_are_covered():
         ("GET", "/advisor/conversations/{conversation_id}"),
         ("DELETE", "/advisor/conversations/{conversation_id}"),
         ("DELETE", "/advisor/conversations"),
+        # DIP-52: deleting the applicant's own account and data.
+        ("DELETE", "/auth/me"),
     } | CATALOGUE_ROUTES
 
 
@@ -170,8 +170,7 @@ def tokens(client, conn):
     """A valid token for one applicant and one administrator."""
     result = {"applicant": register(client, "applicant@example.com").json()["access_token"]}
     admin = conn.execute(
-        "INSERT INTO users (email, role) VALUES ('admin@example.com', 'administrator') "
-        "RETURNING id"
+        "INSERT INTO users (email, role) VALUES ('admin@example.com', 'administrator') RETURNING id"
     ).fetchone()["id"]
     result["administrator"] = create_access_token(admin, "administrator", SECRET, 30)
     return result

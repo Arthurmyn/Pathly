@@ -60,6 +60,7 @@ Not enforced by the database: that `admin_id` is a user with the administrator r
 | `POST /auth/register` `{email, password}` | Creates an applicant account (the role is never taken from the request) and signs it in | 201 with a token; 409 if the e-mail exists; 422 for an invalid e-mail or a password outside 8 to 128 characters |
 | `POST /auth/login` `{email, password}` | Checks the password | 200 with a token; 401 `Incorrect e-mail or password` for an unknown e-mail or a wrong password (the same answer, and the same hashing work) |
 | `GET /auth/me` | Returns the account of the bearer token | 200; 401 for a missing, malformed, expired or wrongly signed token or a deleted account |
+| `DELETE /auth/me` `{password}` | Deletes the applicant's account and all of its data (DIP-52, see below) | 204; 403 for a wrong password or an administrator; 401 without a valid token; 422 without a password; 429 after 10 attempts a minute |
 
 Both POST endpoints answer `{access_token, token_type: "bearer", expires_in, user}`. Send the token as `Authorization: Bearer <token>`. Protected endpoints use the `get_current_user` dependency from `app/routers/auth.py`.
 - Passwords: scrypt (N=2^15, r=8, p=3) with a random 16-byte salt per password, stored in `users.password_hash` as `scrypt$N$r$p$salt$hash`. The plain password is never stored, returned or logged: request models use `SecretStr`, and the 422 handler removes the submitted values from its answer.
@@ -283,7 +284,7 @@ Every answered or refused question of `POST /advisor/ask` is stored (`app/servic
 - **Not stored.** A request that fails (422, 404, 502/503 from the model) stores nothing.
 - **Conversations.** The response adds `conversation_id`, `question_id` and `answer_id`. Sending `conversation_id` adds the question to that conversation (404 if it is not the applicant's, checked before the model is called). Previous messages are **not** sent to the model: each question is answered on its own.
 - **Endpoints** (applicants only): `GET /advisor/conversations` (newest first, with a title from the first question, up to 80 characters, and the number of messages), `GET /advisor/conversations/{id}` (messages in order), `DELETE /advisor/conversations/{id}` (204; 404 if not the applicant's), `DELETE /advisor/conversations` (204, deletes all of them).
-- **With the account.** Deleting a user deletes their conversations and messages (foreign keys with `ON DELETE CASCADE`). There is no account-deletion endpoint yet.
+- **With the account.** Deleting a user deletes their conversations and messages (foreign keys with `ON DELETE CASCADE`), so `DELETE /auth/me` (DIP-52) removes the chat history too.
 - Tests: `tests/backend/test_advisor_history.py` (with the fake language model).
 
 ## Errors, logging, CORS and rate limits (DIP-51)
@@ -296,6 +297,15 @@ Every answered or refused question of `POST /advisor/ask` is stored (`app/servic
 **Rate limits** (`app/ratelimit.py`): a sliding one-minute window. `POST /auth/register` and `POST /auth/login` share a limit of `RATE_LIMIT_AUTH_PER_MINUTE` (default 10) per client address; `POST /advisor/ask` is limited to `RATE_LIMIT_ADVISOR_PER_MINUTE` (default 20) per account, counted after the sign-in check, so unauthenticated requests do not use an account's allowance. 0 turns a limit off. Counters are in the memory of each worker and are never logged: with several workers the limit is per worker, and behind a reverse proxy the client address is the proxy's unless the server is set to trust its forwarded header. Use a gateway or a shared store for a hard global limit.
 
 Tests: `tests/backend/test_api_hardening.py` (each error type, request id, the log without personal data, CORS allowed and refused, the limits).
+
+## Account and data deletion (DIP-52)
+`DELETE /auth/me` with `{"password": "..."}` (applicants only) deletes the account and everything stored about the applicant, at once and for good (`app/services/accounts.py`). It answers 204; afterwards the old token gets 401 everywhere and the e-mail can register again as a new, empty account.
+
+- **What is deleted.** The `users` row, and by `ON DELETE CASCADE` in the same statement: `applicant_profiles`, `applications` with `application_checklist_ticks`, `eligibility_results`, `roadmaps`, `roadmap_tasks`, `roadmap_task_dependencies` and `reminders`, `onboarding_drafts` and `onboarding_extractions`, `conversations` and `messages`. One transaction: all of it or nothing.
+- **Confirmation.** The password is asked again, so a token left on a shared computer cannot delete the account. A wrong password is 403 and deletes nothing; at most 10 attempts per account per minute (`RATE_LIMIT_AUTH_PER_MINUTE`), then 429.
+- **Administrators** get 403: `verification_log` keeps who verified a record (`ON DELETE RESTRICT`), so an administrator account is removed by the operator, not by this endpoint.
+- **Outside the database.** Nothing personal to delete: the access log has the route template, not the path or the account; the model call log has no prompt or reply; the rate-limit counters are in memory and expire after a minute. Database backups are outside the application; they keep a deleted account until they expire.
+- **Tests** (`tests/backend/test_account_deletion.py`): an applicant uses every feature (profile, application, eligibility, checklist, roadmap and a done task, reminder, onboarding with the fake model, advisor questions and a refusal) while another applicant has data too; after deletion **every row of every table** is the same as before the account existed, and neither the e-mail nor a word only that applicant wrote appears anywhere. A schema test fails if a table that refers to applicant data is not deleted with it (any foreign key other than `verification_log.admin_id` that would block the deletion or leave rows behind).
 
 ## Freshness job (DIP-31)
 `python -m app.jobs.freshness` runs once a day (the `jobs` service in `docker-compose.yml` loops it every 24 hours; in production use cron). Options: `--today YYYY-MM-DD` runs as if it were that day, `--skip-sources` skips the network part. It needs only `DATABASE_URL`.
@@ -382,6 +392,7 @@ In the same transaction PUT recomputes `eligibility_results` for every applicati
 | `app/llm/` | LLM client: neutral types and errors, `LLMClient`, settings, the Claude API provider and the fake (DIP-44) |
 | `app/domain/reminders.py`, `app/jobs/reminders.py`, `app/services/email.py` | E-mail reminders: rules, the daily job, the e-mail service interface (DIP-43) |
 | `app/domain/advisor.py`, `app/services/advisor.py`, `app/routers/advisor.py` | Advisor answers: mapping, retrieval and the model call (DIP-48); `app/domain/guardrails.py`: refusal policy and answer validation (DIP-49); `app/domain/redaction.py` is the shared redaction |
+| `app/services/accounts.py` | Deleting an applicant account and all of its data (DIP-52) |
 | `app/services/chat_history.py` | Advisor chat history: storing questions and answers, listing and deleting conversations (DIP-50) |
 | `app/domain/knowledge.py`, `app/services/knowledge.py`, `app/jobs/knowledge.py` | Knowledge chunk builder and verified-only full-text retrieval (DIP-47) |
 | `app/services/roadmaps.py` | Saving a generated roadmap as a version, carrying done tasks over, recomputation triggers (DIP-41) |
