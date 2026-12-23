@@ -6,6 +6,7 @@ import pytest
 from psycopg import sql
 from psycopg.rows import dict_row
 
+from app import ratelimit
 from helpers import migrate_up
 
 
@@ -59,3 +60,11 @@ def conn(database_url, migrated_schema):
     with _connect(database_url, migrated_schema, row_factory=dict_row) as connection:
         yield connection
         connection.rollback()
+
+
+@pytest.fixture(autouse=True)
+def _fresh_rate_limits():
+    """Every test starts with empty rate-limit counters (DIP-51)."""
+    ratelimit.reset()
+    yield
+    ratelimit.reset()

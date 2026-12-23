@@ -1,3 +1,5 @@
+import os
+import re
 from functools import lru_cache
 
 from pydantic import field_validator
@@ -19,12 +21,31 @@ class Settings(BaseSettings):
     jwt_secret: str
     access_token_minutes: int = 30
 
+    # Requests allowed per minute (DIP-51): per client address on register and login, per account
+    # on the advisor. 0 turns a limit off.
+    rate_limit_auth_per_minute: int = 10
+    rate_limit_advisor_per_minute: int = 20
+
     @field_validator("jwt_secret")
     @classmethod
     def _jwt_secret_is_real(cls, value: str) -> str:
         if len(value) < 32 or value.startswith("change-me"):
             raise ValueError("JWT_SECRET must be a random string of at least 32 characters")
         return value
+
+
+def cors_origins() -> list:
+    """The origins allowed to call the API from a browser: FRONTEND_ORIGIN, one or several
+    comma-separated, each like http://localhost:3000. Only these; "*" is refused. Read from the
+    environment when the app is built, which needs neither the database nor the secret."""
+    raw = os.environ.get("FRONTEND_ORIGIN", "http://localhost:3000")
+    origins = [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
+    for origin in origins:
+        if not re.fullmatch(r"https?://[A-Za-z0-9.-]+(:\d{1,5})?", origin):
+            raise ValueError("FRONTEND_ORIGIN must list origins like http://localhost:3000")
+    if not origins:
+        raise ValueError("FRONTEND_ORIGIN must not be empty")
+    return origins
 
 
 @lru_cache

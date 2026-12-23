@@ -12,9 +12,9 @@ The draft is never used by matching; only the confirmed profile is.
 from datetime import date
 
 import psycopg
-from fastapi import APIRouter, Depends, HTTPException, Response, status
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
+from app import errors
 from app.db import get_conn
 from app.dependencies import get_today
 from app.llm import LLMClient, LLMConfigurationError, LLMError
@@ -69,6 +69,7 @@ def get_draft(
     },
 )
 def extract(
+    request: Request,
     body: ExtractRequest,
     user: User = Depends(require_applicant),
     conn: psycopg.Connection = Depends(get_conn),
@@ -87,7 +88,9 @@ def extract(
     except LLMError as error:
         # Returned, not raised, so the record of the failed call is committed.
         code = 503 if error.retryable or error.code == "configuration" else 502
-        return JSONResponse(status_code=code, content={"detail": _failure(error)})
+        return errors.error_response(
+            code, _failure(error), request_id=errors.request_id_of(request)
+        )
 
 
 @router.post(
