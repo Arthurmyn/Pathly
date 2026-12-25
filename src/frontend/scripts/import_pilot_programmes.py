@@ -39,7 +39,21 @@ def level_of(degree: str) -> str:
     return "phd" if ("phd" in d or "doctor" in d) else "master" if "master" in d else "bachelor"
 
 
+def load_official():
+    """Records entered from official pages (official-records.json) and the snapshot manifest."""
+    records = json.loads((DATA / "official-records.json").read_text())
+    root = Path(__file__).resolve().parents[3]
+    manifest = json.loads((root / "docs/snapshots/manifest.json").read_text())
+    return records, manifest
+
+
+def source_of(pid, page, records, manifest, title):
+    m = manifest[f"{pid}/main"]
+    return {"url": page["url"], "title": title, "tier": 1, "retrievedAt": records["retrievedAt"], "snapshot": m["file"]}
+
+
 def main(path: str) -> None:
+    records, manifest = load_official()
     template = json.loads((DATA / "programme-template.json").read_text())
     rows = list(csv.DictReader(open(path, encoding="utf-8")))
     # University website and programme page per row, from the links sheet next to the main one.
@@ -72,6 +86,21 @@ def main(path: str) -> None:
                 "deadline": {"label": template["deadline"]["label"], "date": None, "source": None, "status": "conflict" if r["Application deadline"].startswith("Conflict") else "missing", "verifiedAt": None, "validUntil": None, **({"conflictNote": r["Application deadline"]} if r["Application deadline"].startswith("Conflict") else {})},
             }
         )
+        pid = r["ID"]
+        off = records["programmes"][pid]
+        src = source_of(pid, off["pages"]["main"], records, manifest, f"{r['University']} official programme page")
+        archived = src["snapshot"] is not None
+        d = programs[-1]["deadline"]
+        d["source"] = src
+        if off["deadline"]:
+            o = off["deadline"]
+            d.update(date=o["date"], status=o["status"], note=o["text"], quote=o["quote"], verifiedAt=None)
+            d.pop("conflictNote", None)
+        else:
+            d["note"] = "Not stated on the checked official page." if archived else "The official page could not be archived (blocked by the site); to be entered in a browser."
+        facts = {f["key"]: f for f in off["facts"]}
+        programs[-1]["facts"] = [{**{k: f[k] for k in ("key", "label", "text", "quote", "status")}, "source": src} for f in off["facts"]]
+        policy = {"gpa_min": "gpa_policy", "exam_required": "exam_policy", "language_min": "language_policy", "documents_ready": "documents"}
         for n, item in enumerate(template["levels"][level], 1):
             cell = r.get(COLUMN.get((item["kind"], item.get("test")), ""), "")
             conflict = cell.startswith("Conflict")
@@ -92,6 +121,14 @@ def main(path: str) -> None:
                     rec[k] = item[k]
             if conflict:
                 rec["conflictNote"] = cell
+            rec["source"] = src
+            o = off["requirements"].get(item["kind"] + (":" + item["test"] if "test" in item else ""))
+            if o:
+                rec.update(value=o["value"], status=o["status"], note=o["text"], quote=o["quote"])
+                rec.pop("conflictNote", None)
+            else:
+                fact = facts.get(policy.get(item["kind"], ""))
+                rec["note"] = fact["text"] if fact else ("Not stated on the checked official page." if archived else "The official page could not be archived (blocked by the site); to be entered in a browser.")
             requirements.append(rec)
     keep = {"id", "name", "country", "city", "websiteUrl"}
     unis = [{k: v for k, v in u.items() if k in keep} for u in universities.values()]

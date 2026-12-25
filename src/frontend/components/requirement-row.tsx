@@ -35,6 +35,7 @@ export function RequirementRow({ requirement, today, result }: { requirement: Re
               </>
             ) : null}
           </p>
+          {requirement.note ? <p className="mt-0.5 text-sm">{requirement.note}</p> : null}
           <div className="mt-1.5">
             <SourceChip source={requirement.source} date={requirement.verifiedAt} dateLabel={status === "verified" ? "Verified" : "Last verified"} />
           </div>
@@ -93,6 +94,7 @@ export function RequirementRow({ requirement, today, result }: { requirement: Re
                 </dd>
                 <dt className="text-muted">Source</dt>
                 <dd>{requirement.source ? `${requirement.source.title} (Tier ${requirement.source.tier})` : "No source stored"}</dd>
+                {requirement.quote ? <><dt className="text-muted">Quoted from source</dt><dd>“{requirement.quote}”</dd></> : null}
                 <dt className="text-muted">Verified on</dt>
                 <dd>{formatDate(requirement.verifiedAt)}</dd>
                 <dt className="text-muted">Valid until</dt>

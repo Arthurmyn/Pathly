@@ -1,0 +1,197 @@
+{
+ "P01/main": {
+  "id": "P01",
+  "page": "main",
+  "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-25",
+  "file": "docs/snapshots/P01/main.html.gz",
+  "bytes": 66907,
+  "sha256": "1c0b8e052268412d0973a651dee8f4df8946d0e1aa9a2e071607d88d1cdc3283"
+ },
+ "P02/main": {
+  "id": "P02",
+  "page": "main",
+  "url": "https://oge.mit.edu/programs/electrical-engineering-and-computer-science/",
+  "httpStatus": 403,
+  "retrievedAt": "2026-12-25",
+  "file": null,
+  "problem": "blocked or empty (needs a browser)"
+ },
+ "P03/main": {
+  "id": "P03",
+  "page": "main",
+  "url": "https://seas.harvard.edu/masters-data-science/how-apply",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-25",
+  "file": "docs/snapshots/P03/main.html.gz",
+  "bytes": 163626,
+  "sha256": "a698bf4b1bc791cda872caeac29dcec284a239d8dd9ed638571eae8ad9b8c2e6"
+ },
+ "P04/main": {
+  "id": "P04",
+  "page": "main",
+  "url": "https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/",
+  "httpStatus": 403,
+  "retrievedAt": "2026-12-25",
+  "file": null,
+  "problem": "blocked or empty (needs a browser)"
+ },
+ "P05/main": {
+  "id": "P05",
+  "page": "main",
+  "url": "https://www.cs.columbia.edu/education/ms/appfaq/",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-25",
+  "file": "docs/snapshots/P05/main.html.gz",
+  "bytes": 97284,
+  "sha256": "df2c1c0a2e2a7cb9fc8577ccdbb7407465098613724fb2f6e1f68a9b68af8a70"
+ },
+ "P06/main": {
+  "id": "P06",
+  "page": "main",
+  "url": "https://cs.nyu.edu/home/master/prospective_faq.html",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-25",
+  "file": "docs/snapshots/P06/main.html.gz",
+  "bytes": 18330,
+  "sha256": "c2ba5d8e71002d8bb7e3d99f3251cc08b97299b01a79115c7f7f46d1e53eea75"
+ },
+ "P07/main": {
+  "id": "P07",
+  "page": "main",
+  "url": "https://csd.cmu.edu/academics/masters/admissions",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-25",
+  "file": "docs/snapshots/P07/main.html.gz",
+  "bytes": 56524,
+  "sha256": "66f223f47143becadc1d31ec1d16a9154a58d5f63bca9e867456749841e08125"
+ },
+ "P08/main": {
+  "id": "P08",
+  "page": "main",
+  "url": "https://admission.gatech.edu/international/first-year",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-25",
+  "file": "docs/snapshots/P08/main.html.gz",
+  "bytes": 33628,
+  "sha256": "d532b218c4c8a56eaa765f824904ec748fbbda9938be4584a4332968812331e9"
+ },
+ "P09/main": {
+  "id": "P09",
+  "page": "main",
+  "url": "https://www.cs.cornell.edu/master-engineering-computer-science/apply",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-25",
+  "file": "docs/snapshots/P09/main.html.gz",
+  "bytes": 99874,
+  "sha256": "647b5986514530c33a50867fb508a695220831e8af830eb762ce16298e58c232"
+ },
+ "P10/main": {
+  "id": "P10",
+  "page": "main",
+  "url": "https://cs.princeton.edu/grad/faq",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-25",
+  "file": "docs/snapshots/P10/main.html.gz",
+  "bytes": 135815,
+  "sha256": "02b5e66c7eda15458fff5da5d98d8a832a452d2073f0ca8c93530595df690d2a"
+ },
+ "P11/main": {
+  "id": "P11",
+  "page": "main",
+  "url": "https://gsas.yale.edu/programs-of-study/computer-science",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-25",
+  "file": "docs/snapshots/P11/main.html.gz",
+  "bytes": 64063,
+  "sha256": "689ce68dcad5a8b84544a2d274a194747f624eb88a617a796d2bd513243becd0"
+ },
+ "P12/main": {
+  "id": "P12",
+  "page": "main",
+  "url": "https://www.cs.jhu.edu/academic-programs/graduate-studies/masters-computer-science/",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-25",
+  "file": "docs/snapshots/P12/main.html.gz",
+  "bytes": 178833,
+  "sha256": "2fa19a2601c8683c3fed9f7d09e56dfe157ba878f632476dd73f091031c6b11b"
+ },
+ "P13/main": {
+  "id": "P13",
+  "page": "main",
+  "url": "https://www.cs.purdue.edu/future-students/admissions.html",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-25",
+  "file": "docs/snapshots/P13/main.html.gz",
+  "bytes": 54403,
+  "sha256": "dd991a8cdd9c7f4cb0faee508b76258b8f2f768698edfde549bd0e9e719dba5a"
+ },
+ "P14/main": {
+  "id": "P14",
+  "page": "main",
+  "url": "https://study.ed.ac.uk/programmes/undergraduate/2027/57-computer-science",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-25",
+  "file": "docs/snapshots/P14/main.html.gz",
+  "bytes": 132272,
+  "sha256": "c72d673a6270b0399ebe441d8bd7e6c9d695deb6ff1e01067419eab70e8b772e"
+ },
+ "P15/main": {
+  "id": "P15",
+  "page": "main",
+  "url": "https://cs.duke.edu/graduate/faq",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-25",
+  "file": "docs/snapshots/P15/main.html.gz",
+  "bytes": 145134,
+  "sha256": "d53f83bcb3e36528e657bd09dfaeddfd13c9274ff7513766cb3bbb4d5a653a1c"
+ },
+ "P16/main": {
+  "id": "P16",
+  "page": "main",
+  "url": "https://www.artsci.utoronto.ca/node/3838",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-25",
+  "file": null,
+  "problem": "blocked or empty (needs a browser)"
+ },
+ "P17/main": {
+  "id": "P17",
+  "page": "main",
+  "url": "https://www.undergraduate.study.cam.ac.uk/courses/computer-science-ba-hons-meng",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-25",
+  "file": "docs/snapshots/P17/main.html.gz",
+  "bytes": 186155,
+  "sha256": "4f35ccd25727394751d486db152ae29c9f92ab0ca457440141e7306e14aad5fb"
+ },
+ "P18/main": {
+  "id": "P18",
+  "page": "main",
+  "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-25",
+  "file": "docs/snapshots/P18/main.html.gz",
+  "bytes": 48711,
+  "sha256": "33a2f03a522d5f3aea474b01f3095b9ee1a2bc3770a25f3bc7a197c8a9a105bc"
+ },
+ "P19/main": {
+  "id": "P19",
+  "page": "main",
+  "url": "https://www.ox.ac.uk/admissions/graduate/courses/dphil-computer-science",
+  "httpStatus": 403,
+  "retrievedAt": "2026-12-25",
+  "file": null,
+  "problem": "blocked or empty (needs a browser)"
+ },
+ "P20/main": {
+  "id": "P20",
+  "page": "main",
+  "url": "https://www.ox.ac.uk/admissions/undergraduate/courses/course-listing/computer-science",
+  "httpStatus": 403,
+  "retrievedAt": "2026-12-25",
+  "file": null,
+  "problem": "blocked or empty (needs a browser)"
+ }
+}

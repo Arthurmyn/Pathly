@@ -1,0 +1,496 @@
+{
+ "retrievedAt": "2026-12-25",
+ "tier": 1,
+ "programmes": {
+  "P01": {
+   "pages": {
+    "main": {
+     "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
+     "title": "Programme page"
+    }
+   },
+   "deadline": null,
+   "requirements": {},
+   "facts": [
+    {
+     "key": "application_fee",
+     "label": "Application fee",
+     "text": "USD 125",
+     "quote": "The application fee of $125 is to be paid in the online application with a credit card.",
+     "status": "unverified"
+    },
+    {
+     "key": "exam_policy",
+     "label": "GRE",
+     "text": "Not required for PhD or MS applicants",
+     "quote": "GRE . These are not required for PhD or MS applicants.",
+     "status": "unverified"
+    },
+    {
+     "key": "language_policy",
+     "label": "English test",
+     "text": "TOEFL or IELTS accepted as proof of English; no minimum score on this page",
+     "quote": "Stanford University accepts TOEFL/IELTS scores to prove English proficiency.",
+     "status": "unverified"
+    },
+    {
+     "key": "documents",
+     "label": "Application documents",
+     "text": "Statement of purpose, letters of recommendation, resume, supplemental form, unofficial transcripts, TOEFL/IELTS (if not exempt)",
+     "quote": "Statement of purpose . Your statement of purpose should be concise, focused, and well written.",
+     "status": "unverified"
+    }
+   ]
+  },
+  "P02": {
+   "pages": {
+    "main": {
+     "url": "https://oge.mit.edu/programs/electrical-engineering-and-computer-science/",
+     "title": "Programme page"
+    }
+   },
+   "deadline": null,
+   "requirements": {},
+   "facts": []
+  },
+  "P03": {
+   "pages": {
+    "main": {
+     "url": "https://seas.harvard.edu/masters-data-science/how-apply",
+     "title": "Programme page"
+    }
+   },
+   "deadline": {
+    "date": "2026-12-01",
+    "text": "December 1, 2026 (Fall 2027 intake; SEAS accepts no late applications)",
+    "quote": "the deadline for that application is December 1, 2026.",
+    "status": "unverified"
+   },
+   "requirements": {},
+   "facts": [
+    {
+     "key": "exam_policy",
+     "label": "GRE",
+     "text": "General and Subject GRE scores are optional",
+     "quote": "General GRE and Subject GRE scores are optional .",
+     "status": "unverified"
+    },
+    {
+     "key": "gpa_policy",
+     "label": "GPA",
+     "text": "No minimum GPA",
+     "quote": "We do not have a minimum GPA requirement.",
+     "status": "unverified"
+    },
+    {
+     "key": "language_policy",
+     "label": "English test",
+     "text": "TOEFL required if native language is not English and no degree from an English-medium institution; IELTS accepted by SEAS; minimum score not on this page",
+     "quote": "The Test of English as a Foreign Language (TOEFL) is required from all applicants whose native language is not English",
+     "status": "unverified"
+    },
+    {
+     "key": "application_fee",
+     "label": "Application fee",
+     "text": "Amount not stated on this page; fee waivers are available",
+     "quote": "Application Fee Waivers are available; eligibility is determined by completing a series of questions",
+     "status": "unverified"
+    },
+    {
+     "key": "documents",
+     "label": "Application documents",
+     "text": "Transcripts, letters of recommendation (Interfolio not accepted), statement of purpose (about 1,000 words), English test",
+     "quote": "Please keep the statement to about 1,000 words.",
+     "status": "unverified"
+    }
+   ]
+  },
+  "P04": {
+   "pages": {
+    "main": {
+     "url": "https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/",
+     "title": "Programme page"
+    }
+   },
+   "deadline": null,
+   "requirements": {},
+   "facts": []
+  },
+  "P05": {
+   "pages": {
+    "main": {
+     "url": "https://www.cs.columbia.edu/education/ms/appfaq/",
+     "title": "Programme page"
+    }
+   },
+   "deadline": {
+    "date": null,
+    "text": "Fall: 1st priority January 15, 2nd final February 15; Spring: October 15 (year not stated on the page)",
+    "quote": "Fall 1st priority deadline: January 15 Fall 2nd final deadline: February 15 We strongly encourage all applicants to meet the 1st deadline. Spring deadline: October 15th",
+    "status": "unverified"
+   },
+   "requirements": {},
+   "facts": [
+    {
+     "key": "language_policy",
+     "label": "English test",
+     "text": "GRE and TOEFL are sent to the university (institution code 2111); minimum scores are on the Engineering school page",
+     "quote": "Please have your official GRE and TOEFL scores sent to us directly by ETS , using the Columbia University institutional code 2111.",
+     "status": "unverified"
+    }
+   ]
+  },
+  "P06": {
+   "pages": {
+    "main": {
+     "url": "https://cs.nyu.edu/home/master/prospective_faq.html",
+     "title": "Programme page"
+    }
+   },
+   "deadline": null,
+   "requirements": {
+    "language_min:toefl": {
+     "value": 100,
+     "text": "TOEFL iBT above 100 (paper 620, computer 260)",
+     "quote": "TOEFL (if required): above 620 (paper-based), 260 (computer-based), or 100 (iBT)",
+     "status": "unverified",
+     "test": "toefl"
+    },
+    "language_min:ielts": {
+     "value": 7.0,
+     "text": "IELTS minimum band score 7.0",
+     "quote": "IELTS (if required): minimum band score of 7.0",
+     "status": "unverified",
+     "test": "ielts"
+    }
+   },
+   "facts": [
+    {
+     "key": "exam_policy",
+     "label": "GRE",
+     "text": "Recommended but not required for the three MS programmes",
+     "quote": "GRE scores are recommended but not required for all three MS programs.",
+     "status": "unverified"
+    }
+   ]
+  },
+  "P07": {
+   "pages": {
+    "main": {
+     "url": "https://csd.cmu.edu/academics/masters/admissions",
+     "title": "Programme page"
+    }
+   },
+   "deadline": {
+    "date": "2026-12-09",
+    "text": "The 2026 application closed December 9, 2026; it reopens in fall 2027 for entry fall 2028 (date not yet published)",
+    "quote": "The GSCS Graduate Programs Application closed December 9, 2026 (3 p.m. EST). The application will reopen in fall 2027 for entry fall 2028",
+    "status": "unverified"
+   },
+   "requirements": {},
+   "facts": [
+    {
+     "key": "application_fee",
+     "label": "Application fee",
+     "text": "USD 80 per programme by the early deadline; USD 100 per programme after November 18, 2026",
+     "quote": "Early application deadline fee per program - $80 per program Application fee after November 18, 2026 , per program - $100 per program",
+     "status": "unverified"
+    },
+    {
+     "key": "exam_policy",
+     "label": "GRE",
+     "text": "Strongly recommended for MSCS; waived for some Carnegie Mellon graduates",
+     "quote": "The GRE is strongly recommended in order to apply to the MSCS program",
+     "status": "unverified"
+    },
+    {
+     "key": "language_policy",
+     "label": "English test",
+     "text": "TOEFL (preferred), IELTS or Duolingo for non-native speakers on F-1 or J-1 visas; no minimum on this page",
+     "quote": "we are required to formally evaluate your English proficiency via one of these standardized tests: TOEFL (preferred) IELTS Duolingo",
+     "status": "unverified"
+    }
+   ]
+  },
+  "P08": {
+   "pages": {
+    "main": {
+     "url": "https://admission.gatech.edu/international/first-year",
+     "title": "Programme page"
+    }
+   },
+   "deadline": null,
+   "requirements": {},
+   "facts": []
+  },
+  "P09": {
+   "pages": {
+    "main": {
+     "url": "https://www.cs.cornell.edu/master-engineering-computer-science/apply",
+     "title": "Programme page"
+    }
+   },
+   "deadline": {
+    "date": null,
+    "text": "Fall: February 1; Spring: October 1 (year not stated on the page)",
+    "quote": "Fall Admissions Deadline: February 1 Spring Admissions Deadline: October 1",
+    "status": "unverified"
+   },
+   "requirements": {
+    "degree_required": {
+     "value": [
+      "bachelor"
+     ],
+     "text": "Bachelor's degree in computer science or a related technical field (typically suffices)",
+     "quote": "A bachelor's degree (BA / BS / BE) in computer science or a related technical field",
+     "status": "unverified"
+    }
+   },
+   "facts": []
+  },
+  "P10": {
+   "pages": {
+    "main": {
+     "url": "https://cs.princeton.edu/grad/faq",
+     "title": "Programme page"
+    }
+   },
+   "deadline": {
+    "date": "2025-12-15",
+    "text": "December 15, 2025 for fall 2026 entry; the page does not give the fall 2027 date",
+    "quote": "For fall 2026, the application deadline is December 15, 2025 .",
+    "status": "stale"
+   },
+   "requirements": {},
+   "facts": [
+    {
+     "key": "application_fee",
+     "label": "Application fee",
+     "text": "Amount not stated on this page; fee waivers are available",
+     "quote": "Can the application fee be waived?",
+     "status": "unverified"
+    },
+    {
+     "key": "documents",
+     "label": "Application documents",
+     "text": "Transcripts, TOEFL or IELTS (international students only), three letters of recommendation, personal statement",
+     "quote": "We require transcripts, TOEFL or IELTS (international students only), and three letters of recommendation.",
+     "status": "unverified"
+    }
+   ]
+  },
+  "P11": {
+   "pages": {
+    "main": {
+     "url": "https://gsas.yale.edu/programs-of-study/computer-science",
+     "title": "Programme page"
+    }
+   },
+   "deadline": {
+    "date": null,
+    "text": "PhD: December 15; MS: January 2, 11:59pm ET (year not stated on the page)",
+    "quote": "Application Deadline PhD - December 15 MS - January 2 11:59pm ET",
+    "status": "unverified"
+   },
+   "requirements": {},
+   "facts": [
+    {
+     "key": "exam_policy",
+     "label": "GRE",
+     "text": "Not accepted for the PhD (required for the MS)",
+     "quote": "PhD - GRE is not accepted. MS - GRE is required.",
+     "status": "unverified"
+    },
+    {
+     "key": "language_policy",
+     "label": "English test",
+     "text": "TOEFL iBT or IELTS Academic required of most applicants whose native language is not English; no minimum on this page",
+     "quote": "TOEFL iBT or IELTS Academic is required of most applicants whose native language is not English.",
+     "status": "unverified"
+    },
+    {
+     "key": "tuition",
+     "label": "Tuition and funding",
+     "text": "PhD students receive a twelve-month stipend and a fellowship that covers the full cost of tuition and healthcare",
+     "quote": "a fellowship that covers the full cost of tuition and student healthcare",
+     "status": "unverified"
+    }
+   ]
+  },
+  "P12": {
+   "pages": {
+    "main": {
+     "url": "https://www.cs.jhu.edu/academic-programs/graduate-studies/masters-computer-science/",
+     "title": "Programme page"
+    }
+   },
+   "deadline": {
+    "date": "2027-02-15",
+    "text": "February 15 for fall 2027 admission (October 1 for spring 2027)",
+    "quote": "Application deadlines October 1 for spring 2027 admission February 15 for fall 2027 admission",
+    "status": "unverified"
+   },
+   "requirements": {},
+   "facts": [
+    {
+     "key": "application_fee",
+     "label": "Application fee",
+     "text": "No application fee",
+     "quote": "No GRE required, and no application fee.",
+     "status": "unverified"
+    },
+    {
+     "key": "exam_policy",
+     "label": "GRE",
+     "text": "Not required",
+     "quote": "No application fee or GRE required.",
+     "status": "unverified"
+    },
+    {
+     "key": "tuition",
+     "label": "Tuition",
+     "text": "USD 68,670 per year (USD 34,335 per semester)",
+     "quote": "Tuition $68,670 annually / $34,335 per semester",
+     "status": "unverified"
+    }
+   ]
+  },
+  "P13": {
+   "pages": {
+    "main": {
+     "url": "https://www.cs.purdue.edu/future-students/admissions.html",
+     "title": "Programme page"
+    }
+   },
+   "deadline": {
+    "date": null,
+    "text": "Priority deadline November 1 (year not stated; page last updated June 25, 2025)",
+    "quote": "The priority deadline for Computer Science is November 1.",
+    "status": "unverified"
+   },
+   "requirements": {},
+   "facts": []
+  },
+  "P14": {
+   "pages": {
+    "main": {
+     "url": "https://study.ed.ac.uk/programmes/undergraduate/2027/57-computer-science",
+     "title": "Programme page"
+    }
+   },
+   "deadline": null,
+   "requirements": {},
+   "facts": []
+  },
+  "P15": {
+   "pages": {
+    "main": {
+     "url": "https://cs.duke.edu/graduate/faq",
+     "title": "Programme page"
+    }
+   },
+   "deadline": null,
+   "requirements": {},
+   "facts": [
+    {
+     "key": "exam_policy",
+     "label": "GRE",
+     "text": "Optional for the PhD (required for the Master's)",
+     "quote": "GRE scores are optional for admission to the PhD program",
+     "status": "unverified"
+    },
+    {
+     "key": "language_policy",
+     "label": "English test",
+     "text": "A strong TOEFL or IELTS score is one of the factors; no minimum on this page",
+     "quote": "a strong TOEFL or IELTS score",
+     "status": "unverified"
+    }
+   ]
+  },
+  "P16": {
+   "pages": {
+    "main": {
+     "url": "https://www.artsci.utoronto.ca/node/3838",
+     "title": "Programme page"
+    }
+   },
+   "deadline": null,
+   "requirements": {},
+   "facts": []
+  },
+  "P17": {
+   "pages": {
+    "main": {
+     "url": "https://www.undergraduate.study.cam.ac.uk/courses/computer-science-ba-hons-meng",
+     "title": "Programme page"
+    }
+   },
+   "deadline": null,
+   "requirements": {},
+   "facts": []
+  },
+  "P18": {
+   "pages": {
+    "main": {
+     "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/",
+     "title": "Programme page"
+    }
+   },
+   "deadline": {
+    "date": "2027-02-01",
+    "text": "Deadlines for April/October 2027 entry: 1 October 2026, 1 December 2026, 1 February 2027, 1 April 2027; applications can be made at any time",
+    "quote": "Application deadline (April 2027/October 2027 entry) Notification of acceptance and funding 1 October 2026 15 February 2027 1 December 2026 15 April 2027 1 February 2027 15 June 2027 1 April 2027 15 July 2027",
+    "status": "unverified"
+   },
+   "requirements": {
+    "degree_required": {
+     "value": [
+      "master"
+     ],
+     "text": "First Class or Distinction Master's level degree or equivalent (bachelor's only is not normally considered)",
+     "quote": "Applicants are expected to have a First Class or Distinction Masters level degree, or equivalent",
+     "status": "unverified"
+    }
+   },
+   "facts": [
+    {
+     "key": "application_fee",
+     "label": "Application fee",
+     "text": "No application fee at present",
+     "quote": "There is at present no application fee.",
+     "status": "unverified"
+    },
+    {
+     "key": "tuition",
+     "label": "Funding",
+     "text": "More than 80% of PhD students receive funding; fee not stated on this page",
+     "quote": "More than 80% of our PhD students receive funding.",
+     "status": "unverified"
+    }
+   ]
+  },
+  "P19": {
+   "pages": {
+    "main": {
+     "url": "https://www.ox.ac.uk/admissions/graduate/courses/dphil-computer-science",
+     "title": "Programme page"
+    }
+   },
+   "deadline": null,
+   "requirements": {},
+   "facts": []
+  },
+  "P20": {
+   "pages": {
+    "main": {
+     "url": "https://www.ox.ac.uk/admissions/undergraduate/courses/course-listing/computer-science",
+     "title": "Programme page"
+    }
+   },
+   "deadline": null,
+   "requirements": {},
+   "facts": []
+  }
+ }
+}

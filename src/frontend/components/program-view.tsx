@@ -8,6 +8,7 @@ import { getProgram, getUniversity, LEVEL_LABEL } from "@/lib/catalogue";
 import { effectiveStatus } from "@/lib/status";
 import type { Requirement } from "@/lib/types";
 import { useAppState } from "./app-state";
+import { StatusBadge } from "./badges";
 import { DeadlineLine } from "./deadline-line";
 import { OutcomeBar } from "./outcome-bar";
 import { PillTabs } from "./pill-tabs";
@@ -16,6 +17,7 @@ import { hasProfileData } from "./profile-utils";
 import { RailCard, SourceList } from "./rail";
 import { sourcesFor } from "./rail-data";
 import { RequirementRow } from "./requirement-row";
+import { SourceChip } from "./source-chip";
 import { Button, Callout, Card, LinkButton, Tag } from "./ui";
 
 type Tab = "requirements" | "deadlines" | "about";
@@ -93,6 +95,26 @@ export function ProgramView({ slug }: { slug: string }) {
                   </ul>
                 </section>
               ))}
+              {program.facts && program.facts.length > 0 ? (
+                <section aria-label="Fees, tuition and documents">
+                  <h2 className="mb-2 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Fees, tuition, documents and test policy</h2>
+                  <ul className="divide-y divide-line overflow-hidden rounded-[20px] border border-line bg-surface shadow-[var(--shadow)]">
+                    {program.facts.map((f) => (
+                      <li key={f.key} className="px-4 py-3">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-medium">{f.label}</p>
+                            <p className="mt-0.5 text-sm">{f.text}</p>
+                            <p className="mt-1 text-xs text-muted">“{f.quote}”</p>
+                            <div className="mt-1.5"><SourceChip source={f.source} date={null} /></div>
+                          </div>
+                          <StatusBadge status={effectiveStatus({ status: f.status, source: f.source, validUntil: null }, today)} quiet />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
             </div>
           ) : null}
 

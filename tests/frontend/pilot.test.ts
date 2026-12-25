@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { programs, requirements, universities } from "@/lib/catalogue";
 import pilot from "@/lib/data/pilot-programmes.json";
@@ -28,21 +30,51 @@ describe("pilot programmes (DIP-53)", () => {
     }
   });
 
-  it("never marks a collected-but-unconfirmed value Verified", () => {
-    // Every sheet row is "Partially verified" and no record carries a Tier 1 source yet.
+  it("gives every requirement and deadline a source, a tier and a status", () => {
     for (const r of requirements) {
-      expect(["missing", "conflict"], r.id).toContain(r.status);
-      expect(r.value, r.id).toBeNull();
-      expect(r.source, r.id).toBeNull();
+      expect(r.source, r.id).not.toBeNull();
+      expect(r.source!.tier, r.id).toBe(1);
+      expect(r.source!.url, r.id).toMatch(/^https:\/\//);
+      expect(r.source!.retrievedAt, r.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(["verified", "unverified", "stale", "missing", "conflict"], r.id).toContain(r.status);
     }
     for (const p of programs) {
-      expect(["missing", "conflict"], p.slug).toContain(p.deadline.status);
-      expect(p.deadline.date, p.slug).toBeNull();
+      expect(p.deadline.source, p.slug).not.toBeNull();
+      expect(p.deadline.source!.tier, p.slug).toBe(1);
+      for (const f of p.facts ?? []) expect(f.source.tier, `${p.slug} ${f.key}`).toBe(1);
+    }
+  });
+
+  it("stores a value only together with the sentence of the page that states it", () => {
+    for (const r of requirements.filter((x) => x.value !== null)) {
+      expect(r.quote, r.id).toBeTruthy();
+      expect(r.status, r.id).not.toBe("missing");
+    }
+    for (const p of programs.filter((x) => x.deadline.date !== null)) expect(p.deadline.quote, p.slug).toBeTruthy();
+  });
+
+  it("never marks an entered value Verified before an administrator reviews it", () => {
+    for (const r of requirements) expect(r.status, r.id).not.toBe("verified");
+    for (const p of programs) expect(p.deadline.status, p.slug).not.toBe("verified");
+  });
+
+  it("archives the page of every record whose page could be fetched", () => {
+    const root = join(__dirname, "../..");
+    const manifest = JSON.parse(readFileSync(join(root, "docs/snapshots/manifest.json"), "utf8"));
+    for (const p of programs) {
+      const snap = p.deadline.source!.snapshot;
+      if (snap) {
+        expect(existsSync(join(root, snap)), p.slug).toBe(true);
+        expect(Object.values(manifest).some((m) => (m as { file: string | null }).file === snap), p.slug).toBe(true);
+      } else {
+        expect(p.deadline.note, p.slug).toMatch(/could not be archived/);
+      }
     }
   });
 
   it("keeps the conflicts of the sheet visible", () => {
     const berkeley = programs.find((p) => p.slug.startsWith("p04-"))!;
+    // Berkeley's page is blocked for archiving, so the sheet's conflict is kept.
     expect(berkeley.deadline.status).toBe("conflict");
     expect(berkeley.deadline.conflictNote).toMatch(/7 Jan/);
     const imperial = requirements.filter((r) => r.programSlug.startsWith("p18-") && r.status === "conflict");
