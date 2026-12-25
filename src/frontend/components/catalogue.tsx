@@ -74,7 +74,10 @@ export function Catalogue() {
   const [view, setView] = useState<View>("list");
   const [showFilters, setShowFilters] = useState(false);
 
-  const countries = f.country ?? profile.targetCountries;
+  // Profile countries that the catalogue does not cover would hide every programme, so they are ignored.
+  const known = new Set(universities.map((u) => u.country));
+  const profileCountries = profile.targetCountries.filter((c) => known.has(c));
+  const countries = f.country ?? profileCountries;
   const active: Filters = { ...f, country: countries };
 
   const all = useMemo<Row[]>(
@@ -126,7 +129,7 @@ export function Catalogue() {
     setF((s) => ({ ...s, [g]: s[g].includes(v) ? s[g].filter((x) => x !== v) : [...s[g], v] }));
   const toggleCountry = (v: string) =>
     setF((s) => {
-      const cur = s.country ?? profile.targetCountries;
+      const cur = s.country ?? profileCountries;
       return { ...s, country: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] };
     });
 
@@ -201,7 +204,7 @@ export function Catalogue() {
             {distinct("country").map((v) => (
               <Option key={v} type="checkbox" name="country" label={v} count={count("country", v)} checked={countries.includes(v)} onChange={() => toggleCountry(v)} />
             ))}
-            {profile.targetCountries.length && f.country === null ? <p className="pt-1 text-xs text-muted">Set from your profile.</p> : null}
+            {profileCountries.length && f.country === null ? <p className="pt-1 text-xs text-muted">Set from your profile.</p> : null}
           </FilterGroup>
           {checkboxGroup("University", "university")}
           {checkboxGroup("Field of study", "field")}
@@ -236,13 +239,20 @@ export function Catalogue() {
               Try another degree level or country, or clear the search.
             </EmptyState>
           ) : (
+            <div className="space-y-8">
+            {(["bachelor", "master", "phd"] as const).map((level) => {
+              const group = rows.filter((r) => r.p.level === level);
+              if (group.length === 0) return null;
+              return (
+            <section key={level} aria-labelledby={`level-${level}`}>
+            <h2 id={`level-${level}`} className="mb-3 text-lg font-semibold">{LEVEL_LABEL[level]} programmes <span className="text-sm font-normal text-muted">{group.length}</span></h2>
             <ul className={view === "grid" ? "stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3" : "stagger space-y-3"}>
-              {rows.map(({ p, uni, verified, total, dStatus, match }) => (
+              {group.map(({ p, uni, verified, total, dStatus, match }) => (
                 <li key={p.slug}>
                   <Link href={`/programs/${p.slug}`} className="lift flex h-full flex-col rounded-[20px] border border-line bg-surface p-5 shadow-[var(--shadow)] hover:border-primary">
                     <div className={`flex flex-wrap items-start justify-between gap-3 ${view === "grid" ? "flex-col" : ""}`}>
                       <div>
-                        <h2 className="text-lg font-semibold">{p.name}</h2>
+                        <h3 className="text-lg font-semibold">{p.name}</h3>
                         <p className="text-sm text-muted">{uni.name} · {[uni.city, uni.country].filter(Boolean).join(", ")}</p>
                       </div>
                       <div className="flex flex-wrap gap-2"><Tag>{LEVEL_LABEL[p.level]}</Tag><Tag>{p.field}</Tag><Tag>{p.format}</Tag>{match ? <Tag>Matches your preferences</Tag> : null}</div>
@@ -265,6 +275,10 @@ export function Catalogue() {
                 </li>
               ))}
             </ul>
+            </section>
+              );
+            })}
+            </div>
           )}
         </section>
       </div>
