@@ -61,16 +61,27 @@ export function InstitutionView({ id }: { id: string }) {
             Pathly has no verified requirements for this university yet. Check its official website.
           </EmptyState>
         ) : (
-          <ul className="space-y-3">
-            {programs.map((p) => (
-              <li key={p.slug}>
-                <Link href={`/programs/${p.slug}`} className="lift flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-line bg-surface p-4 shadow-[var(--shadow)] hover:border-primary">
-                  <span className="font-semibold">{p.name}</span>
-                  <span className="flex flex-wrap gap-2"><Tag>{LEVEL_LABEL[p.level]}</Tag><Tag>{p.field}</Tag><Tag>{p.format}</Tag></span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="space-y-5">
+            {(["bachelor", "master", "phd"] as const).map((level) => {
+              const group = programs.filter((p) => p.level === level);
+              if (group.length === 0) return null;
+              return (
+                <div key={level}>
+                  <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">{LEVEL_LABEL[level]}</h3>
+                  <ul className="space-y-3">
+                    {group.map((p) => (
+                      <li key={p.slug}>
+                        <Link href={`/programs/${p.slug}`} className="lift flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-line bg-surface p-4 shadow-[var(--shadow)] hover:border-primary">
+                          <span className="font-semibold">{p.name}</span>
+                          <span className="flex flex-wrap gap-2"><Tag>{p.field}</Tag><Tag>{p.format}</Tag></span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
         )}
       </section>
 
