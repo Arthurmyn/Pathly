@@ -61,7 +61,7 @@
  },
  {
   "id": "P03",
-  "universityId": "harvard-university",
+  "universityId": "harvard-university-seas",
   "listNo": 168,
   "cells": {
    "ID": "P03",
@@ -151,7 +151,7 @@
  },
  {
   "id": "P06",
-  "universityId": "new-york-university",
+  "universityId": "new-york-university-courant",
   "listNo": 172,
   "cells": {
    "ID": "P06",
@@ -541,11 +541,11 @@
  },
  {
   "id": "P19",
-  "universityId": "university-of-oxford",
+  "universityId": "university-of-oxford-graduate",
   "listNo": 50,
   "cells": {
    "ID": "P19",
-   "University": "University of Oxford",
+   "University": "University of Oxford (graduate)",
    "Country": "UK",
    "Programme": "DPhil Computer Science",
    "Degree": "PhD (DPhil)",
@@ -571,11 +571,11 @@
  },
  {
   "id": "P20",
-  "universityId": "university-of-oxford",
+  "universityId": "university-of-oxford-undergraduate",
   "listNo": 50,
   "cells": {
    "ID": "P20",
-   "University": "University of Oxford",
+   "University": "University of Oxford (undergraduate)",
    "Country": "UK",
    "Programme": "BA Computer Science (UCAS G400; 4-year MCompSci option)",
    "Degree": "Bachelor's",

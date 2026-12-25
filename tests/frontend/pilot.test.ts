@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { programs, requirements } from "@/lib/catalogue";
+import { programs, requirements, universities } from "@/lib/catalogue";
 import pilot from "@/lib/data/pilot-programmes.json";
 import template from "@/lib/data/programme-template.json";
 
@@ -11,6 +11,12 @@ describe("pilot programmes (DIP-53)", () => {
     for (const level of ["bachelor", "master", "phd"] as const) {
       expect(programs.filter((p) => p.level === level).length, level).toBeGreaterThan(0);
     }
+  });
+
+  it("shows 20 institutions, each with a website", () => {
+    expect(universities).toHaveLength(20);
+    for (const u of universities) expect(u.websiteUrl, u.id).toMatch(/^https:\/\/[^/]+\.[^/]+$/);
+    for (const p of programs) expect(p.officialUrl, p.slug).toMatch(/^https:\/\//);
   });
 
   it("holds one record for every item the template expects for the level", () => {

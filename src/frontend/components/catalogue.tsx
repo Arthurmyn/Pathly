@@ -243,7 +243,7 @@ export function Catalogue() {
                     <div className={`flex flex-wrap items-start justify-between gap-3 ${view === "grid" ? "flex-col" : ""}`}>
                       <div>
                         <h2 className="text-lg font-semibold">{p.name}</h2>
-                        <p className="text-sm text-muted">{uni.name} · {uni.city}, {uni.country}</p>
+                        <p className="text-sm text-muted">{uni.name} · {[uni.city, uni.country].filter(Boolean).join(", ")}</p>
                       </div>
                       <div className="flex flex-wrap gap-2"><Tag>{LEVEL_LABEL[p.level]}</Tag><Tag>{p.field}</Tag><Tag>{p.format}</Tag>{match ? <Tag>Matches your preferences</Tag> : null}</div>
                     </div>

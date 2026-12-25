@@ -27,7 +27,7 @@ export const institutions: Institution[] = universities.map((u) => ({
   nameRu: null,
   country: u.country,
   city: u.city || null,
-  websiteUrl: null,
+  websiteUrl: u.websiteUrl ?? null,
   listNo: listNo.get(u.id) ?? null,
 }));
 

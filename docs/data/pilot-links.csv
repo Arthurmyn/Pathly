@@ -1,0 +1,21 @@
+ID,University,Country,Level,Programme,Bolashak list no. (2024-2026),University website,Programme page
+P01,Stanford University,USA,Master,MS Computer Science,180,https://www.stanford.edu,https://www.cs.stanford.edu/admissions/graduate-application-checklists
+P02,MIT,USA,PhD,PhD EECS,214,https://www.mit.edu,https://oge.mit.edu/programs/electrical-engineering-and-computer-science/
+P03,Harvard University (SEAS),USA,Master,SM Data Science,168,https://www.harvard.edu,https://seas.harvard.edu/masters-data-science/how-apply
+P04,UC Berkeley,USA,Master,MEng Electrical Engineering and Computer Sciences,184,https://www.berkeley.edu,https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/
+P05,Columbia University,USA,Master,MS Computer Science,160,https://www.columbia.edu,https://www.cs.columbia.edu/education/ms/appfaq/
+P06,New York University (Courant),USA,Master,MS Computer Science,172,https://www.nyu.edu,https://cs.nyu.edu/home/master/prospective_faq.html
+P07,Carnegie Mellon University,USA,Master,MS Computer Science (MSCS),158,https://www.cmu.edu,https://csd.cmu.edu/academics/masters/admissions
+P08,Georgia Institute of Technology,USA,Bachelor,BS Computer Science,167,https://www.gatech.edu,https://admission.gatech.edu/international/first-year
+P09,Cornell University,USA,Master,MEng Computer Science,161,https://www.cornell.edu,https://www.cs.cornell.edu/master-engineering-computer-science/apply
+P10,Princeton University,USA,PhD,PhD Computer Science,176,https://www.princeton.edu,https://cs.princeton.edu/grad/faq
+P11,Yale University,USA,PhD,PhD Computer Science,212,https://www.yale.edu,https://gsas.yale.edu/programs-of-study/computer-science
+P12,Johns Hopkins University,USA,Master,MSE Computer Science,170,https://www.jhu.edu,https://www.cs.jhu.edu/academic-programs/graduate-studies/masters-computer-science/
+P13,Purdue University,USA,Bachelor,BS Computer Science,177,https://www.purdue.edu,https://www.cs.purdue.edu/future-students/admissions.html
+P14,University of Edinburgh,UK,Bachelor,BSc (Hons) Computer Science,43,https://www.ed.ac.uk,https://study.ed.ac.uk/programmes/undergraduate/2027/57-computer-science
+P15,Duke University,USA,PhD,PhD Computer Science,162,https://www.duke.edu,https://cs.duke.edu/graduate/faq
+P16,University of Toronto,Canada,Bachelor,BSc Computer Science,104,https://www.utoronto.ca,https://www.artsci.utoronto.ca/node/3838
+P17,University of Cambridge,UK,Bachelor,BA (Hons) Computer Science,41,https://www.cam.ac.uk,https://www.undergraduate.study.cam.ac.uk/courses/computer-science-ba-hons-meng
+P18,Imperial College London,UK,PhD,PhD Computing,30,https://www.imperial.ac.uk,https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/
+P19,University of Oxford,UK,PhD,DPhil Computer Science,50,https://www.ox.ac.uk,https://www.ox.ac.uk/admissions/graduate/courses/dphil-computer-science
+P20,University of Oxford,UK,Bachelor,BA Computer Science,50,https://www.ox.ac.uk,https://www.ox.ac.uk/admissions/undergraduate/courses/course-listing/computer-science
