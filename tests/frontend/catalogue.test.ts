@@ -23,7 +23,8 @@ describe("website catalogue", () => {
     for (const r of requirements) expect(slugs.has(r.programSlug), r.id).toBe(true);
   });
 
-  it("lists institutions only from the Bolashak list or the loaded catalogue", () => {
-    for (const i of institutions) expect(["bolashak", "catalogue"]).toContain(i.origin);
+  it("lists institutions only from the loaded catalogue", () => {
+    const ids = new Set(universities.map((u) => u.id));
+    for (const i of institutions) expect(ids.has(i.id), i.id).toBe(true);
   });
 });
