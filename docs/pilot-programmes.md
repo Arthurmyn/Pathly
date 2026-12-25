@@ -54,3 +54,7 @@ Every sheet row is "Partially verified", and many cells are free text or come fr
 - No Kazakhstan programme (see above).
 - Oxford appears twice (Bachelor and DPhil), as the sheet notes; it is two institution records, undergraduate and graduate.
 - Verification dates in the sheet are "25 дек. 2026" and are not copied into records until a value is confirmed.
+
+## Official values (DIP-54)
+
+The values entered from official pages, their quotes and snapshots are described in [official-sources.md](official-sources.md). The statements above that every requirement and deadline is Missing describe the DIP-53 import; after DIP-54 the records that an official page states are `unverified` with a Tier 1 source.

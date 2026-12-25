@@ -22,6 +22,7 @@ export function SourceChip({ source, date, dateLabel = "Verified", plain = false
       </a>
       <span>Tier {source.tier}</span>
       {date ? <span>{dateLabel} {formatDate(date)}</span> : <span>not verified</span>}
+      {source.retrievedAt ? <span>retrieved {formatDate(source.retrievedAt)}{source.snapshot ? ", page archived" : ", page not archived"}</span> : null}
     </span>
   );
 }

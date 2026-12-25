@@ -155,11 +155,76 @@
    "deadline": {
     "label": "Application deadline",
     "date": null,
-    "source": null,
+    "source": {
+     "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
+     "title": "Stanford University official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": "docs/snapshots/P01/main.html.gz"
+    },
     "status": "missing",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "Not stated on the checked official page."
+   },
+   "facts": [
+    {
+     "key": "application_fee",
+     "label": "Application fee",
+     "text": "USD 125",
+     "quote": "The application fee of $125 is to be paid in the online application with a credit card.",
+     "status": "unverified",
+     "source": {
+      "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
+      "title": "Stanford University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P01/main.html.gz"
+     }
+    },
+    {
+     "key": "exam_policy",
+     "label": "GRE",
+     "text": "Not required for PhD or MS applicants",
+     "quote": "GRE . These are not required for PhD or MS applicants.",
+     "status": "unverified",
+     "source": {
+      "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
+      "title": "Stanford University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P01/main.html.gz"
+     }
+    },
+    {
+     "key": "language_policy",
+     "label": "English test",
+     "text": "TOEFL or IELTS accepted as proof of English; no minimum score on this page",
+     "quote": "Stanford University accepts TOEFL/IELTS scores to prove English proficiency.",
+     "status": "unverified",
+     "source": {
+      "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
+      "title": "Stanford University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P01/main.html.gz"
+     }
+    },
+    {
+     "key": "documents",
+     "label": "Application documents",
+     "text": "Statement of purpose, letters of recommendation, resume, supplemental form, unofficial transcripts, TOEFL/IELTS (if not exempt)",
+     "quote": "Statement of purpose . Your statement of purpose should be concise, focused, and well written.",
+     "status": "unverified",
+     "source": {
+      "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
+      "title": "Stanford University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P01/main.html.gz"
+     }
+    }
+   ]
   },
   {
    "slug": "p02-mit-phd-eecs",
@@ -174,11 +239,19 @@
    "deadline": {
     "label": "Application deadline",
     "date": null,
-    "source": null,
+    "source": {
+     "url": "https://oge.mit.edu/programs/electrical-engineering-and-computer-science/",
+     "title": "MIT official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": null
+    },
     "status": "missing",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
+   },
+   "facts": []
   },
   {
    "slug": "p03-harvard-university-seas-sm-data-science",
@@ -192,12 +265,92 @@
    "summary": "3 semesters (1.5 years). Credits: 48 credits (12 courses).",
    "deadline": {
     "label": "Application deadline",
-    "date": null,
-    "source": null,
-    "status": "missing",
+    "date": "2026-12-01",
+    "source": {
+     "url": "https://seas.harvard.edu/masters-data-science/how-apply",
+     "title": "Harvard University (SEAS) official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": "docs/snapshots/P03/main.html.gz"
+    },
+    "status": "unverified",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "December 1, 2026 (Fall 2027 intake; SEAS accepts no late applications)",
+    "quote": "the deadline for that application is December 1, 2026."
+   },
+   "facts": [
+    {
+     "key": "exam_policy",
+     "label": "GRE",
+     "text": "General and Subject GRE scores are optional",
+     "quote": "General GRE and Subject GRE scores are optional .",
+     "status": "unverified",
+     "source": {
+      "url": "https://seas.harvard.edu/masters-data-science/how-apply",
+      "title": "Harvard University (SEAS) official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P03/main.html.gz"
+     }
+    },
+    {
+     "key": "gpa_policy",
+     "label": "GPA",
+     "text": "No minimum GPA",
+     "quote": "We do not have a minimum GPA requirement.",
+     "status": "unverified",
+     "source": {
+      "url": "https://seas.harvard.edu/masters-data-science/how-apply",
+      "title": "Harvard University (SEAS) official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P03/main.html.gz"
+     }
+    },
+    {
+     "key": "language_policy",
+     "label": "English test",
+     "text": "TOEFL required if native language is not English and no degree from an English-medium institution; IELTS accepted by SEAS; minimum score not on this page",
+     "quote": "The Test of English as a Foreign Language (TOEFL) is required from all applicants whose native language is not English",
+     "status": "unverified",
+     "source": {
+      "url": "https://seas.harvard.edu/masters-data-science/how-apply",
+      "title": "Harvard University (SEAS) official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P03/main.html.gz"
+     }
+    },
+    {
+     "key": "application_fee",
+     "label": "Application fee",
+     "text": "Amount not stated on this page; fee waivers are available",
+     "quote": "Application Fee Waivers are available; eligibility is determined by completing a series of questions",
+     "status": "unverified",
+     "source": {
+      "url": "https://seas.harvard.edu/masters-data-science/how-apply",
+      "title": "Harvard University (SEAS) official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P03/main.html.gz"
+     }
+    },
+    {
+     "key": "documents",
+     "label": "Application documents",
+     "text": "Transcripts, letters of recommendation (Interfolio not accepted), statement of purpose (about 1,000 words), English test",
+     "quote": "Please keep the statement to about 1,000 words.",
+     "status": "unverified",
+     "source": {
+      "url": "https://seas.harvard.edu/masters-data-science/how-apply",
+      "title": "Harvard University (SEAS) official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P03/main.html.gz"
+     }
+    }
+   ]
   },
   {
    "slug": "p04-uc-berkeley-meng-electrical-engineering-and-computer",
@@ -212,12 +365,20 @@
    "deadline": {
     "label": "Application deadline",
     "date": null,
-    "source": null,
+    "source": {
+     "url": "https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/",
+     "title": "UC Berkeley official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": null
+    },
     "status": "conflict",
     "verifiedAt": null,
     "validUntil": null,
-    "conflictNote": "Conflict for Fall 2026 cycle: 7 Jan 2026 (Fung) vs 14 Jan 2026 (EECS). Fall 2027 date not published"
-   }
+    "conflictNote": "Conflict for Fall 2026 cycle: 7 Jan 2026 (Fung) vs 14 Jan 2026 (EECS). Fall 2027 date not published",
+    "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
+   },
+   "facts": []
   },
   {
    "slug": "p05-columbia-university-ms-computer-science",
@@ -232,11 +393,35 @@
    "deadline": {
     "label": "Application deadline",
     "date": null,
-    "source": null,
-    "status": "missing",
+    "source": {
+     "url": "https://www.cs.columbia.edu/education/ms/appfaq/",
+     "title": "Columbia University official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": "docs/snapshots/P05/main.html.gz"
+    },
+    "status": "unverified",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "Fall: 1st priority January 15, 2nd final February 15; Spring: October 15 (year not stated on the page)",
+    "quote": "Fall 1st priority deadline: January 15 Fall 2nd final deadline: February 15 We strongly encourage all applicants to meet the 1st deadline. Spring deadline: October 15th"
+   },
+   "facts": [
+    {
+     "key": "language_policy",
+     "label": "English test",
+     "text": "GRE and TOEFL are sent to the university (institution code 2111); minimum scores are on the Engineering school page",
+     "quote": "Please have your official GRE and TOEFL scores sent to us directly by ETS , using the Columbia University institutional code 2111.",
+     "status": "unverified",
+     "source": {
+      "url": "https://www.cs.columbia.edu/education/ms/appfaq/",
+      "title": "Columbia University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P05/main.html.gz"
+     }
+    }
+   ]
   },
   {
    "slug": "p06-new-york-university-courant-ms-computer-science",
@@ -251,11 +436,34 @@
    "deadline": {
     "label": "Application deadline",
     "date": null,
-    "source": null,
+    "source": {
+     "url": "https://cs.nyu.edu/home/master/prospective_faq.html",
+     "title": "New York University (Courant) official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": "docs/snapshots/P06/main.html.gz"
+    },
     "status": "missing",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "Not stated on the checked official page."
+   },
+   "facts": [
+    {
+     "key": "exam_policy",
+     "label": "GRE",
+     "text": "Recommended but not required for the three MS programmes",
+     "quote": "GRE scores are recommended but not required for all three MS programs.",
+     "status": "unverified",
+     "source": {
+      "url": "https://cs.nyu.edu/home/master/prospective_faq.html",
+      "title": "New York University (Courant) official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P06/main.html.gz"
+     }
+    }
+   ]
   },
   {
    "slug": "p07-carnegie-mellon-university-ms-computer-science-mscs",
@@ -269,12 +477,64 @@
    "summary": "Not found. Credits: Not found.",
    "deadline": {
     "label": "Application deadline",
-    "date": null,
-    "source": null,
-    "status": "missing",
+    "date": "2026-12-09",
+    "source": {
+     "url": "https://csd.cmu.edu/academics/masters/admissions",
+     "title": "Carnegie Mellon University official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": "docs/snapshots/P07/main.html.gz"
+    },
+    "status": "unverified",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "The 2026 application closed December 9, 2026; it reopens in fall 2027 for entry fall 2028 (date not yet published)",
+    "quote": "The GSCS Graduate Programs Application closed December 9, 2026 (3 p.m. EST). The application will reopen in fall 2027 for entry fall 2028"
+   },
+   "facts": [
+    {
+     "key": "application_fee",
+     "label": "Application fee",
+     "text": "USD 80 per programme by the early deadline; USD 100 per programme after November 18, 2026",
+     "quote": "Early application deadline fee per program - $80 per program Application fee after November 18, 2026 , per program - $100 per program",
+     "status": "unverified",
+     "source": {
+      "url": "https://csd.cmu.edu/academics/masters/admissions",
+      "title": "Carnegie Mellon University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P07/main.html.gz"
+     }
+    },
+    {
+     "key": "exam_policy",
+     "label": "GRE",
+     "text": "Strongly recommended for MSCS; waived for some Carnegie Mellon graduates",
+     "quote": "The GRE is strongly recommended in order to apply to the MSCS program",
+     "status": "unverified",
+     "source": {
+      "url": "https://csd.cmu.edu/academics/masters/admissions",
+      "title": "Carnegie Mellon University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P07/main.html.gz"
+     }
+    },
+    {
+     "key": "language_policy",
+     "label": "English test",
+     "text": "TOEFL (preferred), IELTS or Duolingo for non-native speakers on F-1 or J-1 visas; no minimum on this page",
+     "quote": "we are required to formally evaluate your English proficiency via one of these standardized tests: TOEFL (preferred) IELTS Duolingo",
+     "status": "unverified",
+     "source": {
+      "url": "https://csd.cmu.edu/academics/masters/admissions",
+      "title": "Carnegie Mellon University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P07/main.html.gz"
+     }
+    }
+   ]
   },
   {
    "slug": "p08-georgia-institute-of-technology-bs-computer-science-college-of-computing",
@@ -289,11 +549,19 @@
    "deadline": {
     "label": "Application deadline",
     "date": null,
-    "source": null,
+    "source": {
+     "url": "https://admission.gatech.edu/international/first-year",
+     "title": "Georgia Institute of Technology official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": "docs/snapshots/P08/main.html.gz"
+    },
     "status": "missing",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "Not stated on the checked official page."
+   },
+   "facts": []
   },
   {
    "slug": "p09-cornell-university-meng-computer-science",
@@ -308,11 +576,20 @@
    "deadline": {
     "label": "Application deadline",
     "date": null,
-    "source": null,
-    "status": "missing",
+    "source": {
+     "url": "https://www.cs.cornell.edu/master-engineering-computer-science/apply",
+     "title": "Cornell University official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": "docs/snapshots/P09/main.html.gz"
+    },
+    "status": "unverified",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "Fall: February 1; Spring: October 1 (year not stated on the page)",
+    "quote": "Fall Admissions Deadline: February 1 Spring Admissions Deadline: October 1"
+   },
+   "facts": []
   },
   {
    "slug": "p10-princeton-university-phd-computer-science-graduate-school",
@@ -326,12 +603,50 @@
    "summary": "Missing. Credits: Missing.",
    "deadline": {
     "label": "Application deadline",
-    "date": null,
-    "source": null,
-    "status": "missing",
+    "date": "2025-12-15",
+    "source": {
+     "url": "https://cs.princeton.edu/grad/faq",
+     "title": "Princeton University official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": "docs/snapshots/P10/main.html.gz"
+    },
+    "status": "stale",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "December 15, 2025 for fall 2026 entry; the page does not give the fall 2027 date",
+    "quote": "For fall 2026, the application deadline is December 15, 2025 ."
+   },
+   "facts": [
+    {
+     "key": "application_fee",
+     "label": "Application fee",
+     "text": "Amount not stated on this page; fee waivers are available",
+     "quote": "Can the application fee be waived?",
+     "status": "unverified",
+     "source": {
+      "url": "https://cs.princeton.edu/grad/faq",
+      "title": "Princeton University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P10/main.html.gz"
+     }
+    },
+    {
+     "key": "documents",
+     "label": "Application documents",
+     "text": "Transcripts, TOEFL or IELTS (international students only), three letters of recommendation, personal statement",
+     "quote": "We require transcripts, TOEFL or IELTS (international students only), and three letters of recommendation.",
+     "status": "unverified",
+     "source": {
+      "url": "https://cs.princeton.edu/grad/faq",
+      "title": "Princeton University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P10/main.html.gz"
+     }
+    }
+   ]
   },
   {
    "slug": "p11-yale-university-phd-computer-science-graduate-school-of",
@@ -346,11 +661,63 @@
    "deadline": {
     "label": "Application deadline",
     "date": null,
-    "source": null,
-    "status": "missing",
+    "source": {
+     "url": "https://gsas.yale.edu/programs-of-study/computer-science",
+     "title": "Yale University official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": "docs/snapshots/P11/main.html.gz"
+    },
+    "status": "unverified",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "PhD: December 15; MS: January 2, 11:59pm ET (year not stated on the page)",
+    "quote": "Application Deadline PhD - December 15 MS - January 2 11:59pm ET"
+   },
+   "facts": [
+    {
+     "key": "exam_policy",
+     "label": "GRE",
+     "text": "Not accepted for the PhD (required for the MS)",
+     "quote": "PhD - GRE is not accepted. MS - GRE is required.",
+     "status": "unverified",
+     "source": {
+      "url": "https://gsas.yale.edu/programs-of-study/computer-science",
+      "title": "Yale University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P11/main.html.gz"
+     }
+    },
+    {
+     "key": "language_policy",
+     "label": "English test",
+     "text": "TOEFL iBT or IELTS Academic required of most applicants whose native language is not English; no minimum on this page",
+     "quote": "TOEFL iBT or IELTS Academic is required of most applicants whose native language is not English.",
+     "status": "unverified",
+     "source": {
+      "url": "https://gsas.yale.edu/programs-of-study/computer-science",
+      "title": "Yale University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P11/main.html.gz"
+     }
+    },
+    {
+     "key": "tuition",
+     "label": "Tuition and funding",
+     "text": "PhD students receive a twelve-month stipend and a fellowship that covers the full cost of tuition and healthcare",
+     "quote": "a fellowship that covers the full cost of tuition and student healthcare",
+     "status": "unverified",
+     "source": {
+      "url": "https://gsas.yale.edu/programs-of-study/computer-science",
+      "title": "Yale University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P11/main.html.gz"
+     }
+    }
+   ]
   },
   {
    "slug": "p12-johns-hopkins-university-mse-computer-science",
@@ -364,12 +731,64 @@
    "summary": "3 semesters on average. Credits: Not found.",
    "deadline": {
     "label": "Application deadline",
-    "date": null,
-    "source": null,
-    "status": "missing",
+    "date": "2027-02-15",
+    "source": {
+     "url": "https://www.cs.jhu.edu/academic-programs/graduate-studies/masters-computer-science/",
+     "title": "Johns Hopkins University official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": "docs/snapshots/P12/main.html.gz"
+    },
+    "status": "unverified",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "February 15 for fall 2027 admission (October 1 for spring 2027)",
+    "quote": "Application deadlines October 1 for spring 2027 admission February 15 for fall 2027 admission"
+   },
+   "facts": [
+    {
+     "key": "application_fee",
+     "label": "Application fee",
+     "text": "No application fee",
+     "quote": "No GRE required, and no application fee.",
+     "status": "unverified",
+     "source": {
+      "url": "https://www.cs.jhu.edu/academic-programs/graduate-studies/masters-computer-science/",
+      "title": "Johns Hopkins University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P12/main.html.gz"
+     }
+    },
+    {
+     "key": "exam_policy",
+     "label": "GRE",
+     "text": "Not required",
+     "quote": "No application fee or GRE required.",
+     "status": "unverified",
+     "source": {
+      "url": "https://www.cs.jhu.edu/academic-programs/graduate-studies/masters-computer-science/",
+      "title": "Johns Hopkins University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P12/main.html.gz"
+     }
+    },
+    {
+     "key": "tuition",
+     "label": "Tuition",
+     "text": "USD 68,670 per year (USD 34,335 per semester)",
+     "quote": "Tuition $68,670 annually / $34,335 per semester",
+     "status": "unverified",
+     "source": {
+      "url": "https://www.cs.jhu.edu/academic-programs/graduate-studies/masters-computer-science/",
+      "title": "Johns Hopkins University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P12/main.html.gz"
+     }
+    }
+   ]
   },
   {
    "slug": "p13-purdue-university-bs-computer-science",
@@ -384,11 +803,20 @@
    "deadline": {
     "label": "Application deadline",
     "date": null,
-    "source": null,
-    "status": "missing",
+    "source": {
+     "url": "https://www.cs.purdue.edu/future-students/admissions.html",
+     "title": "Purdue University official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": "docs/snapshots/P13/main.html.gz"
+    },
+    "status": "unverified",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "Priority deadline November 1 (year not stated; page last updated June 25, 2025)",
+    "quote": "The priority deadline for Computer Science is November 1."
+   },
+   "facts": []
   },
   {
    "slug": "p14-university-of-edinburgh-bsc-hons-computer-science-ucas-g400",
@@ -403,11 +831,19 @@
    "deadline": {
     "label": "Application deadline",
     "date": null,
-    "source": null,
+    "source": {
+     "url": "https://study.ed.ac.uk/programmes/undergraduate/2027/57-computer-science",
+     "title": "University of Edinburgh official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": "docs/snapshots/P14/main.html.gz"
+    },
     "status": "missing",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "Not stated on the checked official page."
+   },
+   "facts": []
   },
   {
    "slug": "p15-duke-university-phd-computer-science-graduate-school",
@@ -422,11 +858,48 @@
    "deadline": {
     "label": "Application deadline",
     "date": null,
-    "source": null,
+    "source": {
+     "url": "https://cs.duke.edu/graduate/faq",
+     "title": "Duke University official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": "docs/snapshots/P15/main.html.gz"
+    },
     "status": "missing",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "Not stated on the checked official page."
+   },
+   "facts": [
+    {
+     "key": "exam_policy",
+     "label": "GRE",
+     "text": "Optional for the PhD (required for the Master's)",
+     "quote": "GRE scores are optional for admission to the PhD program",
+     "status": "unverified",
+     "source": {
+      "url": "https://cs.duke.edu/graduate/faq",
+      "title": "Duke University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P15/main.html.gz"
+     }
+    },
+    {
+     "key": "language_policy",
+     "label": "English test",
+     "text": "A strong TOEFL or IELTS score is one of the factors; no minimum on this page",
+     "quote": "a strong TOEFL or IELTS score",
+     "status": "unverified",
+     "source": {
+      "url": "https://cs.duke.edu/graduate/faq",
+      "title": "Duke University official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P15/main.html.gz"
+     }
+    }
+   ]
   },
   {
    "slug": "p16-university-of-toronto-bsc-computer-science-faculty-of-arts-and",
@@ -441,11 +914,19 @@
    "deadline": {
     "label": "Application deadline",
     "date": null,
-    "source": null,
+    "source": {
+     "url": "https://www.artsci.utoronto.ca/node/3838",
+     "title": "University of Toronto official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": null
+    },
     "status": "missing",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
+   },
+   "facts": []
   },
   {
    "slug": "p17-university-of-cambridge-ba-hons-computer-science-tripos-ucas-g40",
@@ -460,11 +941,19 @@
    "deadline": {
     "label": "Application deadline",
     "date": null,
-    "source": null,
+    "source": {
+     "url": "https://www.undergraduate.study.cam.ac.uk/courses/computer-science-ba-hons-meng",
+     "title": "University of Cambridge official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": "docs/snapshots/P17/main.html.gz"
+    },
     "status": "missing",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "Not stated on the checked official page."
+   },
+   "facts": []
   },
   {
    "slug": "p18-imperial-college-london-phd-computing-computing-research",
@@ -478,12 +967,50 @@
    "summary": "3 years full-time (aggregator). Credits: N/A (research degree).",
    "deadline": {
     "label": "Application deadline",
-    "date": null,
-    "source": null,
-    "status": "missing",
+    "date": "2027-02-01",
+    "source": {
+     "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/",
+     "title": "Imperial College London official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": "docs/snapshots/P18/main.html.gz"
+    },
+    "status": "unverified",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "Deadlines for April/October 2027 entry: 1 October 2026, 1 December 2026, 1 February 2027, 1 April 2027; applications can be made at any time",
+    "quote": "Application deadline (April 2027/October 2027 entry) Notification of acceptance and funding 1 October 2026 15 February 2027 1 December 2026 15 April 2027 1 February 2027 15 June 2027 1 April 2027 15 July 2027"
+   },
+   "facts": [
+    {
+     "key": "application_fee",
+     "label": "Application fee",
+     "text": "No application fee at present",
+     "quote": "There is at present no application fee.",
+     "status": "unverified",
+     "source": {
+      "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/",
+      "title": "Imperial College London official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P18/main.html.gz"
+     }
+    },
+    {
+     "key": "tuition",
+     "label": "Funding",
+     "text": "More than 80% of PhD students receive funding; fee not stated on this page",
+     "quote": "More than 80% of our PhD students receive funding.",
+     "status": "unverified",
+     "source": {
+      "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/",
+      "title": "Imperial College London official programme page",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P18/main.html.gz"
+     }
+    }
+   ]
   },
   {
    "slug": "p19-university-of-oxford-graduate-dphil-computer-science",
@@ -498,11 +1025,19 @@
    "deadline": {
     "label": "Application deadline",
     "date": null,
-    "source": null,
+    "source": {
+     "url": "https://www.ox.ac.uk/admissions/graduate/courses/dphil-computer-science",
+     "title": "University of Oxford (graduate) official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": null
+    },
     "status": "missing",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
+   },
+   "facts": []
   },
   {
    "slug": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco",
@@ -517,11 +1052,19 @@
    "deadline": {
     "label": "Application deadline",
     "date": null,
-    "source": null,
+    "source": {
+     "url": "https://www.ox.ac.uk/admissions/undergraduate/courses/course-listing/computer-science",
+     "title": "University of Oxford (undergraduate) official programme page",
+     "tier": 1,
+     "retrievedAt": "2026-12-25",
+     "snapshot": null
+    },
     "status": "missing",
     "verifiedAt": null,
-    "validUntil": null
-   }
+    "validUntil": null,
+    "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
+   },
+   "facts": []
   }
  ],
  "requirements": [
@@ -532,10 +1075,17 @@
    "label": "Bachelor's degree",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
+    "title": "Stanford University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P01/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p01-stanford-university-ms-computer-science-2",
@@ -544,11 +1094,18 @@
    "label": "Minimum GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
+    "title": "Stanford University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P01/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p01-stanford-university-ms-computer-science-3",
@@ -557,11 +1114,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
+    "title": "Stanford University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P01/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "TOEFL or IELTS accepted as proof of English; no minimum score on this page"
   },
   {
    "id": "p01-stanford-university-ms-computer-science-4",
@@ -570,11 +1134,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
+    "title": "Stanford University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P01/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "TOEFL or IELTS accepted as proof of English; no minimum score on this page"
   },
   {
    "id": "p01-stanford-university-ms-computer-science-5",
@@ -583,10 +1154,17 @@
    "label": "GRE or other entrance exam",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
+    "title": "Stanford University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P01/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not required for PhD or MS applicants"
   },
   {
    "id": "p01-stanford-university-ms-computer-science-6",
@@ -595,10 +1173,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
+    "title": "Stanford University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P01/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Statement of purpose, letters of recommendation, resume, supplemental form, unofficial transcripts, TOEFL/IELTS (if not exempt)"
   },
   {
    "id": "p02-mit-phd-eecs-1",
@@ -607,10 +1192,17 @@
    "label": "Bachelor's or Master's degree",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://oge.mit.edu/programs/electrical-engineering-and-computer-science/",
+    "title": "MIT official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p02-mit-phd-eecs-2",
@@ -619,11 +1211,18 @@
    "label": "Minimum GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://oge.mit.edu/programs/electrical-engineering-and-computer-science/",
+    "title": "MIT official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p02-mit-phd-eecs-3",
@@ -632,11 +1231,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://oge.mit.edu/programs/electrical-engineering-and-computer-science/",
+    "title": "MIT official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p02-mit-phd-eecs-4",
@@ -645,11 +1251,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://oge.mit.edu/programs/electrical-engineering-and-computer-science/",
+    "title": "MIT official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p02-mit-phd-eecs-5",
@@ -658,10 +1271,17 @@
    "label": "GRE or other entrance exam",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://oge.mit.edu/programs/electrical-engineering-and-computer-science/",
+    "title": "MIT official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p02-mit-phd-eecs-6",
@@ -670,11 +1290,18 @@
    "label": "Research experience",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://oge.mit.edu/programs/electrical-engineering-and-computer-science/",
+    "title": "MIT official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "years"
+   "unit": "years",
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p02-mit-phd-eecs-7",
@@ -683,10 +1310,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://oge.mit.edu/programs/electrical-engineering-and-computer-science/",
+    "title": "MIT official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p03-harvard-university-seas-sm-data-science-1",
@@ -695,10 +1329,17 @@
    "label": "Bachelor's degree",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://seas.harvard.edu/masters-data-science/how-apply",
+    "title": "Harvard University (SEAS) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P03/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p03-harvard-university-seas-sm-data-science-2",
@@ -707,11 +1348,18 @@
    "label": "Minimum GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://seas.harvard.edu/masters-data-science/how-apply",
+    "title": "Harvard University (SEAS) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P03/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "No minimum GPA"
   },
   {
    "id": "p03-harvard-university-seas-sm-data-science-3",
@@ -720,11 +1368,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://seas.harvard.edu/masters-data-science/how-apply",
+    "title": "Harvard University (SEAS) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P03/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "TOEFL required if native language is not English and no degree from an English-medium institution; IELTS accepted by SEAS; minimum score not on this page"
   },
   {
    "id": "p03-harvard-university-seas-sm-data-science-4",
@@ -733,11 +1388,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://seas.harvard.edu/masters-data-science/how-apply",
+    "title": "Harvard University (SEAS) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P03/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "TOEFL required if native language is not English and no degree from an English-medium institution; IELTS accepted by SEAS; minimum score not on this page"
   },
   {
    "id": "p03-harvard-university-seas-sm-data-science-5",
@@ -746,10 +1408,17 @@
    "label": "GRE or other entrance exam",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://seas.harvard.edu/masters-data-science/how-apply",
+    "title": "Harvard University (SEAS) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P03/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "General and Subject GRE scores are optional"
   },
   {
    "id": "p03-harvard-university-seas-sm-data-science-6",
@@ -758,10 +1427,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://seas.harvard.edu/masters-data-science/how-apply",
+    "title": "Harvard University (SEAS) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P03/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Transcripts, letters of recommendation (Interfolio not accepted), statement of purpose (about 1,000 words), English test"
   },
   {
    "id": "p04-uc-berkeley-meng-electrical-engineering-and-computer-1",
@@ -770,10 +1446,17 @@
    "label": "Bachelor's degree",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/",
+    "title": "UC Berkeley official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p04-uc-berkeley-meng-electrical-engineering-and-computer-2",
@@ -782,11 +1465,18 @@
    "label": "Minimum GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/",
+    "title": "UC Berkeley official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p04-uc-berkeley-meng-electrical-engineering-and-computer-3",
@@ -795,11 +1485,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/",
+    "title": "UC Berkeley official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p04-uc-berkeley-meng-electrical-engineering-and-computer-4",
@@ -808,11 +1505,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/",
+    "title": "UC Berkeley official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p04-uc-berkeley-meng-electrical-engineering-and-computer-5",
@@ -821,10 +1525,17 @@
    "label": "GRE or other entrance exam",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/",
+    "title": "UC Berkeley official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p04-uc-berkeley-meng-electrical-engineering-and-computer-6",
@@ -833,10 +1544,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/",
+    "title": "UC Berkeley official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p05-columbia-university-ms-computer-science-1",
@@ -845,10 +1563,17 @@
    "label": "Bachelor's degree",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.columbia.edu/education/ms/appfaq/",
+    "title": "Columbia University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P05/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p05-columbia-university-ms-computer-science-2",
@@ -857,11 +1582,18 @@
    "label": "Minimum GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.columbia.edu/education/ms/appfaq/",
+    "title": "Columbia University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P05/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p05-columbia-university-ms-computer-science-3",
@@ -870,11 +1602,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.columbia.edu/education/ms/appfaq/",
+    "title": "Columbia University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P05/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "GRE and TOEFL are sent to the university (institution code 2111); minimum scores are on the Engineering school page"
   },
   {
    "id": "p05-columbia-university-ms-computer-science-4",
@@ -883,11 +1622,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.columbia.edu/education/ms/appfaq/",
+    "title": "Columbia University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P05/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "GRE and TOEFL are sent to the university (institution code 2111); minimum scores are on the Engineering school page"
   },
   {
    "id": "p05-columbia-university-ms-computer-science-5",
@@ -896,10 +1642,17 @@
    "label": "GRE or other entrance exam",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.columbia.edu/education/ms/appfaq/",
+    "title": "Columbia University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P05/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p05-columbia-university-ms-computer-science-6",
@@ -908,10 +1661,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.columbia.edu/education/ms/appfaq/",
+    "title": "Columbia University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P05/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p06-new-york-university-courant-ms-computer-science-1",
@@ -920,10 +1680,17 @@
    "label": "Bachelor's degree",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.nyu.edu/home/master/prospective_faq.html",
+    "title": "New York University (Courant) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P06/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p06-new-york-university-courant-ms-computer-science-2",
@@ -932,37 +1699,60 @@
    "label": "Minimum GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.nyu.edu/home/master/prospective_faq.html",
+    "title": "New York University (Courant) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P06/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p06-new-york-university-courant-ms-computer-science-3",
    "programSlug": "p06-new-york-university-courant-ms-computer-science",
    "kind": "language_min",
    "label": "IELTS minimum",
-   "value": null,
+   "value": 7.0,
    "pathway": "Standard",
-   "source": null,
-   "status": "missing",
+   "source": {
+    "url": "https://cs.nyu.edu/home/master/prospective_faq.html",
+    "title": "New York University (Courant) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P06/main.html.gz"
+   },
+   "status": "unverified",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "IELTS minimum band score 7.0",
+   "quote": "IELTS (if required): minimum band score of 7.0"
   },
   {
    "id": "p06-new-york-university-courant-ms-computer-science-4",
    "programSlug": "p06-new-york-university-courant-ms-computer-science",
    "kind": "language_min",
    "label": "TOEFL iBT minimum",
-   "value": null,
+   "value": 100,
    "pathway": "Standard",
-   "source": null,
-   "status": "missing",
+   "source": {
+    "url": "https://cs.nyu.edu/home/master/prospective_faq.html",
+    "title": "New York University (Courant) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P06/main.html.gz"
+   },
+   "status": "unverified",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "TOEFL iBT above 100 (paper 620, computer 260)",
+   "quote": "TOEFL (if required): above 620 (paper-based), 260 (computer-based), or 100 (iBT)"
   },
   {
    "id": "p06-new-york-university-courant-ms-computer-science-5",
@@ -971,10 +1761,17 @@
    "label": "GRE or other entrance exam",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.nyu.edu/home/master/prospective_faq.html",
+    "title": "New York University (Courant) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P06/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Recommended but not required for the three MS programmes"
   },
   {
    "id": "p06-new-york-university-courant-ms-computer-science-6",
@@ -983,10 +1780,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.nyu.edu/home/master/prospective_faq.html",
+    "title": "New York University (Courant) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P06/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p07-carnegie-mellon-university-ms-computer-science-mscs-1",
@@ -995,10 +1799,17 @@
    "label": "Bachelor's degree",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://csd.cmu.edu/academics/masters/admissions",
+    "title": "Carnegie Mellon University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P07/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p07-carnegie-mellon-university-ms-computer-science-mscs-2",
@@ -1007,11 +1818,18 @@
    "label": "Minimum GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://csd.cmu.edu/academics/masters/admissions",
+    "title": "Carnegie Mellon University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P07/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p07-carnegie-mellon-university-ms-computer-science-mscs-3",
@@ -1020,11 +1838,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://csd.cmu.edu/academics/masters/admissions",
+    "title": "Carnegie Mellon University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P07/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "TOEFL (preferred), IELTS or Duolingo for non-native speakers on F-1 or J-1 visas; no minimum on this page"
   },
   {
    "id": "p07-carnegie-mellon-university-ms-computer-science-mscs-4",
@@ -1033,11 +1858,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://csd.cmu.edu/academics/masters/admissions",
+    "title": "Carnegie Mellon University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P07/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "TOEFL (preferred), IELTS or Duolingo for non-native speakers on F-1 or J-1 visas; no minimum on this page"
   },
   {
    "id": "p07-carnegie-mellon-university-ms-computer-science-mscs-5",
@@ -1046,10 +1878,17 @@
    "label": "GRE or other entrance exam",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://csd.cmu.edu/academics/masters/admissions",
+    "title": "Carnegie Mellon University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P07/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Strongly recommended for MSCS; waived for some Carnegie Mellon graduates"
   },
   {
    "id": "p07-carnegie-mellon-university-ms-computer-science-mscs-6",
@@ -1058,10 +1897,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://csd.cmu.edu/academics/masters/admissions",
+    "title": "Carnegie Mellon University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P07/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p08-georgia-institute-of-technology-bs-computer-science-college-of-computing-1",
@@ -1070,10 +1916,17 @@
    "label": "Secondary education",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://admission.gatech.edu/international/first-year",
+    "title": "Georgia Institute of Technology official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P08/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p08-georgia-institute-of-technology-bs-computer-science-college-of-computing-2",
@@ -1082,11 +1935,18 @@
    "label": "Minimum grades / GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://admission.gatech.edu/international/first-year",
+    "title": "Georgia Institute of Technology official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P08/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p08-georgia-institute-of-technology-bs-computer-science-college-of-computing-3",
@@ -1095,11 +1955,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://admission.gatech.edu/international/first-year",
+    "title": "Georgia Institute of Technology official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P08/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p08-georgia-institute-of-technology-bs-computer-science-college-of-computing-4",
@@ -1108,11 +1975,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://admission.gatech.edu/international/first-year",
+    "title": "Georgia Institute of Technology official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P08/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p08-georgia-institute-of-technology-bs-computer-science-college-of-computing-5",
@@ -1121,10 +1995,17 @@
    "label": "Entrance exam or admissions test",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://admission.gatech.edu/international/first-year",
+    "title": "Georgia Institute of Technology official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P08/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p08-georgia-institute-of-technology-bs-computer-science-college-of-computing-6",
@@ -1133,22 +2014,39 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://admission.gatech.edu/international/first-year",
+    "title": "Georgia Institute of Technology official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P08/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p09-cornell-university-meng-computer-science-1",
    "programSlug": "p09-cornell-university-meng-computer-science",
    "kind": "degree_required",
    "label": "Bachelor's degree",
-   "value": null,
+   "value": [
+    "bachelor"
+   ],
    "pathway": "Standard",
-   "source": null,
-   "status": "missing",
+   "source": {
+    "url": "https://www.cs.cornell.edu/master-engineering-computer-science/apply",
+    "title": "Cornell University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P09/main.html.gz"
+   },
+   "status": "unverified",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Bachelor's degree in computer science or a related technical field (typically suffices)",
+   "quote": "A bachelor's degree (BA / BS / BE) in computer science or a related technical field"
   },
   {
    "id": "p09-cornell-university-meng-computer-science-2",
@@ -1157,11 +2055,18 @@
    "label": "Minimum GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.cornell.edu/master-engineering-computer-science/apply",
+    "title": "Cornell University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P09/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p09-cornell-university-meng-computer-science-3",
@@ -1170,11 +2075,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.cornell.edu/master-engineering-computer-science/apply",
+    "title": "Cornell University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P09/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p09-cornell-university-meng-computer-science-4",
@@ -1183,11 +2095,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.cornell.edu/master-engineering-computer-science/apply",
+    "title": "Cornell University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P09/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p09-cornell-university-meng-computer-science-5",
@@ -1196,10 +2115,17 @@
    "label": "GRE or other entrance exam",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.cornell.edu/master-engineering-computer-science/apply",
+    "title": "Cornell University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P09/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p09-cornell-university-meng-computer-science-6",
@@ -1208,10 +2134,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.cornell.edu/master-engineering-computer-science/apply",
+    "title": "Cornell University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P09/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p10-princeton-university-phd-computer-science-graduate-school-1",
@@ -1220,10 +2153,17 @@
    "label": "Bachelor's or Master's degree",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.princeton.edu/grad/faq",
+    "title": "Princeton University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P10/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p10-princeton-university-phd-computer-science-graduate-school-2",
@@ -1232,11 +2172,18 @@
    "label": "Minimum GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.princeton.edu/grad/faq",
+    "title": "Princeton University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P10/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p10-princeton-university-phd-computer-science-graduate-school-3",
@@ -1245,11 +2192,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.princeton.edu/grad/faq",
+    "title": "Princeton University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P10/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p10-princeton-university-phd-computer-science-graduate-school-4",
@@ -1258,11 +2212,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.princeton.edu/grad/faq",
+    "title": "Princeton University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P10/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p10-princeton-university-phd-computer-science-graduate-school-5",
@@ -1271,10 +2232,17 @@
    "label": "GRE or other entrance exam",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.princeton.edu/grad/faq",
+    "title": "Princeton University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P10/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p10-princeton-university-phd-computer-science-graduate-school-6",
@@ -1283,11 +2251,18 @@
    "label": "Research experience",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.princeton.edu/grad/faq",
+    "title": "Princeton University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P10/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "years"
+   "unit": "years",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p10-princeton-university-phd-computer-science-graduate-school-7",
@@ -1296,10 +2271,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.princeton.edu/grad/faq",
+    "title": "Princeton University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P10/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Transcripts, TOEFL or IELTS (international students only), three letters of recommendation, personal statement"
   },
   {
    "id": "p11-yale-university-phd-computer-science-graduate-school-of-1",
@@ -1308,10 +2290,17 @@
    "label": "Bachelor's or Master's degree",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://gsas.yale.edu/programs-of-study/computer-science",
+    "title": "Yale University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P11/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p11-yale-university-phd-computer-science-graduate-school-of-2",
@@ -1320,11 +2309,18 @@
    "label": "Minimum GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://gsas.yale.edu/programs-of-study/computer-science",
+    "title": "Yale University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P11/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p11-yale-university-phd-computer-science-graduate-school-of-3",
@@ -1333,11 +2329,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://gsas.yale.edu/programs-of-study/computer-science",
+    "title": "Yale University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P11/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "TOEFL iBT or IELTS Academic required of most applicants whose native language is not English; no minimum on this page"
   },
   {
    "id": "p11-yale-university-phd-computer-science-graduate-school-of-4",
@@ -1346,11 +2349,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://gsas.yale.edu/programs-of-study/computer-science",
+    "title": "Yale University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P11/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "TOEFL iBT or IELTS Academic required of most applicants whose native language is not English; no minimum on this page"
   },
   {
    "id": "p11-yale-university-phd-computer-science-graduate-school-of-5",
@@ -1359,10 +2369,17 @@
    "label": "GRE or other entrance exam",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://gsas.yale.edu/programs-of-study/computer-science",
+    "title": "Yale University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P11/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not accepted for the PhD (required for the MS)"
   },
   {
    "id": "p11-yale-university-phd-computer-science-graduate-school-of-6",
@@ -1371,11 +2388,18 @@
    "label": "Research experience",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://gsas.yale.edu/programs-of-study/computer-science",
+    "title": "Yale University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P11/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "years"
+   "unit": "years",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p11-yale-university-phd-computer-science-graduate-school-of-7",
@@ -1384,10 +2408,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://gsas.yale.edu/programs-of-study/computer-science",
+    "title": "Yale University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P11/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p12-johns-hopkins-university-mse-computer-science-1",
@@ -1396,10 +2427,17 @@
    "label": "Bachelor's degree",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.jhu.edu/academic-programs/graduate-studies/masters-computer-science/",
+    "title": "Johns Hopkins University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P12/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p12-johns-hopkins-university-mse-computer-science-2",
@@ -1408,11 +2446,18 @@
    "label": "Minimum GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.jhu.edu/academic-programs/graduate-studies/masters-computer-science/",
+    "title": "Johns Hopkins University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P12/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p12-johns-hopkins-university-mse-computer-science-3",
@@ -1421,11 +2466,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.jhu.edu/academic-programs/graduate-studies/masters-computer-science/",
+    "title": "Johns Hopkins University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P12/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p12-johns-hopkins-university-mse-computer-science-4",
@@ -1434,11 +2486,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.jhu.edu/academic-programs/graduate-studies/masters-computer-science/",
+    "title": "Johns Hopkins University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P12/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p12-johns-hopkins-university-mse-computer-science-5",
@@ -1447,10 +2506,17 @@
    "label": "GRE or other entrance exam",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.jhu.edu/academic-programs/graduate-studies/masters-computer-science/",
+    "title": "Johns Hopkins University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P12/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not required"
   },
   {
    "id": "p12-johns-hopkins-university-mse-computer-science-6",
@@ -1459,10 +2525,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.jhu.edu/academic-programs/graduate-studies/masters-computer-science/",
+    "title": "Johns Hopkins University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P12/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p13-purdue-university-bs-computer-science-1",
@@ -1471,10 +2544,17 @@
    "label": "Secondary education",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.purdue.edu/future-students/admissions.html",
+    "title": "Purdue University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P13/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p13-purdue-university-bs-computer-science-2",
@@ -1483,11 +2563,18 @@
    "label": "Minimum grades / GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.purdue.edu/future-students/admissions.html",
+    "title": "Purdue University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P13/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p13-purdue-university-bs-computer-science-3",
@@ -1496,11 +2583,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.purdue.edu/future-students/admissions.html",
+    "title": "Purdue University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P13/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p13-purdue-university-bs-computer-science-4",
@@ -1509,11 +2603,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.purdue.edu/future-students/admissions.html",
+    "title": "Purdue University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P13/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p13-purdue-university-bs-computer-science-5",
@@ -1522,10 +2623,17 @@
    "label": "Entrance exam or admissions test",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.purdue.edu/future-students/admissions.html",
+    "title": "Purdue University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P13/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p13-purdue-university-bs-computer-science-6",
@@ -1534,10 +2642,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.cs.purdue.edu/future-students/admissions.html",
+    "title": "Purdue University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P13/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p14-university-of-edinburgh-bsc-hons-computer-science-ucas-g400-1",
@@ -1546,10 +2661,17 @@
    "label": "Secondary education",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://study.ed.ac.uk/programmes/undergraduate/2027/57-computer-science",
+    "title": "University of Edinburgh official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P14/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p14-university-of-edinburgh-bsc-hons-computer-science-ucas-g400-2",
@@ -1558,11 +2680,18 @@
    "label": "Minimum grades / GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://study.ed.ac.uk/programmes/undergraduate/2027/57-computer-science",
+    "title": "University of Edinburgh official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P14/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p14-university-of-edinburgh-bsc-hons-computer-science-ucas-g400-3",
@@ -1571,11 +2700,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://study.ed.ac.uk/programmes/undergraduate/2027/57-computer-science",
+    "title": "University of Edinburgh official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P14/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p14-university-of-edinburgh-bsc-hons-computer-science-ucas-g400-4",
@@ -1584,11 +2720,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://study.ed.ac.uk/programmes/undergraduate/2027/57-computer-science",
+    "title": "University of Edinburgh official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P14/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p14-university-of-edinburgh-bsc-hons-computer-science-ucas-g400-5",
@@ -1597,10 +2740,17 @@
    "label": "Entrance exam or admissions test",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://study.ed.ac.uk/programmes/undergraduate/2027/57-computer-science",
+    "title": "University of Edinburgh official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P14/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p14-university-of-edinburgh-bsc-hons-computer-science-ucas-g400-6",
@@ -1609,10 +2759,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://study.ed.ac.uk/programmes/undergraduate/2027/57-computer-science",
+    "title": "University of Edinburgh official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P14/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p15-duke-university-phd-computer-science-graduate-school-1",
@@ -1621,10 +2778,17 @@
    "label": "Bachelor's or Master's degree",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.duke.edu/graduate/faq",
+    "title": "Duke University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P15/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p15-duke-university-phd-computer-science-graduate-school-2",
@@ -1633,11 +2797,18 @@
    "label": "Minimum GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.duke.edu/graduate/faq",
+    "title": "Duke University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P15/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p15-duke-university-phd-computer-science-graduate-school-3",
@@ -1646,11 +2817,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.duke.edu/graduate/faq",
+    "title": "Duke University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P15/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "A strong TOEFL or IELTS score is one of the factors; no minimum on this page"
   },
   {
    "id": "p15-duke-university-phd-computer-science-graduate-school-4",
@@ -1659,11 +2837,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.duke.edu/graduate/faq",
+    "title": "Duke University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P15/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "A strong TOEFL or IELTS score is one of the factors; no minimum on this page"
   },
   {
    "id": "p15-duke-university-phd-computer-science-graduate-school-5",
@@ -1672,10 +2857,17 @@
    "label": "GRE or other entrance exam",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.duke.edu/graduate/faq",
+    "title": "Duke University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P15/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Optional for the PhD (required for the Master's)"
   },
   {
    "id": "p15-duke-university-phd-computer-science-graduate-school-6",
@@ -1684,11 +2876,18 @@
    "label": "Research experience",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.duke.edu/graduate/faq",
+    "title": "Duke University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P15/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "years"
+   "unit": "years",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p15-duke-university-phd-computer-science-graduate-school-7",
@@ -1697,10 +2896,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://cs.duke.edu/graduate/faq",
+    "title": "Duke University official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P15/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p16-university-of-toronto-bsc-computer-science-faculty-of-arts-and-1",
@@ -1709,10 +2915,17 @@
    "label": "Secondary education",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.artsci.utoronto.ca/node/3838",
+    "title": "University of Toronto official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p16-university-of-toronto-bsc-computer-science-faculty-of-arts-and-2",
@@ -1721,11 +2934,18 @@
    "label": "Minimum grades / GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.artsci.utoronto.ca/node/3838",
+    "title": "University of Toronto official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p16-university-of-toronto-bsc-computer-science-faculty-of-arts-and-3",
@@ -1734,11 +2954,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.artsci.utoronto.ca/node/3838",
+    "title": "University of Toronto official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p16-university-of-toronto-bsc-computer-science-faculty-of-arts-and-4",
@@ -1747,11 +2974,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.artsci.utoronto.ca/node/3838",
+    "title": "University of Toronto official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p16-university-of-toronto-bsc-computer-science-faculty-of-arts-and-5",
@@ -1760,10 +2994,17 @@
    "label": "Entrance exam or admissions test",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.artsci.utoronto.ca/node/3838",
+    "title": "University of Toronto official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p16-university-of-toronto-bsc-computer-science-faculty-of-arts-and-6",
@@ -1772,10 +3013,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.artsci.utoronto.ca/node/3838",
+    "title": "University of Toronto official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p17-university-of-cambridge-ba-hons-computer-science-tripos-ucas-g40-1",
@@ -1784,10 +3032,17 @@
    "label": "Secondary education",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.undergraduate.study.cam.ac.uk/courses/computer-science-ba-hons-meng",
+    "title": "University of Cambridge official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P17/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p17-university-of-cambridge-ba-hons-computer-science-tripos-ucas-g40-2",
@@ -1796,11 +3051,18 @@
    "label": "Minimum grades / GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.undergraduate.study.cam.ac.uk/courses/computer-science-ba-hons-meng",
+    "title": "University of Cambridge official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P17/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p17-university-of-cambridge-ba-hons-computer-science-tripos-ucas-g40-3",
@@ -1809,11 +3071,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.undergraduate.study.cam.ac.uk/courses/computer-science-ba-hons-meng",
+    "title": "University of Cambridge official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P17/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p17-university-of-cambridge-ba-hons-computer-science-tripos-ucas-g40-4",
@@ -1822,11 +3091,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.undergraduate.study.cam.ac.uk/courses/computer-science-ba-hons-meng",
+    "title": "University of Cambridge official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P17/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p17-university-of-cambridge-ba-hons-computer-science-tripos-ucas-g40-5",
@@ -1835,10 +3111,17 @@
    "label": "Entrance exam or admissions test",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.undergraduate.study.cam.ac.uk/courses/computer-science-ba-hons-meng",
+    "title": "University of Cambridge official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P17/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p17-university-of-cambridge-ba-hons-computer-science-tripos-ucas-g40-6",
@@ -1847,22 +3130,39 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.undergraduate.study.cam.ac.uk/courses/computer-science-ba-hons-meng",
+    "title": "University of Cambridge official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P17/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p18-imperial-college-london-phd-computing-computing-research-1",
    "programSlug": "p18-imperial-college-london-phd-computing-computing-research",
    "kind": "degree_required",
    "label": "Bachelor's or Master's degree",
-   "value": null,
+   "value": [
+    "master"
+   ],
    "pathway": "Standard",
-   "source": null,
-   "status": "missing",
+   "source": {
+    "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/",
+    "title": "Imperial College London official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P18/main.html.gz"
+   },
+   "status": "unverified",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "First Class or Distinction Master's level degree or equivalent (bachelor's only is not normally considered)",
+   "quote": "Applicants are expected to have a First Class or Distinction Masters level degree, or equivalent"
   },
   {
    "id": "p18-imperial-college-london-phd-computing-computing-research-2",
@@ -1871,11 +3171,18 @@
    "label": "Minimum GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/",
+    "title": "Imperial College London official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P18/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p18-imperial-college-london-phd-computing-computing-research-3",
@@ -1884,12 +3191,19 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/",
+    "title": "Imperial College London official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P18/main.html.gz"
+   },
    "status": "conflict",
    "verifiedAt": null,
    "validUntil": null,
    "test": "ielts",
-   "conflictNote": "Conflict: 7 (PhDportal) vs 6.5 (Yocket); the department requires the College Standard level (official)"
+   "conflictNote": "Conflict: 7 (PhDportal) vs 6.5 (Yocket); the department requires the College Standard level (official)",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p18-imperial-college-london-phd-computing-computing-research-4",
@@ -1898,12 +3212,19 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/",
+    "title": "Imperial College London official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P18/main.html.gz"
+   },
    "status": "conflict",
    "verifiedAt": null,
    "validUntil": null,
    "test": "toefl",
-   "conflictNote": "Conflict: 100 (PhDportal) vs 92 (Yocket)"
+   "conflictNote": "Conflict: 100 (PhDportal) vs 92 (Yocket)",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p18-imperial-college-london-phd-computing-computing-research-5",
@@ -1912,10 +3233,17 @@
    "label": "GRE or other entrance exam",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/",
+    "title": "Imperial College London official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P18/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p18-imperial-college-london-phd-computing-computing-research-6",
@@ -1924,11 +3252,18 @@
    "label": "Research experience",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/",
+    "title": "Imperial College London official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P18/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "years"
+   "unit": "years",
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p18-imperial-college-london-phd-computing-computing-research-7",
@@ -1937,10 +3272,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/",
+    "title": "Imperial College London official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": "docs/snapshots/P18/main.html.gz"
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "Not stated on the checked official page."
   },
   {
    "id": "p19-university-of-oxford-graduate-dphil-computer-science-1",
@@ -1949,10 +3291,17 @@
    "label": "Bachelor's or Master's degree",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.ox.ac.uk/admissions/graduate/courses/dphil-computer-science",
+    "title": "University of Oxford (graduate) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p19-university-of-oxford-graduate-dphil-computer-science-2",
@@ -1961,11 +3310,18 @@
    "label": "Minimum GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.ox.ac.uk/admissions/graduate/courses/dphil-computer-science",
+    "title": "University of Oxford (graduate) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p19-university-of-oxford-graduate-dphil-computer-science-3",
@@ -1974,11 +3330,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.ox.ac.uk/admissions/graduate/courses/dphil-computer-science",
+    "title": "University of Oxford (graduate) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p19-university-of-oxford-graduate-dphil-computer-science-4",
@@ -1987,11 +3350,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.ox.ac.uk/admissions/graduate/courses/dphil-computer-science",
+    "title": "University of Oxford (graduate) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p19-university-of-oxford-graduate-dphil-computer-science-5",
@@ -2000,10 +3370,17 @@
    "label": "GRE or other entrance exam",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.ox.ac.uk/admissions/graduate/courses/dphil-computer-science",
+    "title": "University of Oxford (graduate) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p19-university-of-oxford-graduate-dphil-computer-science-6",
@@ -2012,11 +3389,18 @@
    "label": "Research experience",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.ox.ac.uk/admissions/graduate/courses/dphil-computer-science",
+    "title": "University of Oxford (graduate) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "years"
+   "unit": "years",
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p19-university-of-oxford-graduate-dphil-computer-science-7",
@@ -2025,10 +3409,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.ox.ac.uk/admissions/graduate/courses/dphil-computer-science",
+    "title": "University of Oxford (graduate) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco-1",
@@ -2037,10 +3428,17 @@
    "label": "Secondary education",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.ox.ac.uk/admissions/undergraduate/courses/course-listing/computer-science",
+    "title": "University of Oxford (undergraduate) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco-2",
@@ -2049,11 +3447,18 @@
    "label": "Minimum grades / GPA",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.ox.ac.uk/admissions/undergraduate/courses/course-listing/computer-science",
+    "title": "University of Oxford (undergraduate) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "unit": "GPA, 4.0 scale"
+   "unit": "GPA, 4.0 scale",
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco-3",
@@ -2062,11 +3467,18 @@
    "label": "IELTS minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.ox.ac.uk/admissions/undergraduate/courses/course-listing/computer-science",
+    "title": "University of Oxford (undergraduate) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "ielts"
+   "test": "ielts",
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco-4",
@@ -2075,11 +3487,18 @@
    "label": "TOEFL iBT minimum",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.ox.ac.uk/admissions/undergraduate/courses/course-listing/computer-science",
+    "title": "University of Oxford (undergraduate) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
    "validUntil": null,
-   "test": "toefl"
+   "test": "toefl",
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco-5",
@@ -2088,10 +3507,17 @@
    "label": "Entrance exam or admissions test",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.ox.ac.uk/admissions/undergraduate/courses/course-listing/computer-science",
+    "title": "University of Oxford (undergraduate) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   },
   {
    "id": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco-6",
@@ -2100,10 +3526,17 @@
    "label": "Application documents",
    "value": null,
    "pathway": "Standard",
-   "source": null,
+   "source": {
+    "url": "https://www.ox.ac.uk/admissions/undergraduate/courses/course-listing/computer-science",
+    "title": "University of Oxford (undergraduate) official programme page",
+    "tier": 1,
+    "retrievedAt": "2026-12-25",
+    "snapshot": null
+   },
    "status": "missing",
    "verifiedAt": null,
-   "validUntil": null
+   "validUntil": null,
+   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
   }
  ]
 }

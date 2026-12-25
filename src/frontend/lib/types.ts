@@ -14,6 +14,10 @@ export interface Source {
   url: string;
   title: string;
   tier: SourceTier;
+  /** Date the page was retrieved (ISO). */
+  retrievedAt?: string;
+  /** Archived copy of the page in the repository, relative to the repository root. */
+  snapshot?: string | null;
 }
 
 type RequirementKind =
@@ -43,6 +47,10 @@ export interface Requirement {
   validUntil: string | null;
   /** Shown when two sources disagree. */
   conflictNote?: string;
+  /** What the source says in words, or why the value is missing. */
+  note?: string;
+  /** Sentence copied from the source page. */
+  quote?: string;
 }
 
 export interface Deadline {
@@ -52,6 +60,8 @@ export interface Deadline {
   verifiedAt: string | null;
   validUntil: string | null;
   conflictNote?: string;
+  note?: string;
+  quote?: string;
   label: string;
 }
 
@@ -61,6 +71,16 @@ export interface University {
   country: string;
   city: string;
   websiteUrl?: string;
+}
+
+/** Something an official page states that is not a matchable requirement: fees, tuition, document list, test policy. */
+export interface Fact {
+  key: string;
+  label: string;
+  text: string;
+  quote: string;
+  status: DataStatus;
+  source: Source;
 }
 
 export interface Program {
@@ -75,6 +95,7 @@ export interface Program {
   officialUrl: string;
   summary: string;
   deadline: Deadline;
+  facts?: Fact[];
 }
 
 export type ExamState = "passed" | "planned";
