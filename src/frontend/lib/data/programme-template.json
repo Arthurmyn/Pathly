@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "note": "Requirement types a programme record must carry, by level. Every expected item exists as a record; one without a source-backed value is stored as Missing, never left out. The kinds are those of the backend table `requirements`.",
+  "deadline": { "label": "Application deadline" },
+  "levels": {
+    "bachelor": [
+      { "kind": "degree_required", "label": "Secondary education", "pathway": "Standard" },
+      { "kind": "gpa_min", "label": "Minimum grades / GPA", "pathway": "Standard", "unit": "GPA, 4.0 scale" },
+      { "kind": "language_min", "test": "ielts", "label": "IELTS minimum", "pathway": "Standard" },
+      { "kind": "language_min", "test": "toefl", "label": "TOEFL iBT minimum", "pathway": "Standard" },
+      { "kind": "exam_required", "label": "Entrance exam or admissions test", "pathway": "Standard" },
+      { "kind": "documents_ready", "label": "Application documents", "pathway": "Standard" }
+    ],
+    "master": [
+      { "kind": "degree_required", "label": "Bachelor's degree", "pathway": "Standard" },
+      { "kind": "gpa_min", "label": "Minimum GPA", "pathway": "Standard", "unit": "GPA, 4.0 scale" },
+      { "kind": "language_min", "test": "ielts", "label": "IELTS minimum", "pathway": "Standard" },
+      { "kind": "language_min", "test": "toefl", "label": "TOEFL iBT minimum", "pathway": "Standard" },
+      { "kind": "exam_required", "label": "GRE or other entrance exam", "pathway": "Standard" },
+      { "kind": "documents_ready", "label": "Application documents", "pathway": "Standard" }
+    ],
+    "phd": [
+      { "kind": "degree_required", "label": "Bachelor's or Master's degree", "pathway": "Standard" },
+      { "kind": "gpa_min", "label": "Minimum GPA", "pathway": "Standard", "unit": "GPA, 4.0 scale" },
+      { "kind": "language_min", "test": "ielts", "label": "IELTS minimum", "pathway": "Standard" },
+      { "kind": "language_min", "test": "toefl", "label": "TOEFL iBT minimum", "pathway": "Standard" },
+      { "kind": "exam_required", "label": "GRE or other entrance exam", "pathway": "Standard" },
+      { "kind": "work_experience_min", "label": "Research experience", "pathway": "Standard", "unit": "years" },
+      { "kind": "documents_ready", "label": "Application documents", "pathway": "Standard" }
+    ]
+  }
+}

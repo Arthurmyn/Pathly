@@ -1,4 +1,4 @@
-import bolashak from "./data/bolashak-institutions.json";
+import pilot from "./data/pilot-programmes.json";
 import { programs, universities } from "./catalogue";
 import type { Program } from "./types";
 
@@ -9,29 +9,27 @@ export interface Institution {
   country: string;
   city: string | null;
   websiteUrl: string | null;
-  /** "bolashak": from the Bolashak 2024-2026 list. "catalogue": a university with loaded programmes. */
-  origin: "bolashak" | "catalogue";
-  /** Row number in the Bolashak list. */
+  /** Row number of the university in the Bolashak 2024-2026 list of recommended universities. */
   listNo: number | null;
 }
 
-interface BolashakRow {
-  id: string;
-  no: number;
-  name: string;
-  nameRu: string;
-  country: string;
-  websiteUrl: string | null;
+interface PilotRow {
+  universityId: string;
+  listNo: number;
 }
 
-const listed: Institution[] = (bolashak as BolashakRow[]).map((b) => ({ id: b.id, name: b.name, nameRu: b.nameRu, country: b.country, city: null, websiteUrl: b.websiteUrl, origin: "bolashak", listNo: b.no }));
-const listedIds = new Set(listed.map((i) => i.id));
-// Universities of the loaded catalogue that are not on the Bolashak list (none until data is loaded).
-const extra: Institution[] = universities
-  .filter((u) => !listedIds.has(u.id))
-  .map((u) => ({ id: u.id, name: u.name, nameRu: null, country: u.country, city: u.city, websiteUrl: null, origin: "catalogue", listNo: null }));
+const listNo = new Map((pilot as PilotRow[]).map((p) => [p.universityId, p.listNo]));
 
-export const institutions: Institution[] = [...listed, ...extra];
+/** The universities of the pilot catalogue (DIP-53). */
+export const institutions: Institution[] = universities.map((u) => ({
+  id: u.id,
+  name: u.name,
+  nameRu: null,
+  country: u.country,
+  city: u.city || null,
+  websiteUrl: null,
+  listNo: listNo.get(u.id) ?? null,
+}));
 
 export const getInstitution = (id: string) => institutions.find((i) => i.id === id);
 

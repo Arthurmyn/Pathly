@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { institutions } from "@/lib/institutions";
+import { programs, universities } from "@/lib/catalogue";
+import { institutions, programsOf } from "@/lib/institutions";
 
 describe("institutions", () => {
-  const listed = institutions.filter((i) => i.origin === "bolashak");
-
-  it("holds the 489 rows of the Bolashak list, each once", () => {
-    expect(listed).toHaveLength(489);
+  it("are the universities of the pilot catalogue, each once", () => {
+    expect(institutions).toHaveLength(universities.length);
     expect(new Set(institutions.map((i) => i.id)).size).toBe(institutions.length);
-    expect(new Set(listed.map((i) => i.listNo)).size).toBe(489);
   });
 
   it("has no duplicate (name, country) pair", () => {
@@ -15,11 +13,8 @@ describe("institutions", () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it("copies name, country and an http(s) website for every listed institution", () => {
-    for (const i of listed) {
-      expect(i.name.trim()).not.toBe("");
-      expect(i.country).toMatch(/^[A-Z]/);
-      expect(i.websiteUrl).toMatch(/^https?:\/\/[^/]+\.[^/]+/);
-    }
+  it("gives every institution at least one pilot programme", () => {
+    for (const i of institutions) expect(programsOf(i.id).length, i.id).toBeGreaterThan(0);
+    expect(institutions.flatMap((i) => programsOf(i.id))).toHaveLength(programs.length);
   });
 });

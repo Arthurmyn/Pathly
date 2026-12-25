@@ -10,7 +10,7 @@ import { EmptyState, LinkButton, Tag } from "./ui";
 export function InstitutionView({ id }: { id: string }) {
   const i = getInstitution(id)!;
   const programs = programsOf(id);
-  const same = institutions.filter((x) => x.country === i.country && x.id !== i.id && x.origin === i.origin);
+  const same = institutions.filter((x) => x.country === i.country && x.id !== i.id);
   return (
     <div className="max-w-4xl">
       <div className="flex items-start gap-4">
@@ -20,7 +20,7 @@ export function InstitutionView({ id }: { id: string }) {
           {i.nameRu ? <p className="text-muted">{i.nameRu}</p> : null}
           <p className="mt-1 text-sm text-muted">{i.city ? `${i.city}, ` : ""}{i.country}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {i.origin === "bolashak" ? <Tag>Bolashak 2024–2026 list, no. {i.listNo}</Tag> : <Tag>Programmes in Pathly</Tag>}
+            {i.listNo ? <Tag>Bolashak 2024–2026 list, no. {i.listNo}</Tag> : null}<Tag>Pilot programmes</Tag>
           </div>
         </div>
       </div>
@@ -33,18 +33,18 @@ export function InstitutionView({ id }: { id: string }) {
           <dt className="text-muted">Website</dt>
           <dd>{i.websiteUrl ? <a href={i.websiteUrl} target="_blank" rel="noreferrer noopener" className="text-primary underline-offset-2 hover:underline">{hostOf(i.websiteUrl)}</a> : <span className="text-muted">not stored</span>}</dd>
           <dt className="text-muted">Source</dt>
-          <dd>{i.origin === "bolashak" ? "List of leading foreign universities recommended to Bolashak scholarship winners for 2024–2026. Name, country and website are copied from the list." : "Added with its programmes from verified official sources."}</dd>
+          <dd>Pilot selection (DIP-53). Programme data is collected from official sources; values not yet confirmed are shown as Missing.</dd>
         </dl>
         <p className="mt-4 text-sm leading-relaxed">
           {i.name} is {i.city ? `a university in ${i.city}, ${i.country}` : `a university in ${i.country}`}.
-          {i.origin === "bolashak"
+          {i.listNo
             ? ` It is number ${i.listNo} in the list of foreign universities recommended to winners of the Bolashak international scholarship for 2024–2026, among ${same.length + 1} listed in ${i.country}.`
             : ""}
         </p>
         <p className="mt-2 text-xs text-muted">Pathly states only what its sources state. A fuller profile of this university is not available yet.</p>
       </section>
 
-      {i.origin === "bolashak" ? (
+      {i.listNo ? (
         <section className="mt-6 rounded-[20px] border border-line bg-surface p-5 shadow-[var(--shadow)]" aria-labelledby="spec">
           <h2 id="spec" className="font-semibold">What you can study with Bolashak</h2>
           <p className="mt-1 text-sm text-muted">

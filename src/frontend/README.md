@@ -2,7 +2,7 @@
 
 Next.js (App Router, TypeScript, Tailwind CSS) frontend of Pathly.
 
-**Current state: no invented data.** The catalogue (`lib/catalogue.ts`, data in `lib/data/catalogue.json`) holds only programmes, requirements and sources that the team supplies from official sources, and it is empty until they are loaded. The invented records used by the tests are in `tests/frontend/fixtures.ts` and never reach the website. The app keeps its state in the browser (`localStorage`) and does not call the backend yet. The eligibility rules, the status life cycle and the roadmap generation are real, tested code in `lib/`, so the demo behaves like the final product will. The onboarding and advisor chats use scripted replies (`lib/mock-chat.ts`), not a language model. The list of foreign universities and the priority specialities come from the official Bolashak PDFs through the import scripts below.
+**Current state: no invented data.** The catalogue (`lib/catalogue.ts`, data in `lib/data/catalogue.json`) holds the 20 pilot programmes (see `docs/pilot-programmes.md`). Their requirements and deadlines are stored as Missing (or Conflict) until the team confirms a value from an official source. The invented records used by the tests are in `tests/frontend/fixtures.ts` and never reach the website. The app keeps its state in the browser (`localStorage`) and does not call the backend yet. The eligibility rules, the status life cycle and the roadmap generation are real, tested code in `lib/`, so the demo behaves like the final product will. The onboarding and advisor chats use scripted replies (`lib/mock-chat.ts`), not a language model. The institutions are the universities of the pilot programmes (`scripts/import_pilot_programmes.py`); the priority specialities come from the official Bolashak PDF.
 
 ## Run
 Requires Node.js 20 or newer.
@@ -30,8 +30,8 @@ Deployment: Vercel with the root directory set to `src/frontend` (framework pres
 | `app/app/` | Applicant workspace: dashboard, roadmap, applications, profile, onboarding, advisor, settings |
 | `app/admin/` | Administrator area: overview, verification queue, requirement editor, audit log, users |
 | `components/` | UI kit and screens |
-| `lib/` | Domain logic: `status.ts`, `eligibility.ts`, `roadmap.ts`, `profile-fields.ts`, `notifications.ts`, `settings.ts`; `catalogue.ts` (the programme catalogue); `data/` (imported Bolashak lists and `catalogue.json`) |
-| `scripts/` | `import_bolashak.py` (universities) and `import_bolashak_specialities.py` (priority specialities): read the PDFs and write JSON into `lib/data/`; need `pip install pymupdf` |
+| `lib/` | Domain logic: `status.ts`, `eligibility.ts`, `roadmap.ts`, `profile-fields.ts`, `notifications.ts`, `settings.ts`; `catalogue.ts` (the programme catalogue); `data/` (pilot programmes, programme template, Bolashak specialities, `catalogue.json`) |
+| `scripts/` | `import_pilot_programmes.py` (pilot sheet to `catalogue.json`, no dependencies) and `import_bolashak_specialities.py` (priority specialities from the PDF; needs `pip install pymupdf`) |
 
 ## Design rules
 The palette (blue accent over warm grays) and the Onest typeface are fixed by the team; colours are tokens in `app/globals.css` and the interface is light only. A status describes the data and an outcome describes the applicant; both are a dot and a label, and the dots differ by shape, so meaning never rests on colour alone. Unknown, Stale, Missing and Conflict are never styled as success. Dates are absolute.

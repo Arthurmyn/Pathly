@@ -4,7 +4,7 @@ Diploma project, Astana IT University (AITU), Software Engineering. Working titl
 
 Pathly turns an applicant's profile and goals into a verified, explainable and actionable admission pathway. Every requirement and deadline carries its source and an absolute verification date, eligibility is computed by deterministic rules, and the AI advisor (planned) answers only from verified records. Pathly does not submit applications: the applicant submits on the official website of the university or scholarship.
 
-Demo: <https://stepup.website> (the Bolashak university list and specialities; programmes appear once their verified data is loaded)
+Demo: <https://stepup.website> (the 20 pilot programmes with their universities, and the Bolashak specialities; requirement values appear once they are confirmed from official sources)
 
 ## Problem statement
 Applicants to Bachelor's, Master's and Doctoral programmes in Kazakhstan and abroad collect requirements from many sources: university websites, the national testing organisation, scholarship portals such as Bolashak, language test providers and informal channels. Requirements differ by country, university, degree and admission pathway, and they change over time. Applicants cannot easily check whether they meet a requirement, what they are missing, what to do next and by when, and it is often unclear whether a piece of information is still valid or has been verified.

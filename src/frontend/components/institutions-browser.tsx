@@ -121,7 +121,7 @@ export function InstitutionsBrowser() {
             </nav>
           ) : null}
           <p className="mt-6 text-xs text-muted">
-            Institutions come from the Bolashak 2024–2026 list of recommended universities. Programmes appear here once their verified data is loaded.
+            These are the universities of the pilot programmes. Values that are not yet confirmed from an official source are shown as Missing.
           </p>
         </section>
       </div>

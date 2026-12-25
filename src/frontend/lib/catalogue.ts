@@ -1,7 +1,7 @@
 /**
  * The programme catalogue shown on the website: universities with programmes, their requirements
  * and deadlines. Only verified data supplied by the team goes into `data/catalogue.json`; nothing
- * here is invented. It is empty until that data is loaded, and later it comes from the API.
+ * here is invented. It holds the 20 pilot programmes (docs/pilot-programmes.md) with requirements stored as Missing until confirmed, and later it comes from the API.
  */
 import data from "./data/catalogue.json";
 import type { Program, Requirement, University } from "./types";
