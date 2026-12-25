@@ -174,6 +174,8 @@
      "text": "USD 125",
      "quote": "The application fee of $125 is to be paid in the online application with a credit card.",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
       "title": "Stanford University official programme page",
@@ -188,6 +190,8 @@
      "text": "Not required for PhD or MS applicants",
      "quote": "GRE . These are not required for PhD or MS applicants.",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
       "title": "Stanford University official programme page",
@@ -202,6 +206,8 @@
      "text": "TOEFL or IELTS accepted as proof of English; no minimum score on this page",
      "quote": "Stanford University accepts TOEFL/IELTS scores to prove English proficiency.",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
       "title": "Stanford University official programme page",
@@ -216,6 +222,8 @@
      "text": "Statement of purpose, letters of recommendation, resume, supplemental form, unofficial transcripts, TOEFL/IELTS (if not exempt)",
      "quote": "Statement of purpose . Your statement of purpose should be concise, focused, and well written.",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
       "title": "Stanford University official programme page",
@@ -286,6 +294,8 @@
      "text": "General and Subject GRE scores are optional",
      "quote": "General GRE and Subject GRE scores are optional .",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://seas.harvard.edu/masters-data-science/how-apply",
       "title": "Harvard University (SEAS) official programme page",
@@ -300,6 +310,8 @@
      "text": "No minimum GPA",
      "quote": "We do not have a minimum GPA requirement.",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://seas.harvard.edu/masters-data-science/how-apply",
       "title": "Harvard University (SEAS) official programme page",
@@ -314,6 +326,8 @@
      "text": "TOEFL required if native language is not English and no degree from an English-medium institution; IELTS accepted by SEAS; minimum score not on this page",
      "quote": "The Test of English as a Foreign Language (TOEFL) is required from all applicants whose native language is not English",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://seas.harvard.edu/masters-data-science/how-apply",
       "title": "Harvard University (SEAS) official programme page",
@@ -328,6 +342,8 @@
      "text": "Amount not stated on this page; fee waivers are available",
      "quote": "Application Fee Waivers are available; eligibility is determined by completing a series of questions",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://seas.harvard.edu/masters-data-science/how-apply",
       "title": "Harvard University (SEAS) official programme page",
@@ -342,6 +358,8 @@
      "text": "Transcripts, letters of recommendation (Interfolio not accepted), statement of purpose (about 1,000 words), English test",
      "quote": "Please keep the statement to about 1,000 words.",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://seas.harvard.edu/masters-data-science/how-apply",
       "title": "Harvard University (SEAS) official programme page",
@@ -413,6 +431,8 @@
      "text": "GRE and TOEFL are sent to the university (institution code 2111); minimum scores are on the Engineering school page",
      "quote": "Please have your official GRE and TOEFL scores sent to us directly by ETS , using the Columbia University institutional code 2111.",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://www.cs.columbia.edu/education/ms/appfaq/",
       "title": "Columbia University official programme page",
@@ -455,6 +475,8 @@
      "text": "Recommended but not required for the three MS programmes",
      "quote": "GRE scores are recommended but not required for all three MS programs.",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://cs.nyu.edu/home/master/prospective_faq.html",
       "title": "New York University (Courant) official programme page",
@@ -498,6 +520,8 @@
      "text": "USD 80 per programme by the early deadline; USD 100 per programme after November 18, 2026",
      "quote": "Early application deadline fee per program - $80 per program Application fee after November 18, 2026 , per program - $100 per program",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://csd.cmu.edu/academics/masters/admissions",
       "title": "Carnegie Mellon University official programme page",
@@ -512,6 +536,8 @@
      "text": "Strongly recommended for MSCS; waived for some Carnegie Mellon graduates",
      "quote": "The GRE is strongly recommended in order to apply to the MSCS program",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://csd.cmu.edu/academics/masters/admissions",
       "title": "Carnegie Mellon University official programme page",
@@ -526,6 +552,8 @@
      "text": "TOEFL (preferred), IELTS or Duolingo for non-native speakers on F-1 or J-1 visas; no minimum on this page",
      "quote": "we are required to formally evaluate your English proficiency via one of these standardized tests: TOEFL (preferred) IELTS Duolingo",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://csd.cmu.edu/academics/masters/admissions",
       "title": "Carnegie Mellon University official programme page",
@@ -624,6 +652,8 @@
      "text": "Amount not stated on this page; fee waivers are available",
      "quote": "Can the application fee be waived?",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://cs.princeton.edu/grad/faq",
       "title": "Princeton University official programme page",
@@ -638,6 +668,8 @@
      "text": "Transcripts, TOEFL or IELTS (international students only), three letters of recommendation, personal statement",
      "quote": "We require transcripts, TOEFL or IELTS (international students only), and three letters of recommendation.",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://cs.princeton.edu/grad/faq",
       "title": "Princeton University official programme page",
@@ -681,6 +713,8 @@
      "text": "Not accepted for the PhD (required for the MS)",
      "quote": "PhD - GRE is not accepted. MS - GRE is required.",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://gsas.yale.edu/programs-of-study/computer-science",
       "title": "Yale University official programme page",
@@ -695,6 +729,8 @@
      "text": "TOEFL iBT or IELTS Academic required of most applicants whose native language is not English; no minimum on this page",
      "quote": "TOEFL iBT or IELTS Academic is required of most applicants whose native language is not English.",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://gsas.yale.edu/programs-of-study/computer-science",
       "title": "Yale University official programme page",
@@ -709,6 +745,8 @@
      "text": "PhD students receive a twelve-month stipend and a fellowship that covers the full cost of tuition and healthcare",
      "quote": "a fellowship that covers the full cost of tuition and student healthcare",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://gsas.yale.edu/programs-of-study/computer-science",
       "title": "Yale University official programme page",
@@ -752,6 +790,8 @@
      "text": "No application fee",
      "quote": "No GRE required, and no application fee.",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://www.cs.jhu.edu/academic-programs/graduate-studies/masters-computer-science/",
       "title": "Johns Hopkins University official programme page",
@@ -766,6 +806,8 @@
      "text": "Not required",
      "quote": "No application fee or GRE required.",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://www.cs.jhu.edu/academic-programs/graduate-studies/masters-computer-science/",
       "title": "Johns Hopkins University official programme page",
@@ -780,6 +822,8 @@
      "text": "USD 68,670 per year (USD 34,335 per semester)",
      "quote": "Tuition $68,670 annually / $34,335 per semester",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://www.cs.jhu.edu/academic-programs/graduate-studies/masters-computer-science/",
       "title": "Johns Hopkins University official programme page",
@@ -877,6 +921,8 @@
      "text": "Optional for the PhD (required for the Master's)",
      "quote": "GRE scores are optional for admission to the PhD program",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://cs.duke.edu/graduate/faq",
       "title": "Duke University official programme page",
@@ -891,6 +937,8 @@
      "text": "A strong TOEFL or IELTS score is one of the factors; no minimum on this page",
      "quote": "a strong TOEFL or IELTS score",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://cs.duke.edu/graduate/faq",
       "title": "Duke University official programme page",
@@ -988,6 +1036,8 @@
      "text": "No application fee at present",
      "quote": "There is at present no application fee.",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/",
       "title": "Imperial College London official programme page",
@@ -1002,6 +1052,8 @@
      "text": "More than 80% of PhD students receive funding; fee not stated on this page",
      "quote": "More than 80% of our PhD students receive funding.",
      "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
      "source": {
       "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/",
       "title": "Imperial College London official programme page",

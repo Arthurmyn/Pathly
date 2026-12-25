@@ -106,9 +106,9 @@ export function ProgramView({ slug }: { slug: string }) {
                             <p className="font-medium">{f.label}</p>
                             <p className="mt-0.5 text-sm">{f.text}</p>
                             <p className="mt-1 text-xs text-muted">“{f.quote}”</p>
-                            <div className="mt-1.5"><SourceChip source={f.source} date={null} /></div>
+                            <div className="mt-1.5"><SourceChip source={f.source} date={f.verifiedAt ?? null} /></div>
                           </div>
-                          <StatusBadge status={effectiveStatus({ status: f.status, source: f.source, validUntil: null }, today)} quiet />
+                          <StatusBadge status={effectiveStatus({ status: f.status, source: f.source, validUntil: f.validUntil ?? null }, today)} quiet />
                         </div>
                       </li>
                     ))}
