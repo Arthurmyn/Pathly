@@ -4,115 +4,141 @@
    "id": "stanford-university",
    "name": "Stanford University",
    "country": "USA",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.stanford.edu"
   },
   {
    "id": "mit",
    "name": "MIT",
    "country": "USA",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.mit.edu"
   },
   {
-   "id": "harvard-university",
+   "id": "harvard-university-seas",
    "name": "Harvard University (SEAS)",
    "country": "USA",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.harvard.edu"
   },
   {
    "id": "uc-berkeley",
    "name": "UC Berkeley",
    "country": "USA",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.berkeley.edu"
   },
   {
    "id": "columbia-university",
    "name": "Columbia University",
    "country": "USA",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.columbia.edu"
   },
   {
-   "id": "new-york-university",
+   "id": "new-york-university-courant",
    "name": "New York University (Courant)",
    "country": "USA",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.nyu.edu"
   },
   {
    "id": "carnegie-mellon-university",
    "name": "Carnegie Mellon University",
    "country": "USA",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.cmu.edu"
   },
   {
    "id": "georgia-institute-of-technology",
    "name": "Georgia Institute of Technology",
    "country": "USA",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.gatech.edu"
   },
   {
    "id": "cornell-university",
    "name": "Cornell University",
    "country": "USA",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.cornell.edu"
   },
   {
    "id": "princeton-university",
    "name": "Princeton University",
    "country": "USA",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.princeton.edu"
   },
   {
    "id": "yale-university",
    "name": "Yale University",
    "country": "USA",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.yale.edu"
   },
   {
    "id": "johns-hopkins-university",
    "name": "Johns Hopkins University",
    "country": "USA",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.jhu.edu"
   },
   {
    "id": "purdue-university",
    "name": "Purdue University",
    "country": "USA",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.purdue.edu"
   },
   {
    "id": "university-of-edinburgh",
    "name": "University of Edinburgh",
    "country": "UK",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.ed.ac.uk"
   },
   {
    "id": "duke-university",
    "name": "Duke University",
    "country": "USA",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.duke.edu"
   },
   {
    "id": "university-of-toronto",
    "name": "University of Toronto",
    "country": "Canada",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.utoronto.ca"
   },
   {
    "id": "university-of-cambridge",
    "name": "University of Cambridge",
    "country": "UK",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.cam.ac.uk"
   },
   {
    "id": "imperial-college-london",
    "name": "Imperial College London",
    "country": "UK",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.imperial.ac.uk"
   },
   {
-   "id": "university-of-oxford",
-   "name": "University of Oxford",
+   "id": "university-of-oxford-graduate",
+   "name": "University of Oxford (graduate)",
    "country": "UK",
-   "city": ""
+   "city": "",
+   "websiteUrl": "https://www.ox.ac.uk"
+  },
+  {
+   "id": "university-of-oxford-undergraduate",
+   "name": "University of Oxford (undergraduate)",
+   "country": "UK",
+   "city": "",
+   "websiteUrl": "https://www.ox.ac.uk"
   }
  ],
  "programs": [
@@ -155,9 +181,9 @@
    }
   },
   {
-   "slug": "p03-harvard-university-sm-data-science",
+   "slug": "p03-harvard-university-seas-sm-data-science",
    "name": "SM Data Science",
-   "universityId": "harvard-university",
+   "universityId": "harvard-university-seas",
    "level": "master",
    "field": "Data Science",
    "language": "English",
@@ -213,9 +239,9 @@
    }
   },
   {
-   "slug": "p06-new-york-university-ms-computer-science",
+   "slug": "p06-new-york-university-courant-ms-computer-science",
    "name": "MS Computer Science",
-   "universityId": "new-york-university",
+   "universityId": "new-york-university-courant",
    "level": "master",
    "field": "Computer Science",
    "language": "English",
@@ -460,9 +486,9 @@
    }
   },
   {
-   "slug": "p19-university-of-oxford-dphil-computer-science",
+   "slug": "p19-university-of-oxford-graduate-dphil-computer-science",
    "name": "DPhil Computer Science",
-   "universityId": "university-of-oxford",
+   "universityId": "university-of-oxford-graduate",
    "level": "phd",
    "field": "Computer Science",
    "language": "English",
@@ -479,9 +505,9 @@
    }
   },
   {
-   "slug": "p20-university-of-oxford-ba-computer-science-ucas-g400-4-year-mco",
+   "slug": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco",
    "name": "BA Computer Science (UCAS G400; 4-year MCompSci option)",
-   "universityId": "university-of-oxford",
+   "universityId": "university-of-oxford-undergraduate",
    "level": "bachelor",
    "field": "Computer Science",
    "language": "English",
@@ -663,8 +689,8 @@
    "validUntil": null
   },
   {
-   "id": "p03-harvard-university-sm-data-science-1",
-   "programSlug": "p03-harvard-university-sm-data-science",
+   "id": "p03-harvard-university-seas-sm-data-science-1",
+   "programSlug": "p03-harvard-university-seas-sm-data-science",
    "kind": "degree_required",
    "label": "Bachelor's degree",
    "value": null,
@@ -675,8 +701,8 @@
    "validUntil": null
   },
   {
-   "id": "p03-harvard-university-sm-data-science-2",
-   "programSlug": "p03-harvard-university-sm-data-science",
+   "id": "p03-harvard-university-seas-sm-data-science-2",
+   "programSlug": "p03-harvard-university-seas-sm-data-science",
    "kind": "gpa_min",
    "label": "Minimum GPA",
    "value": null,
@@ -688,8 +714,8 @@
    "unit": "GPA, 4.0 scale"
   },
   {
-   "id": "p03-harvard-university-sm-data-science-3",
-   "programSlug": "p03-harvard-university-sm-data-science",
+   "id": "p03-harvard-university-seas-sm-data-science-3",
+   "programSlug": "p03-harvard-university-seas-sm-data-science",
    "kind": "language_min",
    "label": "IELTS minimum",
    "value": null,
@@ -701,8 +727,8 @@
    "test": "ielts"
   },
   {
-   "id": "p03-harvard-university-sm-data-science-4",
-   "programSlug": "p03-harvard-university-sm-data-science",
+   "id": "p03-harvard-university-seas-sm-data-science-4",
+   "programSlug": "p03-harvard-university-seas-sm-data-science",
    "kind": "language_min",
    "label": "TOEFL iBT minimum",
    "value": null,
@@ -714,8 +740,8 @@
    "test": "toefl"
   },
   {
-   "id": "p03-harvard-university-sm-data-science-5",
-   "programSlug": "p03-harvard-university-sm-data-science",
+   "id": "p03-harvard-university-seas-sm-data-science-5",
+   "programSlug": "p03-harvard-university-seas-sm-data-science",
    "kind": "exam_required",
    "label": "GRE or other entrance exam",
    "value": null,
@@ -726,8 +752,8 @@
    "validUntil": null
   },
   {
-   "id": "p03-harvard-university-sm-data-science-6",
-   "programSlug": "p03-harvard-university-sm-data-science",
+   "id": "p03-harvard-university-seas-sm-data-science-6",
+   "programSlug": "p03-harvard-university-seas-sm-data-science",
    "kind": "documents_ready",
    "label": "Application documents",
    "value": null,
@@ -888,8 +914,8 @@
    "validUntil": null
   },
   {
-   "id": "p06-new-york-university-ms-computer-science-1",
-   "programSlug": "p06-new-york-university-ms-computer-science",
+   "id": "p06-new-york-university-courant-ms-computer-science-1",
+   "programSlug": "p06-new-york-university-courant-ms-computer-science",
    "kind": "degree_required",
    "label": "Bachelor's degree",
    "value": null,
@@ -900,8 +926,8 @@
    "validUntil": null
   },
   {
-   "id": "p06-new-york-university-ms-computer-science-2",
-   "programSlug": "p06-new-york-university-ms-computer-science",
+   "id": "p06-new-york-university-courant-ms-computer-science-2",
+   "programSlug": "p06-new-york-university-courant-ms-computer-science",
    "kind": "gpa_min",
    "label": "Minimum GPA",
    "value": null,
@@ -913,8 +939,8 @@
    "unit": "GPA, 4.0 scale"
   },
   {
-   "id": "p06-new-york-university-ms-computer-science-3",
-   "programSlug": "p06-new-york-university-ms-computer-science",
+   "id": "p06-new-york-university-courant-ms-computer-science-3",
+   "programSlug": "p06-new-york-university-courant-ms-computer-science",
    "kind": "language_min",
    "label": "IELTS minimum",
    "value": null,
@@ -926,8 +952,8 @@
    "test": "ielts"
   },
   {
-   "id": "p06-new-york-university-ms-computer-science-4",
-   "programSlug": "p06-new-york-university-ms-computer-science",
+   "id": "p06-new-york-university-courant-ms-computer-science-4",
+   "programSlug": "p06-new-york-university-courant-ms-computer-science",
    "kind": "language_min",
    "label": "TOEFL iBT minimum",
    "value": null,
@@ -939,8 +965,8 @@
    "test": "toefl"
   },
   {
-   "id": "p06-new-york-university-ms-computer-science-5",
-   "programSlug": "p06-new-york-university-ms-computer-science",
+   "id": "p06-new-york-university-courant-ms-computer-science-5",
+   "programSlug": "p06-new-york-university-courant-ms-computer-science",
    "kind": "exam_required",
    "label": "GRE or other entrance exam",
    "value": null,
@@ -951,8 +977,8 @@
    "validUntil": null
   },
   {
-   "id": "p06-new-york-university-ms-computer-science-6",
-   "programSlug": "p06-new-york-university-ms-computer-science",
+   "id": "p06-new-york-university-courant-ms-computer-science-6",
+   "programSlug": "p06-new-york-university-courant-ms-computer-science",
    "kind": "documents_ready",
    "label": "Application documents",
    "value": null,
@@ -1917,8 +1943,8 @@
    "validUntil": null
   },
   {
-   "id": "p19-university-of-oxford-dphil-computer-science-1",
-   "programSlug": "p19-university-of-oxford-dphil-computer-science",
+   "id": "p19-university-of-oxford-graduate-dphil-computer-science-1",
+   "programSlug": "p19-university-of-oxford-graduate-dphil-computer-science",
    "kind": "degree_required",
    "label": "Bachelor's or Master's degree",
    "value": null,
@@ -1929,8 +1955,8 @@
    "validUntil": null
   },
   {
-   "id": "p19-university-of-oxford-dphil-computer-science-2",
-   "programSlug": "p19-university-of-oxford-dphil-computer-science",
+   "id": "p19-university-of-oxford-graduate-dphil-computer-science-2",
+   "programSlug": "p19-university-of-oxford-graduate-dphil-computer-science",
    "kind": "gpa_min",
    "label": "Minimum GPA",
    "value": null,
@@ -1942,8 +1968,8 @@
    "unit": "GPA, 4.0 scale"
   },
   {
-   "id": "p19-university-of-oxford-dphil-computer-science-3",
-   "programSlug": "p19-university-of-oxford-dphil-computer-science",
+   "id": "p19-university-of-oxford-graduate-dphil-computer-science-3",
+   "programSlug": "p19-university-of-oxford-graduate-dphil-computer-science",
    "kind": "language_min",
    "label": "IELTS minimum",
    "value": null,
@@ -1955,8 +1981,8 @@
    "test": "ielts"
   },
   {
-   "id": "p19-university-of-oxford-dphil-computer-science-4",
-   "programSlug": "p19-university-of-oxford-dphil-computer-science",
+   "id": "p19-university-of-oxford-graduate-dphil-computer-science-4",
+   "programSlug": "p19-university-of-oxford-graduate-dphil-computer-science",
    "kind": "language_min",
    "label": "TOEFL iBT minimum",
    "value": null,
@@ -1968,8 +1994,8 @@
    "test": "toefl"
   },
   {
-   "id": "p19-university-of-oxford-dphil-computer-science-5",
-   "programSlug": "p19-university-of-oxford-dphil-computer-science",
+   "id": "p19-university-of-oxford-graduate-dphil-computer-science-5",
+   "programSlug": "p19-university-of-oxford-graduate-dphil-computer-science",
    "kind": "exam_required",
    "label": "GRE or other entrance exam",
    "value": null,
@@ -1980,8 +2006,8 @@
    "validUntil": null
   },
   {
-   "id": "p19-university-of-oxford-dphil-computer-science-6",
-   "programSlug": "p19-university-of-oxford-dphil-computer-science",
+   "id": "p19-university-of-oxford-graduate-dphil-computer-science-6",
+   "programSlug": "p19-university-of-oxford-graduate-dphil-computer-science",
    "kind": "work_experience_min",
    "label": "Research experience",
    "value": null,
@@ -1993,8 +2019,8 @@
    "unit": "years"
   },
   {
-   "id": "p19-university-of-oxford-dphil-computer-science-7",
-   "programSlug": "p19-university-of-oxford-dphil-computer-science",
+   "id": "p19-university-of-oxford-graduate-dphil-computer-science-7",
+   "programSlug": "p19-university-of-oxford-graduate-dphil-computer-science",
    "kind": "documents_ready",
    "label": "Application documents",
    "value": null,
@@ -2005,8 +2031,8 @@
    "validUntil": null
   },
   {
-   "id": "p20-university-of-oxford-ba-computer-science-ucas-g400-4-year-mco-1",
-   "programSlug": "p20-university-of-oxford-ba-computer-science-ucas-g400-4-year-mco",
+   "id": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco-1",
+   "programSlug": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco",
    "kind": "degree_required",
    "label": "Secondary education",
    "value": null,
@@ -2017,8 +2043,8 @@
    "validUntil": null
   },
   {
-   "id": "p20-university-of-oxford-ba-computer-science-ucas-g400-4-year-mco-2",
-   "programSlug": "p20-university-of-oxford-ba-computer-science-ucas-g400-4-year-mco",
+   "id": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco-2",
+   "programSlug": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco",
    "kind": "gpa_min",
    "label": "Minimum grades / GPA",
    "value": null,
@@ -2030,8 +2056,8 @@
    "unit": "GPA, 4.0 scale"
   },
   {
-   "id": "p20-university-of-oxford-ba-computer-science-ucas-g400-4-year-mco-3",
-   "programSlug": "p20-university-of-oxford-ba-computer-science-ucas-g400-4-year-mco",
+   "id": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco-3",
+   "programSlug": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco",
    "kind": "language_min",
    "label": "IELTS minimum",
    "value": null,
@@ -2043,8 +2069,8 @@
    "test": "ielts"
   },
   {
-   "id": "p20-university-of-oxford-ba-computer-science-ucas-g400-4-year-mco-4",
-   "programSlug": "p20-university-of-oxford-ba-computer-science-ucas-g400-4-year-mco",
+   "id": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco-4",
+   "programSlug": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco",
    "kind": "language_min",
    "label": "TOEFL iBT minimum",
    "value": null,
@@ -2056,8 +2082,8 @@
    "test": "toefl"
   },
   {
-   "id": "p20-university-of-oxford-ba-computer-science-ucas-g400-4-year-mco-5",
-   "programSlug": "p20-university-of-oxford-ba-computer-science-ucas-g400-4-year-mco",
+   "id": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco-5",
+   "programSlug": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco",
    "kind": "exam_required",
    "label": "Entrance exam or admissions test",
    "value": null,
@@ -2068,8 +2094,8 @@
    "validUntil": null
   },
   {
-   "id": "p20-university-of-oxford-ba-computer-science-ucas-g400-4-year-mco-6",
-   "programSlug": "p20-university-of-oxford-ba-computer-science-ucas-g400-4-year-mco",
+   "id": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco-6",
+   "programSlug": "p20-university-of-oxford-undergraduate-ba-computer-science-ucas-g400-4-year-mco",
    "kind": "documents_ready",
    "label": "Application documents",
    "value": null,

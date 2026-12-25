@@ -68,7 +68,7 @@ export function UniversityCard({ uni, children }: { uni: University; children: R
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-fg" aria-hidden="true">{initials(uni.name)}</span>
         <div className="min-w-0">
           <p className="truncate font-semibold"><Link href={`/institutions/${uni.id}`} className="hover:underline">{uni.name}</Link></p>
-          <p className="truncate text-sm text-muted">{uni.city}, {uni.country}</p>
+          <p className="truncate text-sm text-muted">{[uni.city, uni.country].filter(Boolean).join(", ")}</p>
         </div>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">{children}</div>

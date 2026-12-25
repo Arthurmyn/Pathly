@@ -42,12 +42,19 @@ def level_of(degree: str) -> str:
 def main(path: str) -> None:
     template = json.loads((DATA / "programme-template.json").read_text())
     rows = list(csv.DictReader(open(path, encoding="utf-8")))
+    # University website and programme page per row, from the links sheet next to the main one.
+    links = {r["ID"]: r for r in csv.DictReader(open(Path(path).with_name("pilot-links.csv"), encoding="utf-8"))}
+    # One university record per row; Oxford admits undergraduates and graduates through separate
+    # offices, so its two rows are two records and the institution list shows 20 entries.
+    for r in rows:
+        if r["University"] == "University of Oxford":
+            r["University"] = f"University of Oxford ({'undergraduate' if level_of(r['Degree']) == 'bachelor' else 'graduate'})"
     universities, programs, requirements = {}, [], []
     for r in rows:
-        uid = slug(re.sub(r"\(.*?\)", "", r["University"]))
+        uid = slug(r["University"])
         universities.setdefault(
             uid,
-            {"id": uid, "name": r["University"], "country": r["Country"], "city": "", "listNo": int(re.search(r"\d+", r["Bolashak list no."]).group())},
+            {"id": uid, "name": r["University"], "country": r["Country"], "city": "", "websiteUrl": links[r["ID"]]["University website"], "listNo": int(re.search(r"\d+", r["Bolashak list no."]).group())},
         )
         level = level_of(r["Degree"])
         pslug = f"{r['ID'].lower()}-{uid}-{slug(r['Programme'])[:40].strip('-')}"
@@ -60,7 +67,7 @@ def main(path: str) -> None:
                 "field": r["Field"],
                 "language": r["Language"],
                 "format": "On campus",
-                "officialUrl": r["Official source"],
+                "officialUrl": links[r["ID"]]["Programme page"] or r["Official source"],
                 "summary": f"{r['Duration']}. Credits: {r['Credits']}.",
                 "deadline": {"label": template["deadline"]["label"], "date": None, "source": None, "status": "conflict" if r["Application deadline"].startswith("Conflict") else "missing", "verifiedAt": None, "validUntil": None, **({"conflictNote": r["Application deadline"]} if r["Application deadline"].startswith("Conflict") else {})},
             }
@@ -86,10 +93,10 @@ def main(path: str) -> None:
             if conflict:
                 rec["conflictNote"] = cell
             requirements.append(rec)
-    keep = {"id", "name", "country", "city"}
+    keep = {"id", "name", "country", "city", "websiteUrl"}
     unis = [{k: v for k, v in u.items() if k in keep} for u in universities.values()]
     (DATA / "catalogue.json").write_text(json.dumps({"universities": unis, "programs": programs, "requirements": requirements}, indent=1, ensure_ascii=False) + "\n")
-    pilot = [{"id": r["ID"], "universityId": slug(re.sub(r"\(.*?\)", "", r["University"])), "listNo": universities[slug(re.sub(r"\(.*?\)", "", r["University"]))]["listNo"], "cells": r} for r in rows]
+    pilot = [{"id": r["ID"], "universityId": slug(r["University"]), "listNo": universities[slug(r["University"])]["listNo"], "cells": r} for r in rows]
     (DATA / "pilot-programmes.json").write_text(json.dumps(pilot, indent=1, ensure_ascii=False) + "\n")
     print(f"{len(universities)} universities, {len(programs)} programmes, {len(requirements)} requirements")
 

@@ -1,6 +1,6 @@
 # Pilot programmes and programme template (DIP-53)
 
-The pilot catalogue holds 20 programmes at 19 universities. The collection sheet is committed as [data/pilot-programmes.csv](data/pilot-programmes.csv). The website loads it through `src/frontend/scripts/import_pilot_programmes.py` into `src/frontend/lib/data/catalogue.json` (universities, programmes, requirement records) and `pilot-programmes.json` (the cells as collected). The Programmes and Institutions pages show only these records.
+The pilot catalogue holds 20 programmes at 20 institution records (Oxford is split into undergraduate and graduate, as its admissions are). The collection sheet is committed as [data/pilot-programmes.csv](data/pilot-programmes.csv). The website loads it through `src/frontend/scripts/import_pilot_programmes.py` into `src/frontend/lib/data/catalogue.json` (universities, programmes, requirement records) and `pilot-programmes.json` (the cells as collected). The Programmes and Institutions pages show only these records.
 
 ## The list
 
@@ -10,7 +10,7 @@ The pilot catalogue holds 20 programmes at 19 universities. The collection sheet
 | Master | 8 | Stanford MS CS, Harvard SM Data Science, Berkeley MEng EECS, Columbia MS CS, NYU Courant MS CS, CMU MSCS, Cornell MEng CS, Johns Hopkins MSE CS |
 | PhD / DPhil | 6 | MIT EECS, Princeton CS, Yale CS, Duke CS, Imperial Computing, Oxford DPhil CS (see note) |
 
-Oxford has one Bachelor and one DPhil row, so 19 universities carry 20 programmes.
+Oxford has one Bachelor and one DPhil row, stored as two institutions, so each of the 20 programmes has its own institution. Website and programme-page links come from `data/pilot-links.csv`.
 
 ## Why these programmes
 
@@ -52,5 +52,5 @@ Every sheet row is "Partially verified", and many cells are free text or come fr
 ## Open points
 
 - No Kazakhstan programme (see above).
-- Oxford appears twice (Bachelor and DPhil), as the sheet notes; the institution has two programmes.
+- Oxford appears twice (Bachelor and DPhil), as the sheet notes; it is two institution records, undergraduate and graduate.
 - Verification dates in the sheet are "25 дек. 2026" and are not copied into records until a value is confirmed.

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { LEVEL_LABEL } from "@/lib/catalogue";
 import { institutions, institutionCountries, programsOf, type Institution } from "@/lib/institutions";
 import { FilterGroup, Option } from "./filter-ui";
 import { IconChevron, IconFilter, IconSearch } from "./icons";
@@ -27,7 +28,8 @@ export function InstitutionTile({ name, size = 56 }: { name: string; size?: numb
 }
 
 function InstitutionRow({ i }: { i: Institution }) {
-  const n = programsOf(i.id).length;
+  const progs = programsOf(i.id);
+  const byLevel = (["bachelor", "master", "phd"] as const).map((l) => [l, progs.filter((p) => p.level === l).length] as const).filter(([, c]) => c > 0);
   return (
     <li>
       <Link href={`/institutions/${i.id}`} className="lift flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[20px] border border-line bg-surface p-4 shadow-[var(--shadow)] hover:border-primary">
@@ -37,7 +39,7 @@ function InstitutionRow({ i }: { i: Institution }) {
           <p className="text-sm text-muted">{i.city ? `${i.city}, ` : ""}{i.country}{i.nameRu ? ` · ${i.nameRu}` : ""}</p>
         </div>
         <div className="flex items-center gap-3 text-sm">
-          {n ? <Tag>{`${n} programme${n > 1 ? "s" : ""}`}</Tag> : null}
+          {byLevel.map(([l, c]) => <Tag key={l}>{`${c} ${LEVEL_LABEL[l]}`}</Tag>)}
           <span className="text-muted"><IconChevron size={16} /></span>
         </div>
       </Link>
