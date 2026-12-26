@@ -215,7 +215,7 @@ function SidebarFooter({ role, onSignOut, collapsed = false }: { role: Role; onS
   );
 }
 
-function Topbar({ role, onMenu, attention, notices }: { role: Role; onMenu: () => void; attention: number; notices: Notice[] }) {
+function Topbar({ role, email, onMenu, attention, notices }: { role: Role; email: string | null; onMenu: () => void; attention: number; notices: Notice[] }) {
   const pathname = usePathname();
   const crumbs = crumbsFor(pathname);
   const onSettings = pathname.startsWith("/app/settings");
@@ -270,8 +270,8 @@ function Topbar({ role, onMenu, attention, notices }: { role: Role; onMenu: () =
                 <IconSettings size={19} />
               </Link>
             ) : null}
-            <Link href={role === "admin" ? "/admin" : "/app/profile"} aria-label={role === "admin" ? "Administrator" : "Profile"} className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-fg">
-              {role === "admin" ? "A" : "Y"}
+            <Link href={role === "admin" ? "/admin" : "/app/profile"} aria-label={`${role === "admin" ? "Administrator" : "Profile"}${email ? `: ${email}` : ""}`} title={email ?? undefined} className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-semibold uppercase text-primary-fg">
+              {email ? email[0] : role === "admin" ? "A" : "Y"}
             </Link>
           </>
         )}
@@ -344,7 +344,7 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
 
       <div className="min-w-0 flex-1 p-0 md:p-3 md:pl-0">
         <div className="min-h-screen rounded-none bg-sheet md:min-h-[calc(100vh-1.5rem)] md:rounded-[28px] md:border md:border-line/70 md:shadow-[var(--shadow)]">
-          <Topbar role={role} onMenu={() => setOpen(true)} attention={attention} notices={notices} />
+          <Topbar role={role} email={state.account?.email ?? null} onMenu={() => setOpen(true)} attention={attention} notices={notices} />
           <main id="content" className="px-5 pb-8 pt-3 md:px-8">{children}</main>
           <footer className="border-t border-line px-5 py-4 text-xs text-muted md:px-8">
             Pathly is a support tool only. It does not guarantee admission; always confirm requirements and submit on the official website.

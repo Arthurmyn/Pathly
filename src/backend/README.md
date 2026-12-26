@@ -70,6 +70,8 @@ Both POST endpoints answer `{access_token, token_type: "bearer", expires_in, use
 - Tokens: HS256 JWT with `sub` (user id), `role`, `iat` and `exp`; lifetime `ACCESS_TOKEN_MINUTES` (default 30). Only HS256 is accepted, so `alg: none` tokens are refused.
 - Secret: `JWT_SECRET` comes from the environment (`.env`, never committed). The backend does not start with a value shorter than 32 characters or one that starts with `change-me`. Generate one with `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`.
 
+The frontend uses these endpoints through a client typed from the OpenAPI schema (DIP-58). After changing an endpoint, run `python -m app.jobs.export_openapi` (writes `src/frontend/lib/api/openapi.json`) and then `npm run api:types` in `src/frontend`; `tests/backend/test_export_openapi.py` fails until the file matches the API.
+
 ## Roles and endpoint guards (DIP-28)
 Two roles: `applicant` and `administrator` (`users.role`). Every protected route depends on `require_roles(...)` from `app/routers/auth.py`:
 | Route | Allowed roles | Without a token | Wrong role |

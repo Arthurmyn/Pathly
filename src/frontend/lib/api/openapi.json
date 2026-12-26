@@ -1,0 +1,7035 @@
+{
+  "components": {
+    "schemas": {
+      "AdvisorReply": {
+        "description": "The answer with where it was stored in the chat history (DIP-50).",
+        "properties": {
+          "answer": {
+            "description": "Every statement ends with [C<chunk_id>] naming a source. For a refusal, a fixed text that points to the official page",
+            "title": "Answer",
+            "type": "string"
+          },
+          "answer_id": {
+            "description": "The stored answer message",
+            "title": "Answer Id",
+            "type": "integer"
+          },
+          "call_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Id of the language model call, if any",
+            "title": "Call Id"
+          },
+          "conversation_id": {
+            "title": "Conversation Id",
+            "type": "integer"
+          },
+          "notices": {
+            "description": "Stale or Conflict records of the programme (of the kinds asked about) that were not used; stated in the refusal text, and listed here also beside an answer",
+            "items": {
+              "$ref": "#/components/schemas/RecordNotice"
+            },
+            "title": "Notices",
+            "type": "array"
+          },
+          "official_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The programme's official page, when the programme is known",
+            "title": "Official Url"
+          },
+          "question_id": {
+            "description": "The stored question message",
+            "title": "Question Id",
+            "type": "integer"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sources": {
+            "description": "The cited passages, in order of first citation; never empty when answered",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "status": {
+            "description": "answered: `answer` is grounded and `sources` lists what it cites. Anything else is a refusal with that reason: nothing is claimed, and `answer` is a fixed text (for record_stale and record_conflict it states the record's status).",
+            "enum": [
+              "answered",
+              "off_topic",
+              "programme_not_in_catalogue",
+              "no_verified_sources",
+              "record_stale",
+              "record_conflict",
+              "not_answerable",
+              "invalid_citation",
+              "unsupported_figure",
+              "incomplete_answer"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "answer",
+          "sources",
+          "scope",
+          "notices",
+          "conversation_id",
+          "question_id",
+          "answer_id"
+        ],
+        "title": "AdvisorReply",
+        "type": "object"
+      },
+      "ApplicationCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "programme_id": {
+            "description": "The programme to add to the shortlist",
+            "exclusiveMinimum": 0.0,
+            "title": "Programme Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "programme_id"
+        ],
+        "title": "ApplicationCreate",
+        "type": "object"
+      },
+      "ApplicationOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "next_statuses": {
+            "description": "The statuses this application may change to now",
+            "items": {
+              "enum": [
+                "shortlisted",
+                "preparing",
+                "submitted",
+                "accepted",
+                "rejected",
+                "withdrawn",
+                "enrolled"
+              ],
+              "type": "string"
+            },
+            "title": "Next Statuses",
+            "type": "array"
+          },
+          "programme": {
+            "$ref": "#/components/schemas/app__schemas__applications__ProgrammeSummary"
+          },
+          "status": {
+            "enum": [
+              "shortlisted",
+              "preparing",
+              "submitted",
+              "accepted",
+              "rejected",
+              "withdrawn",
+              "enrolled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "status_changed_at": {
+            "format": "date-time",
+            "title": "Status Changed At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "status_changed_at",
+          "created_at",
+          "next_statuses",
+          "programme"
+        ],
+        "title": "ApplicationOut",
+        "type": "object"
+      },
+      "AskRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "conversation_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Continue this conversation of the applicant (DIP-50); a new one when left out. Earlier messages are stored, not sent to the model: each question is answered on its own.",
+            "title": "Conversation Id"
+          },
+          "programme_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ask about this programme. Without it, the programme is taken from the question if it names exactly one.",
+            "title": "Programme Id"
+          },
+          "question": {
+            "description": "The applicant's question. E-mails, phone and identity numbers and introduced names are removed before it reaches the language model.",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "AskRequest",
+        "type": "object"
+      },
+      "ChecklistItemOut": {
+        "properties": {
+          "data_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "verified",
+                  "unverified",
+                  "stale",
+                  "missing",
+                  "conflict"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Status of the requirement's record today",
+            "title": "Data Status"
+          },
+          "detail": {
+            "description": "The rule, or why the document is needed",
+            "title": "Detail",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "done_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done At"
+          },
+          "key": {
+            "description": "\"req-<requirement id>\" or \"doc-<name>\"; use it to tick",
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "requirement",
+              "document"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pathway": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pathway"
+          },
+          "requirement_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for a standard document",
+            "title": "Requirement Id"
+          },
+          "requirement_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement Kind"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "to_verify": {
+            "description": "The record is not Verified today: do not rely on it until it is confirmed",
+            "title": "To Verify",
+            "type": "boolean"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "label",
+          "detail",
+          "to_verify",
+          "done"
+        ],
+        "title": "ChecklistItemOut",
+        "type": "object"
+      },
+      "ChecklistOut": {
+        "properties": {
+          "application_id": {
+            "title": "Application Id",
+            "type": "integer"
+          },
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChecklistItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "pathway": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The pathway filter, if one was given",
+            "title": "Pathway"
+          },
+          "programme_id": {
+            "title": "Programme Id",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "application_id",
+          "programme_id",
+          "total",
+          "done",
+          "items"
+        ],
+        "title": "ChecklistOut",
+        "type": "object"
+      },
+      "ChecklistTick": {
+        "additionalProperties": false,
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "done"
+        ],
+        "title": "ChecklistTick",
+        "type": "object"
+      },
+      "ConfirmRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmed": {
+            "const": true,
+            "description": "Must be true: the applicant confirms",
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfileIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The profile as the applicant corrected it; the proposal if left out"
+          }
+        },
+        "required": [
+          "confirmed"
+        ],
+        "title": "ConfirmRequest",
+        "type": "object"
+      },
+      "ConversationOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageOut"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "started_at",
+          "updated_at",
+          "messages"
+        ],
+        "title": "ConversationOut",
+        "type": "object"
+      },
+      "ConversationSummary": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "messages": {
+            "title": "Messages",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "title": {
+            "description": "The first question, shortened",
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "started_at",
+          "updated_at",
+          "messages"
+        ],
+        "title": "ConversationSummary",
+        "type": "object"
+      },
+      "DataStatus": {
+        "enum": [
+          "verified",
+          "unverified",
+          "stale",
+          "missing",
+          "conflict"
+        ],
+        "title": "DataStatus",
+        "type": "string"
+      },
+      "DeadlineFields": {
+        "additionalProperties": false,
+        "properties": {
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "kind": {
+            "enum": [
+              "application",
+              "scholarship",
+              "documents",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "operator": {
+            "enum": [
+              "lte",
+              "gte",
+              "eq"
+            ],
+            "title": "Operator",
+            "type": "string"
+          },
+          "pathway": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Pathway",
+            "type": "string"
+          },
+          "source_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Source Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source_id",
+          "kind",
+          "label",
+          "operator",
+          "pathway"
+        ],
+        "title": "DeadlineFields",
+        "type": "object"
+      },
+      "DeadlineOut": {
+        "properties": {
+          "conflict_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conflict Note"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "operator": {
+            "title": "Operator",
+            "type": "string"
+          },
+          "pathway": {
+            "title": "Pathway",
+            "type": "string"
+          },
+          "programme_id": {
+            "title": "Programme Id",
+            "type": "integer"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "unverified",
+              "stale",
+              "missing",
+              "conflict"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          }
+        },
+        "required": [
+          "id",
+          "programme_id",
+          "source_id",
+          "kind",
+          "label",
+          "operator",
+          "pathway",
+          "status"
+        ],
+        "title": "DeadlineOut",
+        "type": "object"
+      },
+      "DeadlinePatch": {
+        "additionalProperties": false,
+        "properties": {
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "application",
+                  "scholarship",
+                  "documents",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "operator": {
+            "anyOf": [
+              {
+                "enum": [
+                  "lte",
+                  "gte",
+                  "eq"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator"
+          },
+          "pathway": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pathway"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          }
+        },
+        "title": "DeadlinePatch",
+        "type": "object"
+      },
+      "DeadlineView": {
+        "properties": {
+          "conflict_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conflict Note"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "operator": {
+            "title": "Operator",
+            "type": "string"
+          },
+          "pathway": {
+            "title": "Pathway",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceView"
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "unverified",
+              "stale",
+              "missing",
+              "conflict"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "label",
+          "operator",
+          "pathway",
+          "status",
+          "source"
+        ],
+        "title": "DeadlineView",
+        "type": "object"
+      },
+      "DeleteAccountRequest": {
+        "properties": {
+          "password": {
+            "format": "password",
+            "maxLength": 128,
+            "title": "Password",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "title": "DeleteAccountRequest",
+        "type": "object"
+      },
+      "DraftOut": {
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null before the first extraction",
+            "title": "Id"
+          },
+          "missing": {
+            "description": "Required fields that are still empty",
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/ProfileIn",
+            "description": "Validated values; not used by matching"
+          },
+          "questions": {
+            "description": "Follow-up questions for missing fields",
+            "items": {
+              "$ref": "#/components/schemas/FollowUp"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "ready_to_confirm": {
+            "title": "Ready To Confirm",
+            "type": "boolean"
+          },
+          "rejected": {
+            "description": "Values from the latest extraction that failed validation",
+            "items": {
+              "$ref": "#/components/schemas/RejectedValue"
+            },
+            "title": "Rejected",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "not_started",
+              "open"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "status",
+          "proposal",
+          "missing",
+          "questions",
+          "rejected",
+          "ready_to_confirm"
+        ],
+        "title": "DraftOut",
+        "type": "object"
+      },
+      "EligibilityReport": {
+        "properties": {
+          "application_id": {
+            "title": "Application Id",
+            "type": "integer"
+          },
+          "evaluated_on": {
+            "format": "date",
+            "title": "Evaluated On",
+            "type": "string"
+          },
+          "profile_saved": {
+            "description": "False when the applicant has not saved a profile yet",
+            "title": "Profile Saved",
+            "type": "boolean"
+          },
+          "programme": {
+            "$ref": "#/components/schemas/ProgrammeRef"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/RequirementResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/Summary"
+          }
+        },
+        "required": [
+          "application_id",
+          "programme",
+          "evaluated_on",
+          "profile_saved",
+          "summary",
+          "results"
+        ],
+        "title": "EligibilityReport",
+        "type": "object"
+      },
+      "Exam": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "passed",
+              "planned"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "state"
+        ],
+        "title": "Exam",
+        "type": "object"
+      },
+      "ExtractRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "description": "The applicant's own words. E-mails, phone and identity numbers and introduced names are removed before the text reaches the language model.",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ExtractRequest",
+        "type": "object"
+      },
+      "FollowUp": {
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "question"
+        ],
+        "title": "FollowUp",
+        "type": "object"
+      },
+      "Gap": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "outcome_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Outcome Counts",
+            "type": "object"
+          },
+          "reason": {
+            "enum": [
+              "requirement_not_met",
+              "planned_not_taken",
+              "profile_value_missing",
+              "cannot_compare",
+              "record_conflict",
+              "record_stale",
+              "record_unverified",
+              "record_missing"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/GapItem"
+            },
+            "title": "Requirements",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "title",
+          "action",
+          "outcome_counts",
+          "requirements"
+        ],
+        "title": "Gap",
+        "type": "object"
+      },
+      "GapItem": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "requirement_id": {
+            "title": "Requirement Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "requirement_id",
+          "label"
+        ],
+        "title": "GapItem",
+        "type": "object"
+      },
+      "Gpa": {
+        "additionalProperties": false,
+        "properties": {
+          "scale": {
+            "description": "One of 4, 4.3, 5, 10, 20, 100",
+            "title": "Scale",
+            "type": "number"
+          },
+          "value": {
+            "minimum": 0.0,
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "scale"
+        ],
+        "title": "Gpa",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "LLMFailure": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "retryable": {
+            "title": "Retryable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ],
+        "title": "LLMFailure",
+        "type": "object"
+      },
+      "LanguageTest": {
+        "additionalProperties": false,
+        "description": "A score, a plan to take the test, or both (for a retake).",
+        "properties": {
+          "planned": {
+            "default": false,
+            "title": "Planned",
+            "type": "boolean"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "sections": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sections"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "test": {
+            "enum": [
+              "ielts",
+              "toefl"
+            ],
+            "title": "Test",
+            "type": "string"
+          }
+        },
+        "required": [
+          "test"
+        ],
+        "title": "LanguageTest",
+        "type": "object"
+      },
+      "LogEntry": {
+        "properties": {
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "admin_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Admin Email"
+          },
+          "admin_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Admin Id"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "from_status": {
+            "$ref": "#/components/schemas/DataStatus"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "requirement_id": {
+            "title": "Requirement Id",
+            "type": "integer"
+          },
+          "to_status": {
+            "$ref": "#/components/schemas/DataStatus"
+          }
+        },
+        "required": [
+          "id",
+          "requirement_id",
+          "actor",
+          "from_status",
+          "to_status",
+          "at"
+        ],
+        "title": "LogEntry",
+        "type": "object"
+      },
+      "LoginRequest": {
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "format": "password",
+            "maxLength": 128,
+            "title": "Password",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest",
+        "type": "object"
+      },
+      "MessageOut": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "author": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Author",
+            "type": "string"
+          },
+          "body": {
+            "description": "The question as sent to the model (redacted), or the answer",
+            "title": "Body",
+            "type": "string"
+          },
+          "cited_chunk_ids": {
+            "description": "Knowledge chunks the answer cites",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Cited Chunk Ids",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "programme_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Programme Id"
+          },
+          "refused": {
+            "title": "Refused",
+            "type": "boolean"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For an answer: answered, or the refusal reason",
+            "title": "Status"
+          }
+        },
+        "required": [
+          "id",
+          "author",
+          "body",
+          "refused",
+          "cited_chunk_ids",
+          "at"
+        ],
+        "title": "MessageOut",
+        "type": "object"
+      },
+      "ProfileIn": {
+        "additionalProperties": false,
+        "description": "The whole profile. Every field may be left empty while onboarding is not finished.",
+        "properties": {
+          "budget_usd": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Usd"
+          },
+          "current_degree": {
+            "anyOf": [
+              {
+                "enum": [
+                  "high_school",
+                  "bachelor",
+                  "master"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Degree"
+          },
+          "documents_ready": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documents Ready"
+          },
+          "exams": {
+            "items": {
+              "$ref": "#/components/schemas/Exam"
+            },
+            "maxItems": 20,
+            "title": "Exams",
+            "type": "array"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "funding": {
+            "anyOf": [
+              {
+                "enum": [
+                  "self",
+                  "scholarship",
+                  "unsure"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Funding"
+          },
+          "gpa": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Gpa"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intake": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "Fall 2027"
+            ],
+            "title": "Intake"
+          },
+          "language_tests": {
+            "items": {
+              "$ref": "#/components/schemas/LanguageTest"
+            },
+            "maxItems": 2,
+            "title": "Language Tests",
+            "type": "array"
+          },
+          "target_countries": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Target Countries",
+            "type": "array"
+          },
+          "target_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "bachelor",
+                  "master",
+                  "phd"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Level"
+          },
+          "work_field": {
+            "anyOf": [
+              {
+                "enum": [
+                  "same",
+                  "related",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Field"
+          },
+          "work_years": {
+            "anyOf": [
+              {
+                "maximum": 60.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Years"
+          }
+        },
+        "title": "ProfileIn",
+        "type": "object"
+      },
+      "ProfileOut": {
+        "additionalProperties": false,
+        "description": "The stored profile. `updated_at` is null when the applicant has not saved one yet.",
+        "properties": {
+          "budget_usd": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Usd"
+          },
+          "current_degree": {
+            "anyOf": [
+              {
+                "enum": [
+                  "high_school",
+                  "bachelor",
+                  "master"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Degree"
+          },
+          "documents_ready": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documents Ready"
+          },
+          "exams": {
+            "items": {
+              "$ref": "#/components/schemas/Exam"
+            },
+            "maxItems": 20,
+            "title": "Exams",
+            "type": "array"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "funding": {
+            "anyOf": [
+              {
+                "enum": [
+                  "self",
+                  "scholarship",
+                  "unsure"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Funding"
+          },
+          "gpa": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Gpa"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intake": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "Fall 2027"
+            ],
+            "title": "Intake"
+          },
+          "language_tests": {
+            "items": {
+              "$ref": "#/components/schemas/LanguageTest"
+            },
+            "maxItems": 2,
+            "title": "Language Tests",
+            "type": "array"
+          },
+          "target_countries": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Target Countries",
+            "type": "array"
+          },
+          "target_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "bachelor",
+                  "master",
+                  "phd"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Level"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "work_field": {
+            "anyOf": [
+              {
+                "enum": [
+                  "same",
+                  "related",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Field"
+          },
+          "work_years": {
+            "anyOf": [
+              {
+                "maximum": 60.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Years"
+          }
+        },
+        "title": "ProfileOut",
+        "type": "object"
+      },
+      "ProgrammeDetail": {
+        "description": "A programme with everything entered for it.",
+        "properties": {
+          "deadlines": {
+            "items": {
+              "$ref": "#/components/schemas/DeadlineOut"
+            },
+            "title": "Deadlines",
+            "type": "array"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "official_url": {
+            "title": "Official Url",
+            "type": "string"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/RequirementOut"
+            },
+            "title": "Requirements",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "university_id": {
+            "title": "University Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "university_id",
+          "slug",
+          "name",
+          "level",
+          "field",
+          "language",
+          "format",
+          "official_url",
+          "requirements",
+          "deadlines"
+        ],
+        "title": "ProgrammeDetail",
+        "type": "object"
+      },
+      "ProgrammeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Field",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "on_campus",
+              "online",
+              "hybrid"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "language": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Language",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "bachelor",
+              "master",
+              "phd"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "official_url": {
+            "maxLength": 2048,
+            "pattern": "^https?://\\S+$",
+            "title": "Official Url",
+            "type": "string"
+          },
+          "slug": {
+            "maxLength": 120,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "university_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "University Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "university_id",
+          "slug",
+          "name",
+          "level",
+          "field",
+          "language",
+          "format",
+          "official_url"
+        ],
+        "title": "ProgrammeIn",
+        "type": "object"
+      },
+      "ProgrammeList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__programmes__ProgrammeSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "description": "Programmes that match the filters, before limit and offset",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "limit",
+          "offset",
+          "items"
+        ],
+        "title": "ProgrammeList",
+        "type": "object"
+      },
+      "ProgrammeOut": {
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "format": {
+            "title": "Format",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "official_url": {
+            "title": "Official Url",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "university_id": {
+            "title": "University Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "university_id",
+          "slug",
+          "name",
+          "level",
+          "field",
+          "language",
+          "format",
+          "official_url"
+        ],
+        "title": "ProgrammeOut",
+        "type": "object"
+      },
+      "ProgrammePatch": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "enum": [
+                  "on_campus",
+                  "online",
+                  "hybrid"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "bachelor",
+                  "master",
+                  "phd"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "official_url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "pattern": "^https?://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Official Url"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "university_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "University Id"
+          }
+        },
+        "title": "ProgrammePatch",
+        "type": "object"
+      },
+      "ProgrammeRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name"
+        ],
+        "title": "ProgrammeRef",
+        "type": "object"
+      },
+      "ProgrammeWithRequirements": {
+        "properties": {
+          "deadlines": {
+            "items": {
+              "$ref": "#/components/schemas/DeadlineView"
+            },
+            "title": "Deadlines",
+            "type": "array"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "on_campus",
+              "online",
+              "hybrid"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "bachelor",
+              "master",
+              "phd"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "official_url": {
+            "title": "Official Url",
+            "type": "string"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/RequirementView"
+            },
+            "title": "Requirements",
+            "type": "array"
+          },
+          "requirements_total": {
+            "title": "Requirements Total",
+            "type": "integer"
+          },
+          "requirements_verified": {
+            "description": "Requirements that are Verified today (inside their validity window)",
+            "title": "Requirements Verified",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "university": {
+            "$ref": "#/components/schemas/UniversityView"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "level",
+          "field",
+          "language",
+          "format",
+          "official_url",
+          "university",
+          "requirements_total",
+          "requirements_verified",
+          "requirements",
+          "deadlines"
+        ],
+        "title": "ProgrammeWithRequirements",
+        "type": "object"
+      },
+      "Queue": {
+        "properties": {
+          "counts": {
+            "additionalProperties": true,
+            "title": "Counts",
+            "type": "object"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/QueueItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "counts",
+          "total",
+          "items"
+        ],
+        "title": "Queue",
+        "type": "object"
+      },
+      "QueueItem": {
+        "properties": {
+          "conflict_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conflict Note"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pathway": {
+            "title": "Pathway",
+            "type": "string"
+          },
+          "programme_name": {
+            "title": "Programme Name",
+            "type": "string"
+          },
+          "programme_slug": {
+            "title": "Programme Slug",
+            "type": "string"
+          },
+          "requirement_id": {
+            "title": "Requirement Id",
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/QueueSource"
+          },
+          "source_changed": {
+            "title": "Source Changed",
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DataStatus"
+          },
+          "stored_status": {
+            "$ref": "#/components/schemas/DataStatus"
+          },
+          "university": {
+            "title": "University",
+            "type": "string"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "value": {
+            "title": "Value"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          }
+        },
+        "required": [
+          "requirement_id",
+          "programme_slug",
+          "programme_name",
+          "university",
+          "kind",
+          "label",
+          "pathway",
+          "status",
+          "stored_status",
+          "source_changed",
+          "source"
+        ],
+        "title": "QueueItem",
+        "type": "object"
+      },
+      "QueueSource": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "tier": {
+            "title": "Tier",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "title",
+          "tier"
+        ],
+        "title": "QueueSource",
+        "type": "object"
+      },
+      "QueueStatus": {
+        "description": "The statuses that have a queue. Verified records are not in one.",
+        "enum": [
+          "stale",
+          "missing",
+          "unverified",
+          "conflict"
+        ],
+        "title": "QueueStatus",
+        "type": "string"
+      },
+      "RecordNotice": {
+        "description": "A record of the programme that is Stale or in Conflict, so it was not used.",
+        "properties": {
+          "conflict_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conflict Note"
+          },
+          "kind": {
+            "enum": [
+              "requirement",
+              "deadline"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "record_kind": {
+            "title": "Record Kind",
+            "type": "string"
+          },
+          "source_title": {
+            "title": "Source Title",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "stale",
+              "conflict"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last day it was valid",
+            "title": "Valid Until"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          }
+        },
+        "required": [
+          "kind",
+          "record_kind",
+          "label",
+          "status",
+          "source_url",
+          "source_title"
+        ],
+        "title": "RecordNotice",
+        "type": "object"
+      },
+      "RegisterRequest": {
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "format": "password",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "RegisterRequest",
+        "type": "object"
+      },
+      "RejectedValue": {
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value"
+          }
+        },
+        "required": [
+          "field",
+          "reason"
+        ],
+        "title": "RejectedValue",
+        "type": "object"
+      },
+      "RequirementFields": {
+        "additionalProperties": false,
+        "description": "The content of a requirement. Its status is not a field: see CatalogueRecords.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "degree_required",
+              "gpa_min",
+              "language_min",
+              "exam_required",
+              "work_experience_min",
+              "documents_ready"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "operator": {
+            "enum": [
+              "gte",
+              "lte",
+              "eq",
+              "in"
+            ],
+            "title": "Operator",
+            "type": "string"
+          },
+          "pathway": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Pathway",
+            "type": "string"
+          },
+          "section_min": {
+            "anyOf": [
+              {
+                "maximum": 9.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Min"
+          },
+          "source_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Source Id",
+            "type": "integer"
+          },
+          "test": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ielts",
+                  "toefl"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "title": "Value"
+          }
+        },
+        "required": [
+          "source_id",
+          "kind",
+          "label",
+          "operator",
+          "pathway"
+        ],
+        "title": "RequirementFields",
+        "type": "object"
+      },
+      "RequirementOut": {
+        "properties": {
+          "conflict_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conflict Note"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "operator": {
+            "title": "Operator",
+            "type": "string"
+          },
+          "pathway": {
+            "title": "Pathway",
+            "type": "string"
+          },
+          "programme_id": {
+            "title": "Programme Id",
+            "type": "integer"
+          },
+          "section_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Min"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "unverified",
+              "stale",
+              "missing",
+              "conflict"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "test": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "value": {
+            "title": "Value"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          }
+        },
+        "required": [
+          "id",
+          "programme_id",
+          "source_id",
+          "kind",
+          "label",
+          "operator",
+          "pathway",
+          "status"
+        ],
+        "title": "RequirementOut",
+        "type": "object"
+      },
+      "RequirementPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "degree_required",
+                  "gpa_min",
+                  "language_min",
+                  "exam_required",
+                  "work_experience_min",
+                  "documents_ready"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "operator": {
+            "anyOf": [
+              {
+                "enum": [
+                  "gte",
+                  "lte",
+                  "eq",
+                  "in"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator"
+          },
+          "pathway": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pathway"
+          },
+          "section_min": {
+            "anyOf": [
+              {
+                "maximum": 9.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Min"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "test": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ielts",
+                  "toefl"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "title": "Value"
+          }
+        },
+        "title": "RequirementPatch",
+        "type": "object"
+      },
+      "RequirementResult": {
+        "properties": {
+          "applicant_value": {
+            "description": "What the profile says about it, or that it is not in the profile",
+            "title": "Applicant Value",
+            "type": "string"
+          },
+          "compared_value": {
+            "description": "The applicant value after conversion, if it was compared",
+            "title": "Compared Value"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "gap_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "requirement_not_met",
+                  "planned_not_taken",
+                  "profile_value_missing",
+                  "cannot_compare",
+                  "record_conflict",
+                  "record_stale",
+                  "record_unverified",
+                  "record_missing"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it is a gap; null when met",
+            "title": "Gap Reason"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "normalisation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the value was converted, if so",
+            "title": "Normalisation"
+          },
+          "outcome": {
+            "description": "met, not_met, pending (a planned test or exam) or unknown. Unknown is never reported as met.",
+            "enum": [
+              "met",
+              "not_met",
+              "pending",
+              "unknown"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "pathway": {
+            "title": "Pathway",
+            "type": "string"
+          },
+          "profile_has_value": {
+            "title": "Profile Has Value",
+            "type": "boolean"
+          },
+          "required": {
+            "description": "The required value as stored; null while missing",
+            "title": "Required"
+          },
+          "requirement_id": {
+            "title": "Requirement Id",
+            "type": "integer"
+          },
+          "rule": {
+            "description": "What the requirement asks, in words. Always present",
+            "title": "Rule",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceRef"
+          },
+          "verification": {
+            "$ref": "#/components/schemas/Verification"
+          }
+        },
+        "required": [
+          "requirement_id",
+          "kind",
+          "label",
+          "pathway",
+          "outcome",
+          "rule",
+          "applicant_value",
+          "profile_has_value",
+          "explanation",
+          "source",
+          "verification"
+        ],
+        "title": "RequirementResult",
+        "type": "object"
+      },
+      "RequirementView": {
+        "properties": {
+          "conflict_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conflict Note"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "operator": {
+            "title": "Operator",
+            "type": "string"
+          },
+          "pathway": {
+            "title": "Pathway",
+            "type": "string"
+          },
+          "section_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Min"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceView"
+          },
+          "status": {
+            "description": "The status today: a Verified record past valid_until is already Stale, and one without a Tier 1 source is Unverified",
+            "enum": [
+              "verified",
+              "unverified",
+              "stale",
+              "missing",
+              "conflict"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "test": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "value": {
+            "title": "Value"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "label",
+          "operator",
+          "pathway",
+          "status",
+          "source"
+        ],
+        "title": "RequirementView",
+        "type": "object"
+      },
+      "RoadmapOut": {
+        "properties": {
+          "application_id": {
+            "title": "Application Id",
+            "type": "integer"
+          },
+          "deadline_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The verified deadline the dates count back from, if there is one",
+            "title": "Deadline Id"
+          },
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "generated_on": {
+            "format": "date",
+            "title": "Generated On",
+            "type": "string"
+          },
+          "roadmap_id": {
+            "title": "Roadmap Id",
+            "type": "integer"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/TaskOut"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "version": {
+            "description": "Starts at 1; a recomputation that changes the plan adds one",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "application_id",
+          "roadmap_id",
+          "version",
+          "generated_on",
+          "total",
+          "done",
+          "tasks"
+        ],
+        "title": "RoadmapOut",
+        "type": "object"
+      },
+      "Scope": {
+        "description": "How the question was mapped before retrieval.",
+        "properties": {
+          "programme_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Programme Id"
+          },
+          "programme_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Programme Name"
+          },
+          "requirement_types": {
+            "description": "Record kinds the question was mapped to; empty when none was recognised",
+            "items": {
+              "type": "string"
+            },
+            "title": "Requirement Types",
+            "type": "array"
+          },
+          "widened": {
+            "description": "Nothing matched the requirement types, so the search was widened to all",
+            "title": "Widened",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "requirement_types",
+          "widened"
+        ],
+        "title": "Scope",
+        "type": "object"
+      },
+      "Sections": {
+        "additionalProperties": false,
+        "properties": {
+          "listening": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listening"
+          },
+          "reading": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reading"
+          },
+          "speaking": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaking"
+          },
+          "writing": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Writing"
+          }
+        },
+        "title": "Sections",
+        "type": "object"
+      },
+      "Source": {
+        "description": "A passage the answer cites, with where it comes from and when it was verified.",
+        "properties": {
+          "chunk_id": {
+            "description": "The identifier used in the answer, as [C<chunk_id>]",
+            "title": "Chunk Id",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "requirement",
+              "deadline"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "programme_id": {
+            "title": "Programme Id",
+            "type": "integer"
+          },
+          "record_kind": {
+            "description": "The requirement kind (for example gpa_min) or deadline",
+            "title": "Record Kind",
+            "type": "string"
+          },
+          "source_tier": {
+            "title": "Source Tier",
+            "type": "integer"
+          },
+          "source_title": {
+            "title": "Source Title",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last day the record is valid",
+            "title": "Valid Until"
+          },
+          "verified_at": {
+            "format": "date",
+            "title": "Verified At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chunk_id",
+          "text",
+          "kind",
+          "record_kind",
+          "programme_id",
+          "source_url",
+          "source_title",
+          "source_tier",
+          "verified_at"
+        ],
+        "title": "Source",
+        "type": "object"
+      },
+      "SourceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "tier": {
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Tier",
+            "type": "integer"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "maxLength": 2048,
+            "pattern": "^https?://\\S+$",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "title",
+          "tier"
+        ],
+        "title": "SourceIn",
+        "type": "object"
+      },
+      "SourceOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "tier": {
+            "title": "Tier",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "title",
+          "tier"
+        ],
+        "title": "SourceOut",
+        "type": "object"
+      },
+      "SourcePatch": {
+        "additionalProperties": false,
+        "properties": {
+          "tier": {
+            "anyOf": [
+              {
+                "maximum": 3.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "pattern": "^https?://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "title": "SourcePatch",
+        "type": "object"
+      },
+      "SourceRef": {
+        "properties": {
+          "tier": {
+            "title": "Tier",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "title",
+          "tier"
+        ],
+        "title": "SourceRef",
+        "type": "object"
+      },
+      "SourceView": {
+        "properties": {
+          "tier": {
+            "description": "1 is an official source; only Tier 1 can make a record Verified",
+            "title": "Tier",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "title",
+          "tier"
+        ],
+        "title": "SourceView",
+        "type": "object"
+      },
+      "StatusChange": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "shortlisted",
+              "preparing",
+              "submitted",
+              "accepted",
+              "rejected",
+              "withdrawn",
+              "enrolled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "StatusChange",
+        "type": "object"
+      },
+      "StatusChangeRequest": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DataStatus"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "value": {
+            "title": "Value"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "StatusChangeRequest",
+        "type": "object"
+      },
+      "StatusChangeResult": {
+        "properties": {
+          "admin_id": {
+            "title": "Admin Id",
+            "type": "integer"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "from_status": {
+            "$ref": "#/components/schemas/DataStatus"
+          },
+          "log_id": {
+            "title": "Log Id",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "requirement_id": {
+            "title": "Requirement Id",
+            "type": "integer"
+          },
+          "to_status": {
+            "$ref": "#/components/schemas/DataStatus"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          }
+        },
+        "required": [
+          "log_id",
+          "requirement_id",
+          "admin_id",
+          "from_status",
+          "to_status",
+          "at"
+        ],
+        "title": "StatusChangeResult",
+        "type": "object"
+      },
+      "Summary": {
+        "properties": {
+          "all_met": {
+            "description": "True only when there is at least one requirement and all are met",
+            "title": "All Met",
+            "type": "boolean"
+          },
+          "gaps": {
+            "description": "Requirements that are not met, grouped by reason",
+            "items": {
+              "$ref": "#/components/schemas/Gap"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "met": {
+            "title": "Met",
+            "type": "integer"
+          },
+          "not_met": {
+            "title": "Not Met",
+            "type": "integer"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "unknown": {
+            "title": "Unknown",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "met",
+          "not_met",
+          "pending",
+          "unknown",
+          "all_met",
+          "gaps"
+        ],
+        "title": "Summary",
+        "type": "object"
+      },
+      "TaskChanged": {
+        "properties": {
+          "roadmap_id": {
+            "title": "Roadmap Id",
+            "type": "integer"
+          },
+          "task": {
+            "$ref": "#/components/schemas/TaskOut"
+          },
+          "version": {
+            "description": "The current version after the change was applied",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "task",
+          "roadmap_id",
+          "version"
+        ],
+        "title": "TaskChanged",
+        "type": "object"
+      },
+      "TaskOut": {
+        "properties": {
+          "asap": {
+            "description": "The planned date had passed, so the task is dated today",
+            "title": "Asap",
+            "type": "boolean"
+          },
+          "date_status": {
+            "enum": [
+              "dated",
+              "to_verify"
+            ],
+            "title": "Date Status",
+            "type": "string"
+          },
+          "depends_on": {
+            "description": "Ids of the tasks that come first",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Depends On",
+            "type": "array"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the deadline is not verified: no date is invented",
+            "title": "Due Date"
+          },
+          "gap_requirement_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gap Requirement Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kept": {
+            "description": "Done earlier, and the current plan no longer asks for it. Kept in the list",
+            "title": "Kept",
+            "type": "boolean"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stable name of the task across versions",
+            "title": "Key"
+          },
+          "offset_days": {
+            "description": "Days before the deadline the task is planned for",
+            "title": "Offset Days",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "action",
+              "verify",
+              "submit"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "reason",
+          "type",
+          "offset_days",
+          "date_status",
+          "asap",
+          "done",
+          "kept",
+          "depends_on"
+        ],
+        "title": "TaskOut",
+        "type": "object"
+      },
+      "TaskPatch": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "done"
+        ],
+        "title": "TaskPatch",
+        "type": "object"
+      },
+      "TokenResponse": {
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "token_type": {
+            "default": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_in",
+          "user"
+        ],
+        "title": "TokenResponse",
+        "type": "object"
+      },
+      "UniversityIn": {
+        "additionalProperties": false,
+        "properties": {
+          "country": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Country",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "website_url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "pattern": "^https?://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website Url"
+          }
+        },
+        "required": [
+          "name",
+          "country"
+        ],
+        "title": "UniversityIn",
+        "type": "object"
+      },
+      "UniversityOut": {
+        "properties": {
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "website_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website Url"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "country"
+        ],
+        "title": "UniversityOut",
+        "type": "object"
+      },
+      "UniversityPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "website_url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "pattern": "^https?://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website Url"
+          }
+        },
+        "title": "UniversityPatch",
+        "type": "object"
+      },
+      "UniversityView": {
+        "properties": {
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "website_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website Url"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "country"
+        ],
+        "title": "UniversityView",
+        "type": "object"
+      },
+      "User": {
+        "description": "The public view of an account. It has no password hash, so it cannot leak one.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "role",
+          "created_at"
+        ],
+        "title": "User",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "Verification": {
+        "properties": {
+          "status": {
+            "description": "The record's status on the evaluation day",
+            "enum": [
+              "verified",
+              "unverified",
+              "stale",
+              "missing",
+              "conflict"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "description": "Always present: when it was verified, or why it is not",
+            "title": "Text",
+            "type": "string"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          }
+        },
+        "required": [
+          "status",
+          "text"
+        ],
+        "title": "Verification",
+        "type": "object"
+      },
+      "app__schemas__applications__ProgrammeSummary": {
+        "properties": {
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "level": {
+            "enum": [
+              "bachelor",
+              "master",
+              "phd"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "official_url": {
+            "title": "Official Url",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "university": {
+            "title": "University",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "level",
+          "university",
+          "country",
+          "official_url"
+        ],
+        "title": "ProgrammeSummary",
+        "type": "object"
+      },
+      "app__schemas__programmes__ProgrammeSummary": {
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "on_campus",
+              "online",
+              "hybrid"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "bachelor",
+              "master",
+              "phd"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "official_url": {
+            "title": "Official Url",
+            "type": "string"
+          },
+          "requirements_total": {
+            "title": "Requirements Total",
+            "type": "integer"
+          },
+          "requirements_verified": {
+            "description": "Requirements that are Verified today (inside their validity window)",
+            "title": "Requirements Verified",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "university": {
+            "$ref": "#/components/schemas/UniversityView"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "level",
+          "field",
+          "language",
+          "format",
+          "official_url",
+          "university",
+          "requirements_total",
+          "requirements_verified"
+        ],
+        "title": "ProgrammeSummary",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Verified admission requirements, eligibility analysis and roadmaps.",
+    "title": "Pathly API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/admin/deadlines/{deadline_id}": {
+      "delete": {
+        "operationId": "delete_deadline_admin_deadlines__deadline_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deadline_id",
+            "required": true,
+            "schema": {
+              "title": "Deadline Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Deadline",
+        "tags": [
+          "admin"
+        ]
+      },
+      "get": {
+        "operationId": "get_deadline_admin_deadlines__deadline_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deadline_id",
+            "required": true,
+            "schema": {
+              "title": "Deadline Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeadlineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Deadline",
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "description": "Editing the date, operator, kind or source takes away its verification (not logged).",
+        "operationId": "update_deadline_admin_deadlines__deadline_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deadline_id",
+            "required": true,
+            "schema": {
+              "title": "Deadline Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeadlinePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeadlineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Deadline",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/programmes": {
+      "get": {
+        "operationId": "list_programmes_admin_programmes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "university_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "University Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProgrammeOut"
+                  },
+                  "title": "Response List Programmes Admin Programmes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Programmes",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "create_programme_admin_programmes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgrammeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Programme",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/programmes/{programme_id}": {
+      "delete": {
+        "description": "Also deletes its requirements and deadlines. 409 if applications or a requirement's\nverification history refer to it.",
+        "operationId": "delete_programme_admin_programmes__programme_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme_id",
+            "required": true,
+            "schema": {
+              "title": "Programme Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Programme",
+        "tags": [
+          "admin"
+        ]
+      },
+      "get": {
+        "description": "The programme with all its requirements and deadlines.",
+        "operationId": "get_programme_admin_programmes__programme_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme_id",
+            "required": true,
+            "schema": {
+              "title": "Programme Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Programme",
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "operationId": "update_programme_admin_programmes__programme_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme_id",
+            "required": true,
+            "schema": {
+              "title": "Programme Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgrammePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Programme",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/programmes/{programme_id}/deadlines": {
+      "post": {
+        "description": "Unverified with a date, Missing without one.",
+        "operationId": "create_deadline_admin_programmes__programme_id__deadlines_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme_id",
+            "required": true,
+            "schema": {
+              "title": "Programme Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeadlineFields"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeadlineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Deadline",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/programmes/{programme_id}/requirements": {
+      "post": {
+        "description": "Unverified with a value, Missing without one. Verify it with the status endpoint.",
+        "operationId": "create_requirement_admin_programmes__programme_id__requirements_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme_id",
+            "required": true,
+            "schema": {
+              "title": "Programme Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequirementFields"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequirementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Requirement",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/queue": {
+      "get": {
+        "description": "Records that cannot be used as facts today: conflict, stale, missing, unverified.",
+        "operationId": "verification_queue_admin_queue_get",
+        "parameters": [
+          {
+            "description": "Only these queues; repeat the parameter for several.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/QueueStatus"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only these queues; repeat the parameter for several.",
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Queue"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Verification Queue",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/requirements/{requirement_id}": {
+      "delete": {
+        "description": "409 once the requirement has verification history.",
+        "operationId": "delete_requirement_admin_requirements__requirement_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requirement_id",
+            "required": true,
+            "schema": {
+              "title": "Requirement Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Requirement",
+        "tags": [
+          "admin"
+        ]
+      },
+      "get": {
+        "operationId": "get_requirement_admin_requirements__requirement_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requirement_id",
+            "required": true,
+            "schema": {
+              "title": "Requirement Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequirementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Requirement",
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "description": "Change a requirement. Editing what it says (value, operator, kind, test, section minimum,\nsource) takes away its verification: it becomes Unverified (Missing if the value is removed)\nand the change is written to the verification log.",
+        "operationId": "update_requirement_admin_requirements__requirement_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requirement_id",
+            "required": true,
+            "schema": {
+              "title": "Requirement Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequirementPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequirementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Requirement",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/requirements/{requirement_id}/log": {
+      "get": {
+        "description": "Every logged status change of one requirement, oldest first.",
+        "operationId": "requirement_log_admin_requirements__requirement_id__log_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requirement_id",
+            "required": true,
+            "schema": {
+              "title": "Requirement Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LogEntry"
+                  },
+                  "title": "Response Requirement Log Admin Requirements  Requirement Id  Log Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Requirement Log",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/requirements/{requirement_id}/status": {
+      "patch": {
+        "description": "Move a requirement to a new status; the change is written to the verification log.\n\n404 if the requirement does not exist; 409 if the status change is not allowed from the\ncurrent status or breaks a rule (Tier 1 source, value, conflict note, dates). Nothing is\nwritten when a change is refused.",
+        "operationId": "change_requirement_status_admin_requirements__requirement_id__status_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requirement_id",
+            "required": true,
+            "schema": {
+              "title": "Requirement Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusChangeResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Requirement Status",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/sources": {
+      "get": {
+        "operationId": "list_sources_admin_sources_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SourceOut"
+                  },
+                  "title": "Response List Sources Admin Sources Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Sources",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "create_source_admin_sources_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Source",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/sources/{source_id}": {
+      "delete": {
+        "description": "409 while a requirement, deadline, snapshot or passage uses the source.",
+        "operationId": "delete_source_admin_sources__source_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "title": "Source Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Source",
+        "tags": [
+          "admin"
+        ]
+      },
+      "get": {
+        "operationId": "get_source_admin_sources__source_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "title": "Source Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Source",
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "description": "The URL and the tier can change only while no record, snapshot or passage uses the source.",
+        "operationId": "update_source_admin_sources__source_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "title": "Source Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourcePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Source",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/universities": {
+      "get": {
+        "operationId": "list_universities_admin_universities_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UniversityOut"
+                  },
+                  "title": "Response List Universities Admin Universities Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Universities",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "create_university_admin_universities_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UniversityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UniversityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create University",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/universities/{university_id}": {
+      "delete": {
+        "description": "409 while the university has programmes.",
+        "operationId": "delete_university_admin_universities__university_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "university_id",
+            "required": true,
+            "schema": {
+              "title": "University Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete University",
+        "tags": [
+          "admin"
+        ]
+      },
+      "get": {
+        "operationId": "get_university_admin_universities__university_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "university_id",
+            "required": true,
+            "schema": {
+              "title": "University Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UniversityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get University",
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "operationId": "update_university_admin_universities__university_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "university_id",
+            "required": true,
+            "schema": {
+              "title": "University Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UniversityPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UniversityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update University",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "description": "All accounts (no password hashes). Administrator only.",
+        "operationId": "list_users_admin_users_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/User"
+                  },
+                  "title": "Response List Users Admin Users Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Users",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/advisor/ask": {
+      "post": {
+        "description": "`status` is `answered` only when the answer cites verified passages; then `sources` lists\neach one with its source URL, tier and verification date, and `[C<id>]` marks in `answer`\nrefer to `sources[].chunk_id`. Otherwise the response is a refusal with the official page.\n\nThe question (redacted) and the answer, refusal or not, are stored in the conversation\n`conversation_id` (a new one when it is left out). A failed model call stores nothing.",
+        "operationId": "ask_advisor_ask_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdvisorReply"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The programme or the conversation does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LLMFailure"
+                }
+              }
+            },
+            "description": "The language model failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LLMFailure"
+                }
+              }
+            },
+            "description": "The language model is not available"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask the advisor a question about a programme",
+        "tags": [
+          "advisor"
+        ]
+      }
+    },
+    "/advisor/conversations": {
+      "delete": {
+        "description": "Deletes every advisor conversation of the applicant; nothing to delete is not an error.",
+        "operationId": "delete_history_advisor_conversations_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete the whole advisor chat history",
+        "tags": [
+          "advisor"
+        ]
+      },
+      "get": {
+        "description": "Most recently used first, each titled with its first question.",
+        "operationId": "list_conversations_advisor_conversations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConversationSummary"
+                  },
+                  "title": "Response List Conversations Advisor Conversations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The applicant's advisor conversations",
+        "tags": [
+          "advisor"
+        ]
+      }
+    },
+    "/advisor/conversations/{conversation_id}": {
+      "delete": {
+        "operationId": "delete_conversation_advisor_conversations__conversation_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "title": "Conversation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The applicant has no conversation with this id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete one conversation",
+        "tags": [
+          "advisor"
+        ]
+      },
+      "get": {
+        "operationId": "get_conversation_advisor_conversations__conversation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "title": "Conversation Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The applicant has no conversation with this id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "One conversation with its questions and answers",
+        "tags": [
+          "advisor"
+        ]
+      }
+    },
+    "/applications": {
+      "get": {
+        "description": "Newest first, each with its programme and the statuses it may change to. With\n`?status=shortlisted` this is the shortlist.",
+        "operationId": "list_applications_applications_get",
+        "parameters": [
+          {
+            "description": "Keep only these statuses (repeat the parameter)",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "enum": [
+                      "shortlisted",
+                      "preparing",
+                      "submitted",
+                      "accepted",
+                      "rejected",
+                      "withdrawn",
+                      "enrolled"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Keep only these statuses (repeat the parameter)",
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApplicationOut"
+                  },
+                  "title": "Response List Applications Applications Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The applicant's applications",
+        "tags": [
+          "applications"
+        ]
+      },
+      "post": {
+        "description": "The new application starts as `shortlisted`. Its eligibility results are computed at once;\nits roadmap is built when it is first read. A programme can be shortlisted once: a second\nrequest is a 409 that names the existing application in `application_id`.",
+        "operationId": "create_application_applications_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No programme with this id"
+          },
+          "409": {
+            "description": "The programme is already in the shortlist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add a programme to the shortlist",
+        "tags": [
+          "applications"
+        ]
+      }
+    },
+    "/applications/{application_id}": {
+      "delete": {
+        "description": "Deletes the application with its eligibility results, roadmap and checklist ticks.",
+        "operationId": "delete_application_applications__application_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "application_id",
+            "required": true,
+            "schema": {
+              "title": "Application Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The applicant has no application with this id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove a programme from the shortlist",
+        "tags": [
+          "applications"
+        ]
+      },
+      "get": {
+        "operationId": "get_application_applications__application_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "application_id",
+            "required": true,
+            "schema": {
+              "title": "Application Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The applicant has no application with this id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "One application",
+        "tags": [
+          "applications"
+        ]
+      },
+      "patch": {
+        "description": "Allowed changes: shortlisted -> preparing -> submitted -> accepted -> enrolled, submitted\n-> rejected, any open status -> withdrawn, and withdrawn or rejected -> shortlisted. Pathly\ndoes not submit applications: these are the steps the applicant reports. Asking for the\ncurrent status changes nothing.",
+        "operationId": "change_status_applications__application_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "application_id",
+            "required": true,
+            "schema": {
+              "title": "Application Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The applicant has no application with this id"
+          },
+          "409": {
+            "description": "The status cannot change this way (see next_statuses)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change the status of an application",
+        "tags": [
+          "applications"
+        ]
+      }
+    },
+    "/applications/{application_id}/checklist": {
+      "get": {
+        "description": "Built from the programme's requirements on every read, so it follows them: one item per\nrequirement, the programme's document requirements, then the standard documents. An item\nwhose record is not Verified today has `to_verify` true. `done` is the applicant's tick.",
+        "operationId": "get_checklist_applications__application_id__checklist_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "application_id",
+            "required": true,
+            "schema": {
+              "title": "Application Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only the requirements of this pathway",
+            "in": "query",
+            "name": "pathway",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the requirements of this pathway",
+              "title": "Pathway"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The applicant has no application with this id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Checklist of the programme's requirements and documents",
+        "tags": [
+          "applications"
+        ]
+      }
+    },
+    "/applications/{application_id}/checklist/{item_key}": {
+      "put": {
+        "description": "Setting the same value twice is harmless. Only keys on the current checklist are taken.",
+        "operationId": "tick_item_applications__application_id__checklist__item_key__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "application_id",
+            "required": true,
+            "schema": {
+              "title": "Application Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_key",
+            "required": true,
+            "schema": {
+              "title": "Item Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChecklistTick"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such application, or no such item on its checklist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Tick or untick a checklist item",
+        "tags": [
+          "applications"
+        ]
+      }
+    },
+    "/applications/{application_id}/eligibility": {
+      "get": {
+        "description": "One result per requirement, each with its outcome, the rule, the applicant's value, the\nsource and the verification date, and a summary with the counts and the gaps grouped by\nreason. Outcomes are `met`, `not_met`, `pending` and `unknown`; a requirement whose record is\nnot verified today, or whose profile value is missing, is `unknown`, never `met`. The report\nis computed now from the stored profile; another applicant's application is a 404.",
+        "operationId": "get_eligibility_applications__application_id__eligibility_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "application_id",
+            "required": true,
+            "schema": {
+              "title": "Application Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only the requirements of this pathway",
+            "in": "query",
+            "name": "pathway",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the requirements of this pathway",
+              "title": "Pathway"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EligibilityReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The applicant has no application with this id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Eligibility of the applicant for the programme of an application",
+        "tags": [
+          "applications"
+        ]
+      }
+    },
+    "/applications/{application_id}/roadmap": {
+      "get": {
+        "description": "The tasks in order, each with its date (or `to_verify` when the deadline is not verified),\nits reason and what it waits for. The roadmap is created on the first read and then follows\nthe profile, the tasks and the status of the programme's requirements: when one of them\nchanges the plan, a new version is made, and tasks already done stay done.",
+        "operationId": "get_roadmap_applications__application_id__roadmap_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "application_id",
+            "required": true,
+            "schema": {
+              "title": "Application Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoadmapOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The applicant has no application with this id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The current roadmap of an application",
+        "tags": [
+          "roadmap"
+        ]
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "description": "Exchange an e-mail and password for a short-lived token.",
+        "operationId": "login_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/me": {
+      "delete": {
+        "description": "Deletes the applicant's account, profile, applications (with checklist, eligibility results,\nroadmaps and reminders), onboarding drafts and advisor chat history, at once and for good.\nThe password confirms it. Afterwards the token is refused (401) and the e-mail can register\nagain as a new account. Administrator accounts cannot be deleted here (403).",
+        "operationId": "delete_me_auth_me_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "An administrator account, or the password is wrong"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "Too many attempts"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete the account and all of its data",
+        "tags": [
+          "auth"
+        ]
+      },
+      "get": {
+        "description": "The signed-in account.",
+        "operationId": "me_auth_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Me",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "description": "Create an applicant account and sign it in. The role is never taken from the request.",
+        "operationId": "register_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Register",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "description": "Liveness: the application is running. Does not touch the database.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Health Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/health/db": {
+      "get": {
+        "description": "Readiness: the application can run a query on the database.",
+        "operationId": "health_db_health_db_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Health Db Health Db Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health Db",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/onboarding/draft": {
+      "delete": {
+        "operationId": "discard_onboarding_draft_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No open draft"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Discard the draft",
+        "tags": [
+          "onboarding"
+        ]
+      },
+      "get": {
+        "description": "Before the first extraction (`status` \"not_started\") the proposal is the saved profile and\n`questions` already asks for what is missing.",
+        "operationId": "get_draft_onboarding_draft_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The onboarding draft",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/onboarding/draft/confirm": {
+      "post": {
+        "description": "Saves the proposal, or `profile` when the applicant corrected it, exactly like PUT\n/profile (eligibility and roadmaps are recomputed), and closes the draft.",
+        "operationId": "confirm_onboarding_draft_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No open draft"
+          },
+          "422": {
+            "description": "Not confirmed, a value is invalid, or required fields are missing"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm the proposal as the profile",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/onboarding/extract": {
+      "post": {
+        "description": "Valid values go into the draft's `proposal`; values out of range or of the wrong kind are\nlisted in `rejected` and change nothing. `questions` asks for required fields still missing.\nNothing is saved to the profile until the applicant confirms.",
+        "operationId": "extract_onboarding_extract_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtractRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "Too many extractions this hour"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LLMFailure"
+                }
+              }
+            },
+            "description": "The language model failed or its answer could not be read"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LLMFailure"
+                }
+              }
+            },
+            "description": "The language model is not available"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read profile values from the applicant's text",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/profile": {
+      "get": {
+        "description": "The stored profile, or an empty one (`updated_at` null) if nothing is saved yet.",
+        "operationId": "get_profile_profile_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The applicant's profile",
+        "tags": [
+          "profile"
+        ]
+      },
+      "put": {
+        "description": "Save the whole profile (fields left out become empty) and recompute eligibility.",
+        "operationId": "put_profile_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "A value is out of range, on an unknown scale or unknown"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Replace the applicant's profile",
+        "tags": [
+          "profile"
+        ]
+      }
+    },
+    "/programs": {
+      "get": {
+        "description": "Programmes that match all the filters that are given; the values of one filter are\nalternatives. Without filters every programme is listed, ordered by university and name.",
+        "operationId": "list_programmes_programs_get",
+        "parameters": [
+          {
+            "description": "Degree level. Repeat the parameter for several.",
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "enum": [
+                      "bachelor",
+                      "master",
+                      "phd"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Degree level. Repeat the parameter for several.",
+              "title": "Level"
+            }
+          },
+          {
+            "description": "Country of the university; ignores case. Repeatable.",
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Country of the university; ignores case. Repeatable.",
+              "title": "Country"
+            }
+          },
+          {
+            "description": "Field of study; ignores case. Repeatable.",
+            "in": "query",
+            "name": "field",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Field of study; ignores case. Repeatable.",
+              "title": "Field"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List programmes with filters",
+        "tags": [
+          "programmes"
+        ]
+      }
+    },
+    "/programs/{programme_id}": {
+      "get": {
+        "description": "Every requirement and deadline of the programme with its status today, its source (URL,\ntitle, tier) and its verification date (`verified_at`, valid until `valid_until`).",
+        "operationId": "get_programme_programs__programme_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "programme_id",
+            "required": true,
+            "schema": {
+              "title": "Programme Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgrammeWithRequirements"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No programme has this id"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "One programme with its requirements and deadlines",
+        "tags": [
+          "programmes"
+        ]
+      }
+    },
+    "/roadmap/tasks/{task_id}": {
+      "patch": {
+        "description": "Save the flag, then recompute the roadmap. The answer is the task in the version that is\ncurrent afterwards, which may be a new one: use its `id` from now on.",
+        "operationId": "patch_task_roadmap_tasks__task_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskChanged"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The applicant has no task with this id"
+          },
+          "409": {
+            "description": "The task is of an older version, or the plan no longer asks for it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark a roadmap task done or not done",
+        "tags": [
+          "roadmap"
+        ]
+      }
+    }
+  }
+}
