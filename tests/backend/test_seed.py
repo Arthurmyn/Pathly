@@ -44,7 +44,7 @@ def test_every_record_has_a_tier_1_source_and_a_status(conn):
 def test_every_fetched_page_is_stored_as_a_snapshot_with_a_matching_hash(conn):
     seed.load(conn, CATALOGUE, seed.DEFAULT_SNAPSHOTS)
     snaps = conn.execute("SELECT content_sha256, content FROM source_snapshots").fetchall()
-    assert len(snaps) == 15  # five pages could not be archived (docs/official-sources.md)
+    assert len(snaps) == 22  # every archived page a loaded record cites; the page only a fact cites is not loaded
     assert all(len(s["content_sha256"]) == 64 for s in snaps)
 
 
@@ -66,7 +66,7 @@ def test_a_record_without_a_value_is_stored_as_missing_even_when_the_sheet_says_
     assert report.stored_as_missing > 0
     imperial = conn.execute(
         """SELECT r.status, r.conflict_note FROM requirements r JOIN programmes p ON p.id = r.programme_id
-           WHERE p.slug LIKE 'p18-%%' AND r.test = 'ielts'"""
+           WHERE p.slug LIKE 'p18-%%' AND r.test = 'toefl'"""
     ).fetchone()
     assert imperial["status"] == "missing" and "Conflict" in imperial["conflict_note"]
     berkeley = conn.execute(

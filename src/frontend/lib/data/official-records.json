@@ -7,10 +7,31 @@
     "main": {
      "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
      "title": "Programme page"
+    },
+    "tests": {
+     "url": "https://gradadmissions.stanford.edu/apply/test-scores",
+     "title": "Stanford graduate admissions: test scores"
     }
    },
    "deadline": null,
-   "requirements": {},
+   "requirements": {
+    "language_min:toefl": {
+     "value": 90,
+     "text": "TOEFL iBT 90 (4.5 on the new scale), university-wide minimum for admission consideration; a graduate programme may set a higher one",
+     "quote": "Minimum Score for Admission Consideration* 90 4.5 7",
+     "status": "unverified",
+     "page": "tests",
+     "test": "toefl"
+    },
+    "language_min:ielts": {
+     "value": 7,
+     "text": "IELTS 7 overall, university-wide minimum for admission consideration; a graduate programme may set a higher one",
+     "quote": "Minimum Score for Admission Consideration* 90 4.5 7",
+     "status": "unverified",
+     "page": "tests",
+     "test": "ielts"
+    }
+   },
    "facts": [
     {
      "key": "application_fee",
@@ -110,10 +131,48 @@
     "main": {
      "url": "https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/",
      "title": "Programme page"
+    },
+    "grad": {
+     "url": "https://grad.berkeley.edu/admissions/requirements/",
+     "title": "UC Berkeley Graduate Division: admission requirements"
     }
    },
    "deadline": null,
-   "requirements": {},
+   "requirements": {
+    "language_min:toefl": {
+     "value": 90,
+     "text": "TOEFL iBT total 90 (5 on the new scale) for admission starting Fall 2027; a department may require more",
+     "quote": "Tests taken from June 1, 2025 to January 20, 2026: 90 minimum total score",
+     "status": "unverified",
+     "page": "grad",
+     "test": "toefl"
+    },
+    "language_min:ielts": {
+     "value": 7,
+     "text": "IELTS overall band 7 for admission starting Fall 2027; a department may require more",
+     "quote": "Tests taken from June 1, 2025 to January 20, 2026: 7 minimum overall band score",
+     "status": "unverified",
+     "page": "grad",
+     "test": "ielts"
+    },
+    "gpa_min": {
+     "value": 3.0,
+     "text": "Usually a minimum GPA of 3.0 on a 4.0 scale (Graduate Division requirement)",
+     "quote": "usually a minimum grade-point average (GPA) of 3.0 (B) on a 4.0 scale",
+     "status": "unverified",
+     "page": "grad",
+     "unit": "GPA, 4.0 scale"
+    },
+    "degree_required": {
+     "value": [
+      "bachelor"
+     ],
+     "text": "A bachelor's degree or recognized equivalent from an accredited institution",
+     "quote": "Expect to or hold a bachelor’s degree or recognized equivalent from an accredited institution",
+     "status": "unverified",
+     "page": "grad"
+    }
+   },
    "facts": []
   },
   "P05": {
@@ -360,6 +419,10 @@
     "main": {
      "url": "https://www.cs.purdue.edu/future-students/admissions.html",
      "title": "Programme page"
+    },
+    "english": {
+     "url": "https://admissions.purdue.edu/become-student/english-proficiency/",
+     "title": "Purdue undergraduate admissions: English proficiency"
     }
    },
    "deadline": {
@@ -368,7 +431,25 @@
     "quote": "The priority deadline for Computer Science is November 1.",
     "status": "unverified"
    },
-   "requirements": {},
+   "requirements": {
+    "language_min:ielts": {
+     "value": 6.5,
+     "text": "IELTS 6.5 or higher with at least 6.0 in each section (generally)",
+     "quote": "Generally, applicants have a score of 6.5 or higher with a minimum score of 6.0 in each section.",
+     "status": "unverified",
+     "page": "english",
+     "test": "ielts",
+     "sectionMin": 6.0
+    },
+    "language_min:toefl": {
+     "value": 88,
+     "text": "TOEFL iBT 88 with at least 20 per section for exams before 21 January 2026 (4.5 with 4.0 per section on the new scale)",
+     "quote": "For exams taken before January 21, 2026: We require a minimum TOEFL iBT score of 88 or higher with at least a 20 or higher per section.",
+     "status": "unverified",
+     "page": "english",
+     "test": "toefl"
+    }
+   },
    "facts": []
   },
   "P14": {
@@ -376,10 +457,32 @@
     "main": {
      "url": "https://study.ed.ac.uk/programmes/undergraduate/2027/57-computer-science",
      "title": "Programme page"
+    },
+    "entry": {
+     "url": "https://study.ed.ac.uk/programmes/undergraduate/57-computer-science/entry-requirements",
+     "title": "Edinburgh BSc Computer Science: entry requirements"
     }
    },
    "deadline": null,
-   "requirements": {},
+   "requirements": {
+    "language_min:ielts": {
+     "value": 6.5,
+     "text": "IELTS Academic total 6.5 with at least 5.5 in each component",
+     "quote": "IELTS Academic : total 6.5 with at least 5.5 in each component.",
+     "status": "unverified",
+     "page": "entry",
+     "test": "ielts",
+     "sectionMin": 5.5
+    },
+    "language_min:toefl": {
+     "value": 92,
+     "text": "TOEFL iBT total 92 with at least 20 in each component before 21 January 2026 (4.5 with 4.0 on the new scale)",
+     "quote": "TOEFL-iBT (including Home Edition) before 21 January 2026 : total 92 with at least 20 in each component.",
+     "status": "unverified",
+     "page": "entry",
+     "test": "toefl"
+    }
+   },
    "facts": []
   },
   "P15": {
@@ -413,10 +516,32 @@
     "main": {
      "url": "https://www.artsci.utoronto.ca/node/3838",
      "title": "Programme page"
+    },
+    "english": {
+     "url": "https://future.utoronto.ca/english-language-requirements",
+     "title": "University of Toronto: English language requirements"
     }
    },
    "deadline": null,
-   "requirements": {},
+   "requirements": {
+    "language_min:ielts": {
+     "value": 6.5,
+     "text": "IELTS Academic overall band 6.5, no band below 6.0",
+     "quote": "The minimum requirement is an overall band of 6.5, with no band below 6.0.",
+     "status": "unverified",
+     "page": "english",
+     "test": "ielts",
+     "sectionMin": 6.0
+    },
+    "language_min:toefl": {
+     "value": 89,
+     "text": "TOEFL iBT total 89 with 22 in Speaking and Writing before 21 January 2026 (4.5 overall on the new scale)",
+     "quote": "the minimum requirement is a total score of 89 with 22 in each of Speaking and Writing",
+     "status": "unverified",
+     "page": "english",
+     "test": "toefl"
+    }
+   },
    "facts": []
   },
   "P17": {
@@ -424,10 +549,24 @@
     "main": {
      "url": "https://www.undergraduate.study.cam.ac.uk/courses/computer-science-ba-hons-meng",
      "title": "Programme page"
+    },
+    "entry": {
+     "url": "https://www.undergraduate.study.cam.ac.uk/apply/before/entry-requirements",
+     "title": "Cambridge undergraduate: entry requirements"
     }
    },
    "deadline": null,
-   "requirements": {},
+   "requirements": {
+    "language_min:ielts": {
+     "value": 7.5,
+     "text": "IELTS Academic, normally a minimum overall 7.5, usually 7.0 or above in each element",
+     "quote": "IELTS Academic – normally a minimum overall grade of 7.5, usually with 7.0 or above in each element",
+     "status": "unverified",
+     "page": "entry",
+     "test": "ielts",
+     "sectionMin": 7.0
+    }
+   },
    "facts": []
   },
   "P18": {
@@ -435,6 +574,14 @@
     "main": {
      "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/",
      "title": "Programme page"
+    },
+    "english": {
+     "url": "https://www.imperial.ac.uk/study/apply/english-language/",
+     "title": "Imperial College London: English language requirements"
+    },
+    "guidelines": {
+     "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/phd-application-guidelines/",
+     "title": "Imperial Computing: PhD application guidelines"
     }
    },
    "deadline": {
@@ -451,6 +598,15 @@
      "text": "First Class or Distinction Master's level degree or equivalent (bachelor's only is not normally considered)",
      "quote": "Applicants are expected to have a First Class or Distinction Masters level degree, or equivalent",
      "status": "unverified"
+    },
+    "language_min:ielts": {
+     "value": 6.5,
+     "text": "IELTS Academic 6.5 overall, minimum 6.0 in all elements (Standard level, which the Computing PhD requires)",
+     "quote": "Standard Higher 6.5 overall (minimum 6.0 in all elements) 7.0 overall (minimum 6.5 in all elements)",
+     "status": "unverified",
+     "page": "english",
+     "test": "ielts",
+     "sectionMin": 6.0
     }
    },
    "facts": [
@@ -467,6 +623,14 @@
      "text": "More than 80% of PhD students receive funding; fee not stated on this page",
      "quote": "More than 80% of our PhD students receive funding.",
      "status": "unverified"
+    },
+    {
+     "key": "language_policy",
+     "label": "English level",
+     "text": "The Computing Research doctoral degree requires the Standard English level",
+     "quote": "Our Computing Research doctoral degree requires that students attain University's English requirements at Standard level.",
+     "status": "unverified",
+     "page": "guidelines"
     }
    ]
   },

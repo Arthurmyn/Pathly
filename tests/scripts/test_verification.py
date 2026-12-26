@@ -53,7 +53,7 @@ def load(records):
 
 def test_the_committed_log_is_valid_and_every_record_has_a_status():
     recs = load(REAL)
-    assert len(recs) == 39
+    assert len(recs) == 54
     assert all(
         r["status"] in {"verified", "unverified", "stale", "missing", "conflict"}
         for r in recs.values()
@@ -156,7 +156,7 @@ def test_the_latest_row_counts_and_the_correction_rate_is_computed(work):
         5,
     )
     assert s["rate"] == 0.5
-    assert s["open"] == 35
+    assert s["open"] == 50
 
 
 def test_a_record_whose_page_is_not_archived_cannot_be_verified(work):

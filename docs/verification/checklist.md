@@ -2,6 +2,20 @@
 
 For each record: open the page, find the quoted sentence, check the entered text and value, then add one row to `log.csv` (see README.md). The member who entered the records cannot review them.
 
+## P01:req:language_min:toefl
+- Entered: TOEFL iBT 90 (4.5 on the new scale), university-wide minimum for admission consideration; a graduate programme may set a higher one (value: 90)
+- Quote: “Minimum Score for Admission Consideration* 90 4.5 7”
+- Page: https://gradadmissions.stanford.edu/apply/test-scores (retrieved 2026-12-26)
+- Snapshot: `docs/snapshots/P01/tests.html.gz`
+- Status now: unverified
+
+## P01:req:language_min:ielts
+- Entered: IELTS 7 overall, university-wide minimum for admission consideration; a graduate programme may set a higher one (value: 7)
+- Quote: “Minimum Score for Admission Consideration* 90 4.5 7”
+- Page: https://gradadmissions.stanford.edu/apply/test-scores (retrieved 2026-12-26)
+- Snapshot: `docs/snapshots/P01/tests.html.gz`
+- Status now: unverified
+
 ## P01:fact:application_fee
 - Entered: USD 125
 - Quote: “The application fee of $125 is to be paid in the online application with a credit card.”
@@ -70,6 +84,34 @@ For each record: open the page, find the quoted sentence, check the entered text
 - Quote: “Please keep the statement to about 1,000 words.”
 - Page: https://seas.harvard.edu/masters-data-science/how-apply (retrieved 2026-12-25)
 - Snapshot: `docs/snapshots/P03/main.html.gz`
+- Status now: unverified
+
+## P04:req:language_min:toefl
+- Entered: TOEFL iBT total 90 (5 on the new scale) for admission starting Fall 2027; a department may require more (value: 90)
+- Quote: “Tests taken from June 1, 2025 to January 20, 2026: 90 minimum total score”
+- Page: https://grad.berkeley.edu/admissions/requirements/ (retrieved 2026-12-26)
+- Snapshot: `docs/snapshots/P04/grad.html.gz`
+- Status now: unverified
+
+## P04:req:language_min:ielts
+- Entered: IELTS overall band 7 for admission starting Fall 2027; a department may require more (value: 7)
+- Quote: “Tests taken from June 1, 2025 to January 20, 2026: 7 minimum overall band score”
+- Page: https://grad.berkeley.edu/admissions/requirements/ (retrieved 2026-12-26)
+- Snapshot: `docs/snapshots/P04/grad.html.gz`
+- Status now: unverified
+
+## P04:req:gpa_min
+- Entered: Usually a minimum GPA of 3.0 on a 4.0 scale (Graduate Division requirement) (value: 3.0)
+- Quote: “usually a minimum grade-point average (GPA) of 3.0 (B) on a 4.0 scale”
+- Page: https://grad.berkeley.edu/admissions/requirements/ (retrieved 2026-12-26)
+- Snapshot: `docs/snapshots/P04/grad.html.gz`
+- Status now: unverified
+
+## P04:req:degree_required
+- Entered: A bachelor's degree or recognized equivalent from an accredited institution (value: ['bachelor'])
+- Quote: “Expect to or hold a bachelor’s degree or recognized equivalent from an accredited institution”
+- Page: https://grad.berkeley.edu/admissions/requirements/ (retrieved 2026-12-26)
+- Snapshot: `docs/snapshots/P04/grad.html.gz`
 - Status now: unverified
 
 ## P05:deadline
@@ -233,6 +275,34 @@ For each record: open the page, find the quoted sentence, check the entered text
 - Snapshot: `docs/snapshots/P13/main.html.gz`
 - Status now: unverified
 
+## P13:req:language_min:ielts
+- Entered: IELTS 6.5 or higher with at least 6.0 in each section (generally) (value: 6.5)
+- Quote: “Generally, applicants have a score of 6.5 or higher with a minimum score of 6.0 in each section.”
+- Page: https://admissions.purdue.edu/become-student/english-proficiency/ (retrieved 2026-12-26)
+- Snapshot: `docs/snapshots/P13/english.html.gz`
+- Status now: unverified
+
+## P13:req:language_min:toefl
+- Entered: TOEFL iBT 88 with at least 20 per section for exams before 21 January 2026 (4.5 with 4.0 per section on the new scale) (value: 88)
+- Quote: “For exams taken before January 21, 2026: We require a minimum TOEFL iBT score of 88 or higher with at least a 20 or higher per section.”
+- Page: https://admissions.purdue.edu/become-student/english-proficiency/ (retrieved 2026-12-26)
+- Snapshot: `docs/snapshots/P13/english.html.gz`
+- Status now: unverified
+
+## P14:req:language_min:ielts
+- Entered: IELTS Academic total 6.5 with at least 5.5 in each component (value: 6.5)
+- Quote: “IELTS Academic : total 6.5 with at least 5.5 in each component.”
+- Page: https://study.ed.ac.uk/programmes/undergraduate/57-computer-science/entry-requirements (retrieved 2026-12-26)
+- Snapshot: `docs/snapshots/P14/entry.html.gz`
+- Status now: unverified
+
+## P14:req:language_min:toefl
+- Entered: TOEFL iBT total 92 with at least 20 in each component before 21 January 2026 (4.5 with 4.0 on the new scale) (value: 92)
+- Quote: “TOEFL-iBT (including Home Edition) before 21 January 2026 : total 92 with at least 20 in each component.”
+- Page: https://study.ed.ac.uk/programmes/undergraduate/57-computer-science/entry-requirements (retrieved 2026-12-26)
+- Snapshot: `docs/snapshots/P14/entry.html.gz`
+- Status now: unverified
+
 ## P15:fact:exam_policy
 - Entered: Optional for the PhD (required for the Master's)
 - Quote: “GRE scores are optional for admission to the PhD program”
@@ -245,6 +315,27 @@ For each record: open the page, find the quoted sentence, check the entered text
 - Quote: “a strong TOEFL or IELTS score”
 - Page: https://cs.duke.edu/graduate/faq (retrieved 2026-12-25)
 - Snapshot: `docs/snapshots/P15/main.html.gz`
+- Status now: unverified
+
+## P16:req:language_min:ielts
+- Entered: IELTS Academic overall band 6.5, no band below 6.0 (value: 6.5)
+- Quote: “The minimum requirement is an overall band of 6.5, with no band below 6.0.”
+- Page: https://future.utoronto.ca/english-language-requirements (retrieved 2026-12-26)
+- Snapshot: `docs/snapshots/P16/english.html.gz`
+- Status now: unverified
+
+## P16:req:language_min:toefl
+- Entered: TOEFL iBT total 89 with 22 in Speaking and Writing before 21 January 2026 (4.5 overall on the new scale) (value: 89)
+- Quote: “the minimum requirement is a total score of 89 with 22 in each of Speaking and Writing”
+- Page: https://future.utoronto.ca/english-language-requirements (retrieved 2026-12-26)
+- Snapshot: `docs/snapshots/P16/english.html.gz`
+- Status now: unverified
+
+## P17:req:language_min:ielts
+- Entered: IELTS Academic, normally a minimum overall 7.5, usually 7.0 or above in each element (value: 7.5)
+- Quote: “IELTS Academic – normally a minimum overall grade of 7.5, usually with 7.0 or above in each element”
+- Page: https://www.undergraduate.study.cam.ac.uk/apply/before/entry-requirements (retrieved 2026-12-26)
+- Snapshot: `docs/snapshots/P17/entry.html.gz`
 - Status now: unverified
 
 ## P18:deadline
@@ -261,6 +352,13 @@ For each record: open the page, find the quoted sentence, check the entered text
 - Snapshot: `docs/snapshots/P18/main.html.gz`
 - Status now: unverified
 
+## P18:req:language_min:ielts
+- Entered: IELTS Academic 6.5 overall, minimum 6.0 in all elements (Standard level, which the Computing PhD requires) (value: 6.5)
+- Quote: “Standard Higher 6.5 overall (minimum 6.0 in all elements) 7.0 overall (minimum 6.5 in all elements)”
+- Page: https://www.imperial.ac.uk/study/apply/english-language/ (retrieved 2026-12-26)
+- Snapshot: `docs/snapshots/P18/english.html.gz`
+- Status now: unverified
+
 ## P18:fact:application_fee
 - Entered: No application fee at present
 - Quote: “There is at present no application fee.”
@@ -273,4 +371,11 @@ For each record: open the page, find the quoted sentence, check the entered text
 - Quote: “More than 80% of our PhD students receive funding.”
 - Page: https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/ (retrieved 2026-12-25)
 - Snapshot: `docs/snapshots/P18/main.html.gz`
+- Status now: unverified
+
+## P18:fact:language_policy
+- Entered: The Computing Research doctoral degree requires the Standard English level
+- Quote: “Our Computing Research doctoral degree requires that students attain University's English requirements at Standard level.”
+- Page: https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/phd-application-guidelines/ (retrieved 2026-12-26)
+- Snapshot: `docs/snapshots/P18/guidelines.html.gz`
 - Status now: unverified

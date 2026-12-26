@@ -1061,6 +1061,22 @@
       "retrievedAt": "2026-12-25",
       "snapshot": "docs/snapshots/P18/main.html.gz"
      }
+    },
+    {
+     "key": "language_policy",
+     "label": "English level",
+     "text": "The Computing Research doctoral degree requires the Standard English level",
+     "quote": "Our Computing Research doctoral degree requires that students attain University's English requirements at Standard level.",
+     "status": "unverified",
+     "verifiedAt": null,
+     "validUntil": null,
+     "source": {
+      "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/phd-application-guidelines/",
+      "title": "Imperial College London: Imperial Computing: PhD application guidelines",
+      "tier": 1,
+      "retrievedAt": "2026-12-25",
+      "snapshot": "docs/snapshots/P18/guidelines.html.gz"
+     }
     }
    ]
   },
@@ -1164,40 +1180,42 @@
    "programSlug": "p01-stanford-university-ms-computer-science",
    "kind": "language_min",
    "label": "IELTS minimum",
-   "value": null,
+   "value": 7,
    "pathway": "Standard",
    "source": {
-    "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
-    "title": "Stanford University official programme page",
+    "url": "https://gradadmissions.stanford.edu/apply/test-scores",
+    "title": "Stanford University: Stanford graduate admissions: test scores",
     "tier": 1,
     "retrievedAt": "2026-12-25",
-    "snapshot": "docs/snapshots/P01/main.html.gz"
+    "snapshot": "docs/snapshots/P01/tests.html.gz"
    },
-   "status": "missing",
+   "status": "unverified",
    "verifiedAt": null,
    "validUntil": null,
    "test": "ielts",
-   "note": "TOEFL or IELTS accepted as proof of English; no minimum score on this page"
+   "note": "IELTS 7 overall, university-wide minimum for admission consideration; a graduate programme may set a higher one",
+   "quote": "Minimum Score for Admission Consideration* 90 4.5 7"
   },
   {
    "id": "p01-stanford-university-ms-computer-science-4",
    "programSlug": "p01-stanford-university-ms-computer-science",
    "kind": "language_min",
    "label": "TOEFL iBT minimum",
-   "value": null,
+   "value": 90,
    "pathway": "Standard",
    "source": {
-    "url": "https://www.cs.stanford.edu/admissions/graduate-application-checklists",
-    "title": "Stanford University official programme page",
+    "url": "https://gradadmissions.stanford.edu/apply/test-scores",
+    "title": "Stanford University: Stanford graduate admissions: test scores",
     "tier": 1,
     "retrievedAt": "2026-12-25",
-    "snapshot": "docs/snapshots/P01/main.html.gz"
+    "snapshot": "docs/snapshots/P01/tests.html.gz"
    },
-   "status": "missing",
+   "status": "unverified",
    "verifiedAt": null,
    "validUntil": null,
    "test": "toefl",
-   "note": "TOEFL or IELTS accepted as proof of English; no minimum score on this page"
+   "note": "TOEFL iBT 90 (4.5 on the new scale), university-wide minimum for admission consideration; a graduate programme may set a higher one",
+   "quote": "Minimum Score for Admission Consideration* 90 4.5 7"
   },
   {
    "id": "p01-stanford-university-ms-computer-science-5",
@@ -1496,79 +1514,85 @@
    "programSlug": "p04-uc-berkeley-meng-electrical-engineering-and-computer",
    "kind": "degree_required",
    "label": "Bachelor's degree",
-   "value": null,
+   "value": [
+    "bachelor"
+   ],
    "pathway": "Standard",
    "source": {
-    "url": "https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/",
-    "title": "UC Berkeley official programme page",
+    "url": "https://grad.berkeley.edu/admissions/requirements/",
+    "title": "UC Berkeley: UC Berkeley Graduate Division: admission requirements",
     "tier": 1,
     "retrievedAt": "2026-12-25",
-    "snapshot": null
+    "snapshot": "docs/snapshots/P04/grad.html.gz"
    },
-   "status": "missing",
+   "status": "unverified",
    "verifiedAt": null,
    "validUntil": null,
-   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
+   "note": "A bachelor's degree or recognized equivalent from an accredited institution",
+   "quote": "Expect to or hold a bachelor’s degree or recognized equivalent from an accredited institution"
   },
   {
    "id": "p04-uc-berkeley-meng-electrical-engineering-and-computer-2",
    "programSlug": "p04-uc-berkeley-meng-electrical-engineering-and-computer",
    "kind": "gpa_min",
    "label": "Minimum GPA",
-   "value": null,
+   "value": 3.0,
    "pathway": "Standard",
    "source": {
-    "url": "https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/",
-    "title": "UC Berkeley official programme page",
+    "url": "https://grad.berkeley.edu/admissions/requirements/",
+    "title": "UC Berkeley: UC Berkeley Graduate Division: admission requirements",
     "tier": 1,
     "retrievedAt": "2026-12-25",
-    "snapshot": null
+    "snapshot": "docs/snapshots/P04/grad.html.gz"
    },
-   "status": "missing",
+   "status": "unverified",
    "verifiedAt": null,
    "validUntil": null,
    "unit": "GPA, 4.0 scale",
-   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
+   "note": "Usually a minimum GPA of 3.0 on a 4.0 scale (Graduate Division requirement)",
+   "quote": "usually a minimum grade-point average (GPA) of 3.0 (B) on a 4.0 scale"
   },
   {
    "id": "p04-uc-berkeley-meng-electrical-engineering-and-computer-3",
    "programSlug": "p04-uc-berkeley-meng-electrical-engineering-and-computer",
    "kind": "language_min",
    "label": "IELTS minimum",
-   "value": null,
+   "value": 7,
    "pathway": "Standard",
    "source": {
-    "url": "https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/",
-    "title": "UC Berkeley official programme page",
+    "url": "https://grad.berkeley.edu/admissions/requirements/",
+    "title": "UC Berkeley: UC Berkeley Graduate Division: admission requirements",
     "tier": 1,
     "retrievedAt": "2026-12-25",
-    "snapshot": null
+    "snapshot": "docs/snapshots/P04/grad.html.gz"
    },
-   "status": "missing",
+   "status": "unverified",
    "verifiedAt": null,
    "validUntil": null,
    "test": "ielts",
-   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
+   "note": "IELTS overall band 7 for admission starting Fall 2027; a department may require more",
+   "quote": "Tests taken from June 1, 2025 to January 20, 2026: 7 minimum overall band score"
   },
   {
    "id": "p04-uc-berkeley-meng-electrical-engineering-and-computer-4",
    "programSlug": "p04-uc-berkeley-meng-electrical-engineering-and-computer",
    "kind": "language_min",
    "label": "TOEFL iBT minimum",
-   "value": null,
+   "value": 90,
    "pathway": "Standard",
    "source": {
-    "url": "https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/",
-    "title": "UC Berkeley official programme page",
+    "url": "https://grad.berkeley.edu/admissions/requirements/",
+    "title": "UC Berkeley: UC Berkeley Graduate Division: admission requirements",
     "tier": 1,
     "retrievedAt": "2026-12-25",
-    "snapshot": null
+    "snapshot": "docs/snapshots/P04/grad.html.gz"
    },
-   "status": "missing",
+   "status": "unverified",
    "verifiedAt": null,
    "validUntil": null,
    "test": "toefl",
-   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
+   "note": "TOEFL iBT total 90 (5 on the new scale) for admission starting Fall 2027; a department may require more",
+   "quote": "Tests taken from June 1, 2025 to January 20, 2026: 90 minimum total score"
   },
   {
    "id": "p04-uc-berkeley-meng-electrical-engineering-and-computer-5",
@@ -2633,40 +2657,43 @@
    "programSlug": "p13-purdue-university-bs-computer-science",
    "kind": "language_min",
    "label": "IELTS minimum",
-   "value": null,
+   "value": 6.5,
    "pathway": "Standard",
    "source": {
-    "url": "https://www.cs.purdue.edu/future-students/admissions.html",
-    "title": "Purdue University official programme page",
+    "url": "https://admissions.purdue.edu/become-student/english-proficiency/",
+    "title": "Purdue University: Purdue undergraduate admissions: English proficiency",
     "tier": 1,
     "retrievedAt": "2026-12-25",
-    "snapshot": "docs/snapshots/P13/main.html.gz"
+    "snapshot": "docs/snapshots/P13/english.html.gz"
    },
-   "status": "missing",
+   "status": "unverified",
    "verifiedAt": null,
    "validUntil": null,
    "test": "ielts",
-   "note": "Not stated on the checked official page."
+   "note": "IELTS 6.5 or higher with at least 6.0 in each section (generally)",
+   "quote": "Generally, applicants have a score of 6.5 or higher with a minimum score of 6.0 in each section.",
+   "sectionMin": 6.0
   },
   {
    "id": "p13-purdue-university-bs-computer-science-4",
    "programSlug": "p13-purdue-university-bs-computer-science",
    "kind": "language_min",
    "label": "TOEFL iBT minimum",
-   "value": null,
+   "value": 88,
    "pathway": "Standard",
    "source": {
-    "url": "https://www.cs.purdue.edu/future-students/admissions.html",
-    "title": "Purdue University official programme page",
+    "url": "https://admissions.purdue.edu/become-student/english-proficiency/",
+    "title": "Purdue University: Purdue undergraduate admissions: English proficiency",
     "tier": 1,
     "retrievedAt": "2026-12-25",
-    "snapshot": "docs/snapshots/P13/main.html.gz"
+    "snapshot": "docs/snapshots/P13/english.html.gz"
    },
-   "status": "missing",
+   "status": "unverified",
    "verifiedAt": null,
    "validUntil": null,
    "test": "toefl",
-   "note": "Not stated on the checked official page."
+   "note": "TOEFL iBT 88 with at least 20 per section for exams before 21 January 2026 (4.5 with 4.0 per section on the new scale)",
+   "quote": "For exams taken before January 21, 2026: We require a minimum TOEFL iBT score of 88 or higher with at least a 20 or higher per section."
   },
   {
    "id": "p13-purdue-university-bs-computer-science-5",
@@ -2750,40 +2777,43 @@
    "programSlug": "p14-university-of-edinburgh-bsc-hons-computer-science-ucas-g400",
    "kind": "language_min",
    "label": "IELTS minimum",
-   "value": null,
+   "value": 6.5,
    "pathway": "Standard",
    "source": {
-    "url": "https://study.ed.ac.uk/programmes/undergraduate/2027/57-computer-science",
-    "title": "University of Edinburgh official programme page",
+    "url": "https://study.ed.ac.uk/programmes/undergraduate/57-computer-science/entry-requirements",
+    "title": "University of Edinburgh: Edinburgh BSc Computer Science: entry requirements",
     "tier": 1,
     "retrievedAt": "2026-12-25",
-    "snapshot": "docs/snapshots/P14/main.html.gz"
+    "snapshot": "docs/snapshots/P14/entry.html.gz"
    },
-   "status": "missing",
+   "status": "unverified",
    "verifiedAt": null,
    "validUntil": null,
    "test": "ielts",
-   "note": "Not stated on the checked official page."
+   "note": "IELTS Academic total 6.5 with at least 5.5 in each component",
+   "quote": "IELTS Academic : total 6.5 with at least 5.5 in each component.",
+   "sectionMin": 5.5
   },
   {
    "id": "p14-university-of-edinburgh-bsc-hons-computer-science-ucas-g400-4",
    "programSlug": "p14-university-of-edinburgh-bsc-hons-computer-science-ucas-g400",
    "kind": "language_min",
    "label": "TOEFL iBT minimum",
-   "value": null,
+   "value": 92,
    "pathway": "Standard",
    "source": {
-    "url": "https://study.ed.ac.uk/programmes/undergraduate/2027/57-computer-science",
-    "title": "University of Edinburgh official programme page",
+    "url": "https://study.ed.ac.uk/programmes/undergraduate/57-computer-science/entry-requirements",
+    "title": "University of Edinburgh: Edinburgh BSc Computer Science: entry requirements",
     "tier": 1,
     "retrievedAt": "2026-12-25",
-    "snapshot": "docs/snapshots/P14/main.html.gz"
+    "snapshot": "docs/snapshots/P14/entry.html.gz"
    },
-   "status": "missing",
+   "status": "unverified",
    "verifiedAt": null,
    "validUntil": null,
    "test": "toefl",
-   "note": "Not stated on the checked official page."
+   "note": "TOEFL iBT total 92 with at least 20 in each component before 21 January 2026 (4.5 with 4.0 on the new scale)",
+   "quote": "TOEFL-iBT (including Home Edition) before 21 January 2026 : total 92 with at least 20 in each component."
   },
   {
    "id": "p14-university-of-edinburgh-bsc-hons-computer-science-ucas-g400-5",
@@ -3004,40 +3034,43 @@
    "programSlug": "p16-university-of-toronto-bsc-computer-science-faculty-of-arts-and",
    "kind": "language_min",
    "label": "IELTS minimum",
-   "value": null,
+   "value": 6.5,
    "pathway": "Standard",
    "source": {
-    "url": "https://www.artsci.utoronto.ca/node/3838",
-    "title": "University of Toronto official programme page",
+    "url": "https://future.utoronto.ca/english-language-requirements",
+    "title": "University of Toronto: University of Toronto: English language requirements",
     "tier": 1,
     "retrievedAt": "2026-12-25",
-    "snapshot": null
+    "snapshot": "docs/snapshots/P16/english.html.gz"
    },
-   "status": "missing",
+   "status": "unverified",
    "verifiedAt": null,
    "validUntil": null,
    "test": "ielts",
-   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
+   "note": "IELTS Academic overall band 6.5, no band below 6.0",
+   "quote": "The minimum requirement is an overall band of 6.5, with no band below 6.0.",
+   "sectionMin": 6.0
   },
   {
    "id": "p16-university-of-toronto-bsc-computer-science-faculty-of-arts-and-4",
    "programSlug": "p16-university-of-toronto-bsc-computer-science-faculty-of-arts-and",
    "kind": "language_min",
    "label": "TOEFL iBT minimum",
-   "value": null,
+   "value": 89,
    "pathway": "Standard",
    "source": {
-    "url": "https://www.artsci.utoronto.ca/node/3838",
-    "title": "University of Toronto official programme page",
+    "url": "https://future.utoronto.ca/english-language-requirements",
+    "title": "University of Toronto: University of Toronto: English language requirements",
     "tier": 1,
     "retrievedAt": "2026-12-25",
-    "snapshot": null
+    "snapshot": "docs/snapshots/P16/english.html.gz"
    },
-   "status": "missing",
+   "status": "unverified",
    "verifiedAt": null,
    "validUntil": null,
    "test": "toefl",
-   "note": "The official page could not be archived (blocked by the site); to be entered in a browser."
+   "note": "TOEFL iBT total 89 with 22 in Speaking and Writing before 21 January 2026 (4.5 overall on the new scale)",
+   "quote": "the minimum requirement is a total score of 89 with 22 in each of Speaking and Writing"
   },
   {
    "id": "p16-university-of-toronto-bsc-computer-science-faculty-of-arts-and-5",
@@ -3121,20 +3154,22 @@
    "programSlug": "p17-university-of-cambridge-ba-hons-computer-science-tripos-ucas-g40",
    "kind": "language_min",
    "label": "IELTS minimum",
-   "value": null,
+   "value": 7.5,
    "pathway": "Standard",
    "source": {
-    "url": "https://www.undergraduate.study.cam.ac.uk/courses/computer-science-ba-hons-meng",
-    "title": "University of Cambridge official programme page",
+    "url": "https://www.undergraduate.study.cam.ac.uk/apply/before/entry-requirements",
+    "title": "University of Cambridge: Cambridge undergraduate: entry requirements",
     "tier": 1,
     "retrievedAt": "2026-12-25",
-    "snapshot": "docs/snapshots/P17/main.html.gz"
+    "snapshot": "docs/snapshots/P17/entry.html.gz"
    },
-   "status": "missing",
+   "status": "unverified",
    "verifiedAt": null,
    "validUntil": null,
    "test": "ielts",
-   "note": "Not stated on the checked official page."
+   "note": "IELTS Academic, normally a minimum overall 7.5, usually 7.0 or above in each element",
+   "quote": "IELTS Academic – normally a minimum overall grade of 7.5, usually with 7.0 or above in each element",
+   "sectionMin": 7.0
   },
   {
    "id": "p17-university-of-cambridge-ba-hons-computer-science-tripos-ucas-g40-4",
@@ -3241,21 +3276,22 @@
    "programSlug": "p18-imperial-college-london-phd-computing-computing-research",
    "kind": "language_min",
    "label": "IELTS minimum",
-   "value": null,
+   "value": 6.5,
    "pathway": "Standard",
    "source": {
-    "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/",
-    "title": "Imperial College London official programme page",
+    "url": "https://www.imperial.ac.uk/study/apply/english-language/",
+    "title": "Imperial College London: Imperial College London: English language requirements",
     "tier": 1,
     "retrievedAt": "2026-12-25",
-    "snapshot": "docs/snapshots/P18/main.html.gz"
+    "snapshot": "docs/snapshots/P18/english.html.gz"
    },
-   "status": "conflict",
+   "status": "unverified",
    "verifiedAt": null,
    "validUntil": null,
    "test": "ielts",
-   "conflictNote": "Conflict: 7 (PhDportal) vs 6.5 (Yocket); the department requires the College Standard level (official)",
-   "note": "Not stated on the checked official page."
+   "note": "IELTS Academic 6.5 overall, minimum 6.0 in all elements (Standard level, which the Computing PhD requires)",
+   "quote": "Standard Higher 6.5 overall (minimum 6.0 in all elements) 7.0 overall (minimum 6.5 in all elements)",
+   "sectionMin": 6.0
   },
   {
    "id": "p18-imperial-college-london-phd-computing-computing-research-4",
@@ -3276,7 +3312,7 @@
    "validUntil": null,
    "test": "toefl",
    "conflictNote": "Conflict: 100 (PhDportal) vs 92 (Yocket)",
-   "note": "Not stated on the checked official page."
+   "note": "The Computing Research doctoral degree requires the Standard English level"
   },
   {
    "id": "p18-imperial-college-london-phd-computing-computing-research-5",

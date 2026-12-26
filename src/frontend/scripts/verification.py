@@ -56,10 +56,10 @@ def iter_records(data):
             yield f"{pid}:fact:{fact['key']}", pid, "fact", fact
 
 
-def page_text(pid):
+def page_text(pid, name="main"):
     import html
 
-    p = ROOT / f"docs/snapshots/{pid}/main.html.gz"
+    p = ROOT / f"docs/snapshots/{pid}/{name}.html.gz"
     if not p.exists():
         return None
     s = gzip.decompress(p.read_bytes()).decode("utf-8", errors="ignore")
@@ -119,7 +119,7 @@ def apply(records_path=RECORDS, log_path=LOG):
         rec.setdefault("enteredText", rec.get("text"))
         decision, reviewed = row["decision"], date.fromisoformat(row["reviewed_at"])
         if decision == "corrected":
-            text = page_text(pid)
+            text = page_text(pid, rec.get("page", "main"))
             if text is None or re.sub(r"\s+", " ", row["corrected_quote"]).strip() not in text:
                 raise SystemExit(f"{rid}: the corrected quote is not in the archived page")
             rec["text"], rec["quote"] = row["corrected_text"], row["corrected_quote"]
@@ -143,7 +143,7 @@ def apply(records_path=RECORDS, log_path=LOG):
                 else rec["enteredStatus"]
             )
             if rec["status"] == "verified":
-                if page_text(pid) is None:
+                if page_text(pid, rec.get("page", "main")) is None:
                     raise SystemExit(f"{rid}: cannot be Verified, its page is not archived")
                 rec["verifiedAt"] = reviewed.isoformat()
                 rec["validUntil"] = valid_until(kind, rec, reviewed)
@@ -194,10 +194,10 @@ def review(reviewer, day=None):
     with open(LOG, "a", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, FIELDS)
         for rid, pid, kind, rec in todo:
-            archived = page_text(pid) is not None and re.sub(
+            archived = page_text(pid, rec.get("page", "main")) is not None and re.sub(
                 r"\s+", " ", rec["quote"]
-            ).strip() in page_text(pid)
-            m = manifest[f"{pid}/main"]
+            ).strip() in page_text(pid, rec.get("page", "main"))
+            m = manifest[f"{pid}/{rec.get('page', 'main')}"]
             print(
                 f"\n== {rid}\nEntered: {rec.get('text')}\nQuote:   {rec['quote']}\nPage:    {m['url']}\nQuote found in the archived page: {'yes' if archived else 'NO (page not archived or quote missing)'}"
             )
@@ -267,7 +267,7 @@ def checklist():
         "",
     ]
     for rid, pid, kind, rec in iter_records(data):
-        m = manifest[f"{pid}/main"]
+        m = manifest[f"{pid}/{rec.get('page', 'main')}"]
         lines += [
             f"## {rid}",
             f"- Entered: {rec.get('text')}"

@@ -14,7 +14,7 @@
   "page": "main",
   "url": "https://oge.mit.edu/programs/electrical-engineering-and-computer-science/",
   "httpStatus": 403,
-  "retrievedAt": "2026-12-25",
+  "retrievedAt": "2026-12-26",
   "file": null,
   "problem": "blocked or empty (needs a browser)"
  },
@@ -33,7 +33,7 @@
   "page": "main",
   "url": "https://eecs.berkeley.edu/academics/graduate/industry-programs/meng/",
   "httpStatus": 403,
-  "retrievedAt": "2026-12-25",
+  "retrievedAt": "2026-12-26",
   "file": null,
   "problem": "blocked or empty (needs a browser)"
  },
@@ -152,7 +152,7 @@
   "page": "main",
   "url": "https://www.artsci.utoronto.ca/node/3838",
   "httpStatus": 200,
-  "retrievedAt": "2026-12-25",
+  "retrievedAt": "2026-12-26",
   "file": null,
   "problem": "blocked or empty (needs a browser)"
  },
@@ -181,7 +181,7 @@
   "page": "main",
   "url": "https://www.ox.ac.uk/admissions/graduate/courses/dphil-computer-science",
   "httpStatus": 403,
-  "retrievedAt": "2026-12-25",
+  "retrievedAt": "2026-12-26",
   "file": null,
   "problem": "blocked or empty (needs a browser)"
  },
@@ -190,8 +190,88 @@
   "page": "main",
   "url": "https://www.ox.ac.uk/admissions/undergraduate/courses/course-listing/computer-science",
   "httpStatus": 403,
-  "retrievedAt": "2026-12-25",
+  "retrievedAt": "2026-12-26",
   "file": null,
   "problem": "blocked or empty (needs a browser)"
+ },
+ "P01/tests": {
+  "id": "P01",
+  "page": "tests",
+  "url": "https://gradadmissions.stanford.edu/apply/test-scores",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-26",
+  "file": "docs/snapshots/P01/tests.html.gz",
+  "bytes": 42113,
+  "sha256": "14525499d0d3f597b6e50147edec19bda18607c70b839d32279e7cfb3c74cffb"
+ },
+ "P04/grad": {
+  "id": "P04",
+  "page": "grad",
+  "url": "https://grad.berkeley.edu/admissions/requirements/",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-26",
+  "file": "docs/snapshots/P04/grad.html.gz",
+  "bytes": 157639,
+  "sha256": "1b4315e02ab058ab7f12684a01bae84c4686296977f28e0a5b66df88d0aad5a9"
+ },
+ "P13/english": {
+  "id": "P13",
+  "page": "english",
+  "url": "https://admissions.purdue.edu/become-student/english-proficiency/",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-26",
+  "file": "docs/snapshots/P13/english.html.gz",
+  "bytes": 86831,
+  "sha256": "168a1cbd0ee0f30532102bfd8022e33c3878a16ac287f77a94ce096e36ed57b3"
+ },
+ "P14/entry": {
+  "id": "P14",
+  "page": "entry",
+  "url": "https://study.ed.ac.uk/programmes/undergraduate/57-computer-science/entry-requirements",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-26",
+  "file": "docs/snapshots/P14/entry.html.gz",
+  "bytes": 71010,
+  "sha256": "6121de7454ed408460d17da3b7244ea19374b956ce8f87d3060763fc9a1ef446"
+ },
+ "P16/english": {
+  "id": "P16",
+  "page": "english",
+  "url": "https://future.utoronto.ca/english-language-requirements",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-26",
+  "file": "docs/snapshots/P16/english.html.gz",
+  "bytes": 119746,
+  "sha256": "35c996e51ece587b5e9ffa6857d6626c122bd7af2a897a63658895a55cac5349"
+ },
+ "P17/entry": {
+  "id": "P17",
+  "page": "entry",
+  "url": "https://www.undergraduate.study.cam.ac.uk/apply/before/entry-requirements",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-26",
+  "file": "docs/snapshots/P17/entry.html.gz",
+  "bytes": 168231,
+  "sha256": "8acf40cbaa80924982f414f3fa043bb1e40ed5cf8683d337033f91fa7153f678"
+ },
+ "P18/english": {
+  "id": "P18",
+  "page": "english",
+  "url": "https://www.imperial.ac.uk/study/apply/english-language/",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-26",
+  "file": "docs/snapshots/P18/english.html.gz",
+  "bytes": 124938,
+  "sha256": "0828d7d6cd0f0fbcd43599c1beeedd382bf99029d7b024060b9e3825ee93223e"
+ },
+ "P18/guidelines": {
+  "id": "P18",
+  "page": "guidelines",
+  "url": "https://www.imperial.ac.uk/engineering/departments/computing/prospective-students/courses/phd/phd-application-guidelines/",
+  "httpStatus": 200,
+  "retrievedAt": "2026-12-26",
+  "file": "docs/snapshots/P18/guidelines.html.gz",
+  "bytes": 49861,
+  "sha256": "dc33e361f719d2fa7ab5893d1378d86b8f857d10e174afb97c7464ae7a4a94f6"
  }
 }

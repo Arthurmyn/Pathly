@@ -12,7 +12,7 @@ docker compose --profile seed run --rm seed
 
 This starts PostgreSQL, applies the migrations (`migrate`) and then runs `python -m app.jobs.seed`. Without Docker, apply the migrations with dbmate, set `DATABASE_URL`, and run `python -m app.jobs.seed` from `src/backend` (after `pip install -e .`). The script loads everything in one transaction, so a failure leaves the database unchanged, and running it again gives the same rows. It stops with a message if a pilot requirement already has history (verification log, chunks).
 
-Expected result: 20 universities, 20 sources, 15 page snapshots, 20 programmes, 126 requirements, 20 deadlines.
+Expected result: 20 universities, 27 sources, 22 page snapshots, 20 programmes, 126 requirements, 20 deadlines.
 
 ## Where the data lives
 
@@ -33,7 +33,7 @@ Database table and column, with the source field of `catalogue.json`.
 | `universities` | `name`, `country`, `website_url` | The institution record; Oxford is two (undergraduate, graduate). Website from `pilot-links.csv`. |
 | `programmes` | `slug`, `name`, `level`, `field`, `language`, `format`, `official_url` | `level` is bachelor, master or phd. `official_url` is the programme page. `format` is `on_campus` for all 20. |
 | `sources` | `url`, `title`, `tier` | The page a record comes from. All 20 are Tier 1 (the university's own pages). One source per programme page. |
-| `source_snapshots` | `retrieved_at`, `content`, `content_sha256`, `fingerprint` | The page as retrieved on 2026-12-25 (raw HTML). The hash is checked by the database; the fingerprint is that of the visible text, the one the daily freshness job compares. |
+| `source_snapshots` | `retrieved_at`, `content`, `content_sha256`, `fingerprint` | The page as retrieved on 2026-12-25 or 2026-12-26 (raw HTML). The hash is checked by the database; the fingerprint is that of the visible text, the one the daily freshness job compares. |
 | `requirements` | `kind`, `label`, `operator`, `value`, `test`, `unit`, `pathway`, `status`, `verified_at`, `valid_until`, `source_id`, `snapshot_id` | One row for every item the template expects for the level (6 for Bachelor and Master, 7 for PhD). `value` is NULL exactly when the status is Missing. |
 | `deadlines` | `kind`, `label`, `operator`, `due_date`, `pathway`, `status`, `verified_at`, `valid_until`, `source_id` | One application deadline per programme. `due_date` is NULL exactly when the status is Missing. |
 
@@ -41,15 +41,15 @@ Requirement kinds and operators: `degree_required` (`in`, a list of degrees), `g
 
 ## Sources and dates
 
-- Every value comes from the programme page of the university itself (Tier 1), retrieved on **2026-12-25**; the archived copy is in `docs/snapshots/<ID>/main.html.gz`. The collection sheet's own verification date is the same day.
-- Statuses today: requirements 122 Missing and 4 Unverified; deadlines 15 Missing, 4 Unverified, 1 Stale (Princeton, a past cycle). **Nothing is Verified**: that needs the review by a second member (DIP-55, not done yet) and an archived page. When the review is applied and `catalogue.json` regenerated, the seed loads Verified records with their snapshot, review date and validity window (180 days; a deadline until 31 August of its cycle).
+- Every value comes from the programme page of the university itself (Tier 1), retrieved on **2026-12-25** (the programme page, `docs/snapshots/<ID>/main.html.gz`) or **2026-12-26** (the university's English-language or admissions page, `docs/snapshots/<ID>/<page>.html.gz`). The collection sheet's own verification date is the same day.
+- Statuses on the website: requirements 107 Missing, 18 Unverified, 1 Conflict (Imperial TOEFL); deadlines 15 Missing, 4 Unverified, 1 Stale (Princeton, a past cycle), 1 Conflict (Berkeley). The database stores the Conflicts as Missing (gap 3). **Nothing is Verified**: that needs the review by a second member (DIP-55, not done yet) and an archived page. When the review is applied and `catalogue.json` regenerated, the seed loads Verified records with their snapshot, review date and validity window (180 days; a deadline until 31 August of its cycle).
 - Deadlines stated: Harvard 2026-12-01, Carnegie Mellon 2026-12-09 (closed), Johns Hopkins 2027-02-15, Imperial 2027-02-01 (the next of four dates), Princeton 2025-12-15 (Stale).
 
 ## Known gaps
 
-1. **Most values are Missing.** Programme pages seldom state GPA or language minimums, tuition or the deadline; those are on separate admissions, fees or UCAS pages that are not archived yet. Only NYU's TOEFL and IELTS minimums and the degree of Cornell and Imperial are stored as requirement values.
-2. **Five pages are not archived** (MIT, Berkeley, Oxford twice, Toronto): the sites block scripted downloads or render with JavaScript. Their records stay Missing and cannot become Verified until the pages are saved in a browser.
+1. **Many values are still Missing.** 18 requirement values are stored: IELTS and TOEFL minimums for Stanford, Berkeley, NYU, Purdue, Edinburgh, Toronto (TOEFL and IELTS), Cambridge and Imperial (IELTS only), Berkeley's GPA 3.0, and the degree of Berkeley, Cornell and Imperial. They come from the programme page or from the university's own English-language or admissions page (archived as a second page of the programme). Still missing: GPA minimums (most universities state none), entrance tests, and the minimums of MIT, Harvard, Columbia, CMU, Georgia Tech, Yale, JHU, Princeton, Duke, Oxford. TOEFL values are on the old 0-120 scale; since 21 January 2026 tests use a 1-6 scale, which the pages also state and the matching engine does not yet compare.
+2. **Five programme pages are not archived** (MIT, Berkeley, Oxford twice, Toronto; for Berkeley and Toronto the university's admissions page is archived instead): the sites block scripted downloads or render with JavaScript. Their records stay Missing and cannot become Verified until the pages are saved in a browser.
 3. **Conflicts are stored as Missing.** The schema requires a value for a Conflict, and the conflicts of the sheet (Berkeley's deadline, Imperial's IELTS and TOEFL) have none the team can choose. The database stores them as Missing with the sheet text in `conflict_note`; `catalogue.json` and the website still show Conflict. The same applies to the four deadlines that are stated without a year (Columbia, Cornell, Yale, Purdue): the text is on the website only, the database row is Missing.
-4. **Not in the database:** the quoted sentence and the note of a record, and the facts (application fees, tuition, document lists, GRE and English-test policy; 26 entered). There is no table for them yet; they are in `catalogue.json` and on the programme page.
+4. **Not in the database:** the quoted sentence and the note of a record, and the facts (application fees, tuition, document lists, GRE and English-test policy; 27 entered). There is no table for them yet; they are in `catalogue.json` and on the programme page.
 5. **No Kazakhstan programme** and no programme in a country other than the USA, the UK and Canada (see [pilot-programmes.md](pilot-programmes.md)).
 6. The collected figures in the sheet that come from aggregators (tuition, some language scores) are not loaded: they are not Tier 1.

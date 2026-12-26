@@ -164,9 +164,9 @@ def load(conn, catalogue: Dict[str, Any], snapshots_dir: Path) -> Report:
             report.stored_as_missing += status == "missing"
         conn.execute(
             """INSERT INTO requirements
-                   (programme_id, source_id, snapshot_id, kind, label, operator, value, test, unit, pathway,
+                   (programme_id, source_id, snapshot_id, kind, label, operator, value, test, section_min, unit, pathway,
                     status, verified_at, valid_until, conflict_note)
-               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
             (
                 programme_ids[r["programSlug"]],
                 source_id,
@@ -176,6 +176,7 @@ def load(conn, catalogue: Dict[str, Any], snapshots_dir: Path) -> Report:
                 OPERATOR[r["kind"]],
                 None if r["value"] is None else Jsonb(r["value"]),
                 r.get("test"),
+                r.get("sectionMin"),
                 r.get("unit"),
                 r["pathway"],
                 status,

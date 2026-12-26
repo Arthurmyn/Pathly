@@ -20,7 +20,7 @@ Requirements, deadlines, fees, tuition, document lists and test policies of the 
 | Page archived, nothing usable on it (values stay Missing) | P08, P14, P17 |
 | Page not archived: the site blocks scripted downloads (HTTP 403) or renders with JavaScript | P02, P04, P16, P19, P20 |
 
-Entered: 9 deadlines (4 with an exact date), 4 requirement values (NYU TOEFL and IELTS, Cornell and Imperial degree), 26 facts (fees, tuition, documents, GRE and English-test policy).
+Entered: 9 deadlines (4 with an exact date), 18 requirement values (IELTS and TOEFL minimums, Berkeley GPA, degrees), 27 facts (fees, tuition, documents, GRE and English-test policy). A record can cite a second page of the programme (`page` in `official-records.json`): the university's English-language or admissions page, archived as `docs/snapshots/<ID>/<page>.html.gz`. Fetching skips pages already archived; `--refresh` replaces them.
 
 ## Gaps (to do next)
 

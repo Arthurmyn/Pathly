@@ -82,6 +82,7 @@ describe("pilot programmes (DIP-53)", () => {
     expect(berkeley.deadline.status).toBe("conflict");
     expect(berkeley.deadline.conflictNote).toMatch(/7 Jan/);
     const imperial = requirements.filter((r) => r.programSlug.startsWith("p18-") && r.status === "conflict");
-    expect(imperial.map((r) => r.test).sort()).toEqual(["ielts", "toefl"]);
+    // The official English page settled Imperial's IELTS (6.5); only the TOEFL conflict is left.
+    expect(imperial.map((r) => r.test)).toEqual(["toefl"]);
   });
 });

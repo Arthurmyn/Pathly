@@ -1,6 +1,6 @@
 # Second-member verification (DIP-55)
 
-The 39 records entered from official pages (DIP-54) are re-checked by a team member who did not enter them. The values were extracted from the pages by an AI assistant (`enteredBy` in `official-records.json`), so any team member can be the reviewer, provided they really re-check each record against the page. The script refuses a log row whose reviewer is `enteredBy`.
+The 54 records entered from official pages (DIP-54) are re-checked by a team member who did not enter them. The values were extracted from the pages by an AI assistant (`enteredBy` in `official-records.json`), so any team member can be the reviewer, provided they really re-check each record against the page. The script refuses a log row whose reviewer is `enteredBy`.
 
 ## How to review
 

@@ -47,8 +47,8 @@ def load_official():
     return records, manifest
 
 
-def source_of(pid, page, records, manifest, title):
-    m = manifest[f"{pid}/main"]
+def source_of(pid, page, records, manifest, title, name="main"):
+    m = manifest[f"{pid}/{name}"]
     return {"url": page["url"], "title": title, "tier": 1, "retrievedAt": records["retrievedAt"], "snapshot": m["file"]}
 
 
@@ -90,6 +90,13 @@ def main(path: str) -> None:
         off = records["programmes"][pid]
         src = source_of(pid, off["pages"]["main"], records, manifest, f"{r['University']} official programme page")
         archived = src["snapshot"] is not None
+
+        def src_of(name):
+            if name == "main":
+                return src
+            pg = off["pages"][name]
+            return source_of(pid, pg, records, manifest, f"{r['University']}: {pg['title']}", name)
+
         d = programs[-1]["deadline"]
         d["source"] = src
         if off["deadline"]:
@@ -101,7 +108,7 @@ def main(path: str) -> None:
         else:
             d["note"] = "Not stated on the checked official page." if archived else "The official page could not be archived (blocked by the site); to be entered in a browser."
         facts = {f["key"]: f for f in off["facts"]}
-        programs[-1]["facts"] = [{**{k: f[k] for k in ("key", "label", "text", "quote", "status")}, "verifiedAt": f.get("verifiedAt"), "validUntil": f.get("validUntil"), **({"reviewedBy": f["review"]["reviewer"]} if f.get("review") else {}), "source": src} for f in off["facts"]]
+        programs[-1]["facts"] = [{**{k: f[k] for k in ("key", "label", "text", "quote", "status")}, "verifiedAt": f.get("verifiedAt"), "validUntil": f.get("validUntil"), **({"reviewedBy": f["review"]["reviewer"]} if f.get("review") else {}), "source": src_of(f.get("page", "main"))} for f in off["facts"]]
         policy = {"gpa_min": "gpa_policy", "exam_required": "exam_policy", "language_min": "language_policy", "documents_ready": "documents"}
         for n, item in enumerate(template["levels"][level], 1):
             cell = r.get(COLUMN.get((item["kind"], item.get("test")), ""), "")
@@ -127,6 +134,11 @@ def main(path: str) -> None:
             o = off["requirements"].get(item["kind"] + (":" + item["test"] if "test" in item else ""))
             if o:
                 rec.update(value=o["value"], status=o["status"], note=o["text"], quote=o["quote"], verifiedAt=o.get("verifiedAt"), validUntil=o.get("validUntil"))
+                rec["source"] = src_of(o.get("page", "main"))
+                if o.get("sectionMin") is not None:
+                    rec["sectionMin"] = o["sectionMin"]
+                if o.get("unit"):
+                    rec["unit"] = o["unit"]
                 if o.get("review"):
                     rec["reviewedBy"] = o["review"]["reviewer"]
                 rec.pop("conflictNote", None)
