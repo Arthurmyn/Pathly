@@ -80,7 +80,7 @@ Dependency definitions: `src/backend/pyproject.toml` and `src/frontend/package.j
 ## Setup, run and test
 
 ### Requirements
-Node.js 20 or newer, Docker Desktop (for the backend and database), Python 3.9 or newer (only to run the backend or its tests outside Docker).
+Node.js 22.12 or newer, Docker Desktop (for the backend and database), Python 3.9 or newer (only to run the backend or its tests outside Docker).
 
 ### Frontend (demo)
 ```
