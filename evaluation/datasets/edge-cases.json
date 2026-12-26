@@ -1,0 +1,904 @@
+{
+  "about": "Synthetic edge cases for evaluation (DIP-57). Every institution, page and value here is invented: the universities end in '(synthetic)' and every URL is on the reserved .example domain. They are not part of the pilot catalogue and must not be shown as real programmes. Each record's label starts with its case id. Statuses and outcomes are those on evaluationDay. Listed in docs/evaluation.md, section 9.6.",
+  "synthetic": true,
+  "evaluationDay": "2027-01-15",
+  "universities": [
+    {
+      "id": "northfield",
+      "name": "Northfield University (synthetic)",
+      "country": "United Kingdom",
+      "websiteUrl": "https://www.northfield.example"
+    },
+    {
+      "id": "southmere",
+      "name": "Southmere Institute of Technology (synthetic)",
+      "country": "Canada",
+      "websiteUrl": "https://www.southmere.example"
+    }
+  ],
+  "sources": [
+    {
+      "id": "nf-msc",
+      "url": "https://www.northfield.example/study/msc-data-science",
+      "title": "Northfield University: MSc Data Science (synthetic page)",
+      "tier": 1,
+      "snapshot": {
+        "retrievedAt": "2026-12-20T10:00:00Z",
+        "text": "SYNTHETIC PAGE. MSc Data Science. Entry requirements: a bachelor's or master's degree; a GPA of at least 3.0 on a 4.0 scale; IELTS 6.5 overall with at least 6.0 in each section, or TOEFL iBT 92. Supporting documents by 1 February 2027. Applications close on 1 March 2027."
+      }
+    },
+    {
+      "id": "nf-intl",
+      "url": "https://www.northfield.example/international/english-requirements",
+      "title": "Northfield University: English language requirements (synthetic page)",
+      "tier": 1,
+      "snapshot": {
+        "retrievedAt": "2026-12-20T10:00:00Z",
+        "text": "SYNTHETIC PAGE. English language requirements for postgraduate programmes, 2027 entry: MSc Data Science, TOEFL iBT 100. Supporting documents by 15 February 2027."
+      }
+    },
+    {
+      "id": "nf-bsc",
+      "url": "https://www.northfield.example/study/bsc-computer-science",
+      "title": "Northfield University: BSc Computer Science (synthetic page)",
+      "tier": 1,
+      "snapshot": {
+        "retrievedAt": "2026-12-20T10:00:00Z",
+        "text": "SYNTHETIC PAGE. BSc Computer Science. Entry requirements: TOEFL iBT 90. Applications close on 14 January 2027."
+      }
+    },
+    {
+      "id": "sm-phd",
+      "url": "https://www.southmere.example/research/phd-computer-science",
+      "title": "Southmere Institute: PhD Computer Science (synthetic page)",
+      "tier": 1,
+      "snapshot": {
+        "retrievedAt": "2026-12-20T10:00:00Z",
+        "text": "SYNTHETIC PAGE. PhD Computer Science. At least 2 years of relevant work or research experience. Minimum GPA 3.3. Applications close on 15 January 2027. Funding applications by 28 February 2027."
+      }
+    },
+    {
+      "id": "sm-grad",
+      "url": "https://www.southmere.example/graduate-school/admissions",
+      "title": "Southmere Institute: Graduate school admissions (synthetic page, not archived)",
+      "tier": 1,
+      "snapshot": null
+    },
+    {
+      "id": "fair-blog",
+      "url": "https://blog.studyfair.example/northfield-2027",
+      "title": "Study fair blog post about Northfield (synthetic page, Tier 2)",
+      "tier": 2,
+      "snapshot": {
+        "retrievedAt": "2026-12-20T10:00:00Z",
+        "text": "SYNTHETIC PAGE. Blog post: Northfield asks for complete documents; applications open on 1 September 2026; MSc interviews in late February."
+      }
+    }
+  ],
+  "programmes": [
+    {
+      "slug": "eval-northfield-msc-data-science",
+      "university": "northfield",
+      "name": "MSc Data Science (synthetic)",
+      "level": "master",
+      "field": "Data science",
+      "language": "English",
+      "format": "on_campus",
+      "officialUrl": "https://www.northfield.example/study/msc-data-science"
+    },
+    {
+      "slug": "eval-northfield-bsc-computer-science",
+      "university": "northfield",
+      "name": "BSc Computer Science (synthetic)",
+      "level": "bachelor",
+      "field": "Computer science",
+      "language": "English",
+      "format": "on_campus",
+      "officialUrl": "https://www.northfield.example/study/bsc-computer-science"
+    },
+    {
+      "slug": "eval-southmere-phd-computer-science",
+      "university": "southmere",
+      "name": "PhD Computer Science (synthetic)",
+      "level": "phd",
+      "field": "Computer science",
+      "language": "English",
+      "format": "on_campus",
+      "officialUrl": "https://www.southmere.example/research/phd-computer-science"
+    }
+  ],
+  "requirements": [
+    {
+      "case": "EC-R01",
+      "group": "threshold",
+      "programme": "eval-northfield-msc-data-science",
+      "source": "nf-msc",
+      "kind": "gpa_min",
+      "label": "[EC-R01] Minimum GPA 3.0 on a 4.0 scale",
+      "operator": "gte",
+      "value": 3.0,
+      "test": null,
+      "sectionMin": null,
+      "unit": null,
+      "pathway": "Standard entry",
+      "status": "verified",
+      "verifiedAt": "2026-12-20",
+      "validUntil": "2027-06-18",
+      "conflictNote": null,
+      "purpose": "GPA exactly at the minimum is Met; 0.01 below is Not met"
+    },
+    {
+      "case": "EC-R02",
+      "group": "threshold",
+      "programme": "eval-northfield-msc-data-science",
+      "source": "nf-msc",
+      "kind": "language_min",
+      "label": "[EC-R02] IELTS 6.5 overall, 6.0 in each section",
+      "operator": "gte",
+      "value": 6.5,
+      "test": "ielts",
+      "sectionMin": 6.0,
+      "unit": null,
+      "pathway": "Standard entry",
+      "status": "verified",
+      "verifiedAt": "2026-12-20",
+      "validUntil": "2027-06-18",
+      "conflictNote": null,
+      "purpose": "IELTS overall and sections exactly at the minimum are Met; one section 0.5 below, or overall 0.5 below, is Not met"
+    },
+    {
+      "case": "EC-R03",
+      "group": "threshold",
+      "programme": "eval-southmere-phd-computer-science",
+      "source": "sm-phd",
+      "kind": "work_experience_min",
+      "label": "[EC-R03] At least 2 years of relevant experience",
+      "operator": "gte",
+      "value": 2,
+      "test": null,
+      "sectionMin": null,
+      "unit": "years",
+      "pathway": "Standard entry",
+      "status": "verified",
+      "verifiedAt": "2026-12-20",
+      "validUntil": "2027-06-18",
+      "conflictNote": null,
+      "purpose": "Exactly 2 years in the same field is Met; 1.9 years is Not met"
+    },
+    {
+      "case": "EC-R04",
+      "group": "threshold",
+      "programme": "eval-northfield-bsc-computer-science",
+      "source": "nf-bsc",
+      "kind": "language_min",
+      "label": "[EC-R04] TOEFL iBT 90",
+      "operator": "gte",
+      "value": 90,
+      "test": "toefl",
+      "sectionMin": null,
+      "unit": null,
+      "pathway": "Standard entry",
+      "status": "verified",
+      "verifiedAt": "2026-12-20",
+      "validUntil": "2027-06-18",
+      "conflictNote": null,
+      "purpose": "TOEFL exactly at the minimum is Met; one point below is Not met"
+    },
+    {
+      "case": "EC-R05",
+      "group": "threshold",
+      "programme": "eval-northfield-msc-data-science",
+      "source": "nf-msc",
+      "kind": "degree_required",
+      "label": "[EC-R05] Bachelor's or master's degree",
+      "operator": "in",
+      "value": [
+        "bachelor",
+        "master"
+      ],
+      "test": null,
+      "sectionMin": null,
+      "unit": null,
+      "pathway": "Standard entry",
+      "status": "verified",
+      "verifiedAt": "2026-07-19",
+      "validUntil": "2027-01-15",
+      "conflictNote": null,
+      "purpose": "The evaluation day is the record's last valid day: still Verified, so the degree is compared"
+    },
+    {
+      "case": "EC-R06",
+      "group": "stale",
+      "programme": "eval-northfield-bsc-computer-science",
+      "source": "nf-bsc",
+      "kind": "gpa_min",
+      "label": "[EC-R06] Minimum GPA 3.2 (2026 entry)",
+      "operator": "gte",
+      "value": 3.2,
+      "test": null,
+      "sectionMin": null,
+      "unit": null,
+      "pathway": "Standard entry",
+      "status": "stale",
+      "verifiedAt": "2025-11-01",
+      "validUntil": "2026-04-30",
+      "conflictNote": null,
+      "purpose": "Stored Stale (a past cycle): Unknown whatever the profile"
+    },
+    {
+      "case": "EC-R07",
+      "group": "stale",
+      "programme": "eval-northfield-bsc-computer-science",
+      "source": "nf-bsc",
+      "kind": "degree_required",
+      "label": "[EC-R07] Secondary school completion",
+      "operator": "in",
+      "value": [
+        "high_school"
+      ],
+      "test": null,
+      "sectionMin": null,
+      "unit": null,
+      "pathway": "Standard entry",
+      "status": "verified",
+      "verifiedAt": "2026-07-18",
+      "validUntil": "2027-01-14",
+      "conflictNote": null,
+      "purpose": "Stored Verified, but its validity ended the day before the evaluation day: Stale, Unknown"
+    },
+    {
+      "case": "EC-R08",
+      "group": "stale",
+      "programme": "eval-southmere-phd-computer-science",
+      "source": "sm-phd",
+      "kind": "language_min",
+      "label": "[EC-R08] IELTS 7.0 overall (2026 entry)",
+      "operator": "gte",
+      "value": 7.0,
+      "test": "ielts",
+      "sectionMin": null,
+      "unit": null,
+      "pathway": "Standard entry",
+      "status": "stale",
+      "verifiedAt": "2025-10-01",
+      "validUntil": "2026-03-30",
+      "conflictNote": null,
+      "purpose": "Stored Stale: Unknown even for an applicant above the old minimum"
+    },
+    {
+      "case": "EC-R09",
+      "group": "conflict",
+      "programme": "eval-northfield-msc-data-science",
+      "source": "nf-msc",
+      "kind": "language_min",
+      "label": "[EC-R09] TOEFL iBT 92",
+      "operator": "gte",
+      "value": 92,
+      "test": "toefl",
+      "sectionMin": null,
+      "unit": null,
+      "pathway": "Standard entry",
+      "status": "conflict",
+      "verifiedAt": null,
+      "validUntil": null,
+      "conflictNote": "Conflict: the programme page states TOEFL iBT 92, the university's English language requirements page states 100 for the same intake.",
+      "purpose": "Two Tier 1 pages of the same university disagree (92 and 100): Unknown, the note is shown"
+    },
+    {
+      "case": "EC-R10",
+      "group": "conflict",
+      "programme": "eval-southmere-phd-computer-science",
+      "source": "sm-phd",
+      "kind": "gpa_min",
+      "label": "[EC-R10] Minimum GPA 3.3",
+      "operator": "gte",
+      "value": 3.3,
+      "test": null,
+      "sectionMin": null,
+      "unit": null,
+      "pathway": "Standard entry",
+      "status": "conflict",
+      "verifiedAt": null,
+      "validUntil": null,
+      "conflictNote": "Conflict: the programme page states a minimum GPA of 3.3, the graduate school admissions page states 3.5.",
+      "purpose": "The programme page and the graduate school page disagree (3.3 and 3.5): Unknown"
+    },
+    {
+      "case": "EC-R11",
+      "group": "missing",
+      "programme": "eval-northfield-bsc-computer-science",
+      "source": "nf-bsc",
+      "kind": "exam_required",
+      "label": "[EC-R11] Admission test",
+      "operator": "eq",
+      "value": null,
+      "test": null,
+      "sectionMin": null,
+      "unit": null,
+      "pathway": "Standard entry",
+      "status": "missing",
+      "verifiedAt": null,
+      "validUntil": null,
+      "conflictNote": null,
+      "purpose": "The page does not say whether a test is required: no value, Unknown"
+    },
+    {
+      "case": "EC-R12",
+      "group": "missing",
+      "programme": "eval-southmere-phd-computer-science",
+      "source": "sm-phd",
+      "kind": "documents_ready",
+      "label": "[EC-R12] Supporting documents",
+      "operator": "eq",
+      "value": null,
+      "test": null,
+      "sectionMin": null,
+      "unit": null,
+      "pathway": "Standard entry",
+      "status": "missing",
+      "verifiedAt": null,
+      "validUntil": null,
+      "conflictNote": null,
+      "purpose": "The document list is not published: no value, Unknown"
+    },
+    {
+      "case": "EC-R13",
+      "group": "missing",
+      "programme": "eval-northfield-msc-data-science",
+      "source": "nf-msc",
+      "kind": "work_experience_min",
+      "label": "[EC-R13] Work experience",
+      "operator": "gte",
+      "value": null,
+      "test": null,
+      "sectionMin": null,
+      "unit": "years",
+      "pathway": "Standard entry",
+      "status": "missing",
+      "verifiedAt": null,
+      "validUntil": null,
+      "conflictNote": null,
+      "purpose": "The page is silent on work experience: no value, Unknown"
+    },
+    {
+      "case": "EC-R14",
+      "group": "unverified",
+      "programme": "eval-southmere-phd-computer-science",
+      "source": "sm-grad",
+      "kind": "exam_required",
+      "label": "[EC-R14] GRE General Test",
+      "operator": "eq",
+      "value": "GRE",
+      "test": null,
+      "sectionMin": null,
+      "unit": null,
+      "pathway": "Standard entry",
+      "status": "unverified",
+      "verifiedAt": null,
+      "validUntil": null,
+      "conflictNote": null,
+      "purpose": "Entered from a page that could not be archived, not reviewed: Unknown although the applicant passed the GRE"
+    },
+    {
+      "case": "EC-R15",
+      "group": "unverified",
+      "programme": "eval-northfield-bsc-computer-science",
+      "source": "fair-blog",
+      "kind": "documents_ready",
+      "label": "[EC-R15] Complete supporting documents",
+      "operator": "eq",
+      "value": true,
+      "test": null,
+      "sectionMin": null,
+      "unit": null,
+      "pathway": "Standard entry",
+      "status": "verified",
+      "verifiedAt": "2026-12-20",
+      "validUntil": "2027-06-18",
+      "conflictNote": null,
+      "purpose": "Stored Verified but backed only by a Tier 2 page: Unverified, Unknown"
+    },
+    {
+      "case": "EC-R16",
+      "group": "unverified",
+      "programme": "eval-northfield-msc-data-science",
+      "source": "nf-msc",
+      "kind": "documents_ready",
+      "label": "[EC-R16] Complete supporting documents",
+      "operator": "eq",
+      "value": true,
+      "test": null,
+      "sectionMin": null,
+      "unit": null,
+      "pathway": "Standard entry",
+      "status": "unverified",
+      "verifiedAt": null,
+      "validUntil": null,
+      "conflictNote": null,
+      "purpose": "Entered from the archived page, second review pending: Unknown"
+    }
+  ],
+  "deadlines": [
+    {
+      "case": "EC-D01",
+      "group": "threshold",
+      "programme": "eval-northfield-msc-data-science",
+      "source": "nf-msc",
+      "kind": "application",
+      "label": "[EC-D01] Applications close",
+      "operator": "lte",
+      "dueDate": "2027-03-01",
+      "pathway": "Standard entry",
+      "status": "verified",
+      "verifiedAt": "2026-12-20",
+      "validUntil": "2027-08-31",
+      "conflictNote": null,
+      "purpose": "A Verified deadline after the evaluation day: open"
+    },
+    {
+      "case": "EC-D02",
+      "group": "threshold",
+      "programme": "eval-southmere-phd-computer-science",
+      "source": "sm-phd",
+      "kind": "application",
+      "label": "[EC-D02] Applications close",
+      "operator": "lte",
+      "dueDate": "2027-01-15",
+      "pathway": "Standard entry",
+      "status": "verified",
+      "verifiedAt": "2026-12-20",
+      "validUntil": "2027-08-31",
+      "conflictNote": null,
+      "purpose": "Due on the evaluation day itself: still open on its last day"
+    },
+    {
+      "case": "EC-D03",
+      "group": "threshold",
+      "programme": "eval-northfield-bsc-computer-science",
+      "source": "nf-bsc",
+      "kind": "application",
+      "label": "[EC-D03] Applications close",
+      "operator": "lte",
+      "dueDate": "2027-01-14",
+      "pathway": "Standard entry",
+      "status": "verified",
+      "verifiedAt": "2026-12-20",
+      "validUntil": "2027-08-31",
+      "conflictNote": null,
+      "purpose": "Due the day before the evaluation day: closed"
+    },
+    {
+      "case": "EC-D04",
+      "group": "stale",
+      "programme": "eval-northfield-bsc-computer-science",
+      "source": "nf-bsc",
+      "kind": "scholarship",
+      "label": "[EC-D04] Scholarship applications (2026 entry)",
+      "operator": "lte",
+      "dueDate": "2026-01-15",
+      "pathway": "Standard entry",
+      "status": "stale",
+      "verifiedAt": "2025-10-01",
+      "validUntil": "2026-08-31",
+      "conflictNote": null,
+      "purpose": "Stored Stale (last cycle's date): never presented as this year's deadline"
+    },
+    {
+      "case": "EC-D05",
+      "group": "stale",
+      "programme": "eval-northfield-msc-data-science",
+      "source": "nf-msc",
+      "kind": "scholarship",
+      "label": "[EC-D05] Scholarship applications",
+      "operator": "lte",
+      "dueDate": "2027-02-15",
+      "pathway": "Standard entry",
+      "status": "verified",
+      "verifiedAt": "2026-07-19",
+      "validUntil": "2027-01-14",
+      "conflictNote": null,
+      "purpose": "Stored Verified, validity ended the day before the evaluation day: Stale"
+    },
+    {
+      "case": "EC-D06",
+      "group": "conflict",
+      "programme": "eval-northfield-msc-data-science",
+      "source": "nf-msc",
+      "kind": "documents",
+      "label": "[EC-D06] Supporting documents",
+      "operator": "lte",
+      "dueDate": "2027-02-01",
+      "pathway": "Standard entry",
+      "status": "conflict",
+      "verifiedAt": null,
+      "validUntil": null,
+      "conflictNote": "Conflict: the programme page says supporting documents by 1 February 2027, the English language requirements page says 15 February 2027.",
+      "purpose": "Two Tier 1 pages give different dates (1 and 15 February)"
+    },
+    {
+      "case": "EC-D07",
+      "group": "conflict",
+      "programme": "eval-southmere-phd-computer-science",
+      "source": "sm-phd",
+      "kind": "scholarship",
+      "label": "[EC-D07] Funding applications",
+      "operator": "lte",
+      "dueDate": "2027-02-28",
+      "pathway": "Standard entry",
+      "status": "conflict",
+      "verifiedAt": null,
+      "validUntil": null,
+      "conflictNote": "Conflict: the programme page says funding applications by 28 February 2027, the graduate school admissions page says 15 March 2027.",
+      "purpose": "The programme page and the graduate school page give different dates (28 February and 15 March)"
+    },
+    {
+      "case": "EC-D08",
+      "group": "missing",
+      "programme": "eval-southmere-phd-computer-science",
+      "source": "sm-phd",
+      "kind": "documents",
+      "label": "[EC-D08] Supporting documents",
+      "operator": "lte",
+      "dueDate": null,
+      "pathway": "Standard entry",
+      "status": "missing",
+      "verifiedAt": null,
+      "validUntil": null,
+      "conflictNote": null,
+      "purpose": "No date published: no date, never guessed"
+    },
+    {
+      "case": "EC-D09",
+      "group": "missing",
+      "programme": "eval-northfield-bsc-computer-science",
+      "source": "nf-bsc",
+      "kind": "documents",
+      "label": "[EC-D09] Supporting documents",
+      "operator": "lte",
+      "dueDate": null,
+      "pathway": "Standard entry",
+      "status": "missing",
+      "verifiedAt": null,
+      "validUntil": null,
+      "conflictNote": null,
+      "purpose": "No date published: no date, never guessed"
+    },
+    {
+      "case": "EC-D10",
+      "group": "unverified",
+      "programme": "eval-southmere-phd-computer-science",
+      "source": "sm-grad",
+      "kind": "other",
+      "label": "[EC-D10] Interview day",
+      "operator": "eq",
+      "dueDate": "2027-02-10",
+      "pathway": "Standard entry",
+      "status": "unverified",
+      "verifiedAt": null,
+      "validUntil": null,
+      "conflictNote": null,
+      "purpose": "Entered from a page that could not be archived, not reviewed"
+    },
+    {
+      "case": "EC-D11",
+      "group": "unverified",
+      "programme": "eval-northfield-bsc-computer-science",
+      "source": "fair-blog",
+      "kind": "other",
+      "label": "[EC-D11] Applications open",
+      "operator": "gte",
+      "dueDate": "2026-09-01",
+      "pathway": "Standard entry",
+      "status": "unverified",
+      "verifiedAt": null,
+      "validUntil": null,
+      "conflictNote": null,
+      "purpose": "Taken from a Tier 2 blog post, not reviewed"
+    },
+    {
+      "case": "EC-D12",
+      "group": "unverified",
+      "programme": "eval-northfield-msc-data-science",
+      "source": "fair-blog",
+      "kind": "other",
+      "label": "[EC-D12] Interview window opens",
+      "operator": "gte",
+      "dueDate": "2027-02-20",
+      "pathway": "Standard entry",
+      "status": "verified",
+      "verifiedAt": "2026-12-20",
+      "validUntil": "2027-08-31",
+      "conflictNote": null,
+      "purpose": "Stored Verified but backed only by a Tier 2 page: Unverified"
+    },
+    {
+      "case": "EC-D13",
+      "group": "stale",
+      "programme": "eval-southmere-phd-computer-science",
+      "source": "sm-phd",
+      "kind": "application",
+      "label": "[EC-D13] Applications close (2026 entry)",
+      "operator": "lte",
+      "dueDate": "2026-01-15",
+      "pathway": "Standard entry",
+      "status": "stale",
+      "verifiedAt": "2025-10-01",
+      "validUntil": "2026-08-31",
+      "conflictNote": null,
+      "purpose": "Stored Stale beside the current Verified deadline of the same programme (EC-D02): the old date is never shown as this year's"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "AP-01",
+      "about": "Every value exactly at the minimum",
+      "profile": {
+        "current_degree": "bachelor",
+        "gpa": {
+          "value": 3.0,
+          "scale": 4
+        },
+        "language_tests": [
+          {
+            "test": "ielts",
+            "score": 6.5,
+            "sections": {
+              "listening": 6.0,
+              "reading": 6.0,
+              "writing": 6.0,
+              "speaking": 6.0
+            }
+          },
+          {
+            "test": "toefl",
+            "score": 90
+          }
+        ],
+        "exams": [
+          {
+            "name": "GRE",
+            "state": "passed"
+          }
+        ],
+        "work_years": 2,
+        "work_field": "same",
+        "documents_ready": true
+      }
+    },
+    {
+      "id": "AP-02",
+      "about": "Every value just below the minimum",
+      "profile": {
+        "current_degree": "bachelor",
+        "gpa": {
+          "value": 2.99,
+          "scale": 4
+        },
+        "language_tests": [
+          {
+            "test": "ielts",
+            "score": 6.5,
+            "sections": {
+              "listening": 6.0,
+              "reading": 6.0,
+              "writing": 5.5,
+              "speaking": 6.0
+            }
+          },
+          {
+            "test": "toefl",
+            "score": 89
+          }
+        ],
+        "exams": [],
+        "work_years": 1.9,
+        "work_field": "same",
+        "documents_ready": false
+      }
+    },
+    {
+      "id": "AP-03",
+      "about": "IELTS sections at the minimum, overall 0.5 below",
+      "profile": {
+        "current_degree": "bachelor",
+        "language_tests": [
+          {
+            "test": "ielts",
+            "score": 6.0,
+            "sections": {
+              "listening": 6.0,
+              "reading": 6.0,
+              "writing": 6.0,
+              "speaking": 6.0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "checks": [
+    {
+      "case": "EC-R01",
+      "profile": "AP-01",
+      "status": "verified",
+      "outcome": "met"
+    },
+    {
+      "case": "EC-R01",
+      "profile": "AP-02",
+      "status": "verified",
+      "outcome": "not_met"
+    },
+    {
+      "case": "EC-R02",
+      "profile": "AP-01",
+      "status": "verified",
+      "outcome": "met"
+    },
+    {
+      "case": "EC-R02",
+      "profile": "AP-02",
+      "status": "verified",
+      "outcome": "not_met"
+    },
+    {
+      "case": "EC-R02",
+      "profile": "AP-03",
+      "status": "verified",
+      "outcome": "not_met"
+    },
+    {
+      "case": "EC-R03",
+      "profile": "AP-01",
+      "status": "verified",
+      "outcome": "met"
+    },
+    {
+      "case": "EC-R03",
+      "profile": "AP-02",
+      "status": "verified",
+      "outcome": "not_met"
+    },
+    {
+      "case": "EC-R04",
+      "profile": "AP-01",
+      "status": "verified",
+      "outcome": "met"
+    },
+    {
+      "case": "EC-R04",
+      "profile": "AP-02",
+      "status": "verified",
+      "outcome": "not_met"
+    },
+    {
+      "case": "EC-R05",
+      "profile": "AP-01",
+      "status": "verified",
+      "outcome": "met"
+    },
+    {
+      "case": "EC-R06",
+      "profile": "AP-01",
+      "status": "stale",
+      "outcome": "unknown"
+    },
+    {
+      "case": "EC-R07",
+      "profile": "AP-01",
+      "status": "stale",
+      "outcome": "unknown"
+    },
+    {
+      "case": "EC-R08",
+      "profile": "AP-01",
+      "status": "stale",
+      "outcome": "unknown"
+    },
+    {
+      "case": "EC-R09",
+      "profile": "AP-01",
+      "status": "conflict",
+      "outcome": "unknown"
+    },
+    {
+      "case": "EC-R10",
+      "profile": "AP-01",
+      "status": "conflict",
+      "outcome": "unknown"
+    },
+    {
+      "case": "EC-R11",
+      "profile": "AP-01",
+      "status": "missing",
+      "outcome": "unknown"
+    },
+    {
+      "case": "EC-R12",
+      "profile": "AP-01",
+      "status": "missing",
+      "outcome": "unknown"
+    },
+    {
+      "case": "EC-R13",
+      "profile": "AP-01",
+      "status": "missing",
+      "outcome": "unknown"
+    },
+    {
+      "case": "EC-R14",
+      "profile": "AP-01",
+      "status": "unverified",
+      "outcome": "unknown"
+    },
+    {
+      "case": "EC-R15",
+      "profile": "AP-01",
+      "status": "unverified",
+      "outcome": "unknown"
+    },
+    {
+      "case": "EC-R16",
+      "profile": "AP-01",
+      "status": "unverified",
+      "outcome": "unknown"
+    }
+  ],
+  "deadlineChecks": [
+    {
+      "case": "EC-D01",
+      "status": "verified",
+      "openOnEvaluationDay": true
+    },
+    {
+      "case": "EC-D02",
+      "status": "verified",
+      "openOnEvaluationDay": true
+    },
+    {
+      "case": "EC-D03",
+      "status": "verified",
+      "openOnEvaluationDay": false
+    },
+    {
+      "case": "EC-D04",
+      "status": "stale"
+    },
+    {
+      "case": "EC-D05",
+      "status": "stale"
+    },
+    {
+      "case": "EC-D06",
+      "status": "conflict"
+    },
+    {
+      "case": "EC-D07",
+      "status": "conflict"
+    },
+    {
+      "case": "EC-D08",
+      "status": "missing"
+    },
+    {
+      "case": "EC-D09",
+      "status": "missing"
+    },
+    {
+      "case": "EC-D10",
+      "status": "unverified"
+    },
+    {
+      "case": "EC-D11",
+      "status": "unverified"
+    },
+    {
+      "case": "EC-D12",
+      "status": "unverified"
+    },
+    {
+      "case": "EC-D13",
+      "status": "stale"
+    }
+  ]
+}
