@@ -53,3 +53,7 @@ Requirement kinds and operators: `degree_required` (`in`, a list of degrees), `g
 4. **Not in the database:** the quoted sentence and the note of a record, and the facts (application fees, tuition, document lists, GRE and English-test policy; 26 entered). There is no table for them yet; they are in `catalogue.json` and on the programme page.
 5. **No Kazakhstan programme** and no programme in a country other than the USA, the UK and Canada (see [pilot-programmes.md](pilot-programmes.md)).
 6. The collected figures in the sheet that come from aggregators (tuition, some language scores) are not loaded: they are not Tier 1.
+
+## Edge cases for evaluation
+
+The pilot dataset has no Verified and no Conflict record yet, so the evaluation uses a separate, **synthetic** set of edge cases: invented institutions on `.example` URLs, each status at least twice, and values on thresholds. File: `evaluation/datasets/edge-cases.json`. Loader: `python -m app.jobs.seed_edge_cases` (evaluation database only). List of cases: [evaluation.md, section 9.6](evaluation.md#96-dataset-edge-cases). They are not part of the 20 pilot programmes and are not in `catalogue.json`.
