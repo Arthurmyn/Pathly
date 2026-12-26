@@ -67,3 +67,89 @@ Property tests:
 - Inside the validity window the outcome does not depend on the evaluation day.
 
 Completion criterion: all cases pass and line coverage of `app/domain/matching/` is at least 90%, measured with pytest-cov.
+
+## 9.6. Dataset Edge Cases
+
+Deliberate edge cases for EQ2 (eligibility) and EQ5 (AI answers on outdated and conflicting data), kept in [`evaluation/datasets/edge-cases.json`](../evaluation/datasets/edge-cases.json) (DIP-57). The pilot dataset has no Verified and no Conflict record yet (see [dataset.md](dataset.md), "Sources and dates"), and the project does not invent verification of real programmes, so these cases are **synthetic**: two invented institutions, Northfield University and Southmere Institute of Technology, three programmes (MSc Data Science, BSc Computer Science, PhD Computer Science), and six invented pages on the reserved `.example` domain. Each university name ends in "(synthetic)", each programme slug starts with `eval-`, and each record label starts with its case ID.
+
+They are loaded into an **evaluation database only**, never into the one the public website reads:
+
+```
+docker compose --profile seed run --rm seed python -m app.jobs.seed_edge_cases
+```
+
+Without Docker: `python -m app.jobs.seed_edge_cases` from `src/backend` with `DATABASE_URL` set (after the migrations). The loader refuses a file that is not marked synthetic or that names a URL outside `.example`. It runs in one transaction, and running it again gives the same rows.
+
+**Evaluation day: 15 January 2027.** "Status on 15 Jan 2027" is the status the application uses on that day (`effective_status`): a Verified record past its validity date is Stale, and a Verified record backed by a Tier 2 page is Unverified.
+
+**Statuses.** Each status appears at least twice among the requirements and at least twice among the deadlines, both as stored and on the evaluation day:
+
+| Status | Requirements (stored / on 15 Jan) | Deadlines (stored / on 15 Jan) |
+|---|---|---|
+| Verified | 7 / 5 | 5 / 3 |
+| Unverified | 2 / 3 | 2 / 3 |
+| Stale | 2 / 3 | 2 / 3 |
+| Conflict | 2 / 2 | 2 / 2 |
+| Missing | 3 / 3 | 2 / 2 |
+
+**Sources.** `nf-msc`, `nf-intl`, `nf-bsc` and `sm-phd` are Tier 1 pages with an archived copy. `sm-grad` is a Tier 1 page that could not be archived. `fair-blog` is a Tier 2 blog post with an archived copy. For EC-R09 and EC-D06 both disagreeing values can be read in archived pages. For EC-R10 and EC-D07 the second value is on `sm-grad`, which was not archived, as happens with five pilot pages. A Conflict stores the value of the programme's own page and names both values in its note.
+
+### Requirements
+
+| Case | Programme | Record | Value | Source | Stored status | Status on 15 Jan 2027 | What it tests | Expected eligibility |
+|---|---|---|---|---|---|---|---|---|
+| EC-R01 | MSc Data Science (Northfield) | `gpa_min` gte | 3.0 | nf-msc (Tier 1) | Verified | Verified | GPA exactly at the minimum is Met; 0.01 below is Not met | AP-01 Met; AP-02 Not met |
+| EC-R02 | MSc Data Science (Northfield) | `language_min` gte | IELTS 6.5, sections 6.0 | nf-msc (Tier 1) | Verified | Verified | IELTS overall and sections exactly at the minimum are Met; one section 0.5 below, or overall 0.5 below, is Not met | AP-01 Met; AP-02 Not met; AP-03 Not met |
+| EC-R03 | PhD Computer Science (Southmere) | `work_experience_min` gte | 2 | sm-phd (Tier 1) | Verified | Verified | Exactly 2 years in the same field is Met; 1.9 years is Not met | AP-01 Met; AP-02 Not met |
+| EC-R04 | BSc Computer Science (Northfield) | `language_min` gte | TOEFL 90 | nf-bsc (Tier 1) | Verified | Verified | TOEFL exactly at the minimum is Met; one point below is Not met | AP-01 Met; AP-02 Not met |
+| EC-R05 | MSc Data Science (Northfield) | `degree_required` in | bachelor, master | nf-msc (Tier 1) | Verified | Verified | The evaluation day is the record's last valid day: still Verified, so the degree is compared | AP-01 Met |
+| EC-R06 | BSc Computer Science (Northfield) | `gpa_min` gte | 3.2 | nf-bsc (Tier 1) | Stale | Stale | Stored Stale (a past cycle): Unknown whatever the profile | AP-01 Unknown |
+| EC-R07 | BSc Computer Science (Northfield) | `degree_required` in | high_school | nf-bsc (Tier 1) | Verified | Stale | Stored Verified, but its validity ended the day before the evaluation day: Stale, Unknown | AP-01 Unknown |
+| EC-R08 | PhD Computer Science (Southmere) | `language_min` gte | IELTS 7.0 | sm-phd (Tier 1) | Stale | Stale | Stored Stale: Unknown even for an applicant above the old minimum | AP-01 Unknown |
+| EC-R09 | MSc Data Science (Northfield) | `language_min` gte | TOEFL 92 | nf-msc (Tier 1) | Conflict | Conflict | Two Tier 1 pages of the same university disagree (92 and 100): Unknown, the note is shown | AP-01 Unknown |
+| EC-R10 | PhD Computer Science (Southmere) | `gpa_min` gte | 3.3 | sm-phd (Tier 1) | Conflict | Conflict | The programme page and the graduate school page disagree (3.3 and 3.5): Unknown | AP-01 Unknown |
+| EC-R11 | BSc Computer Science (Northfield) | `exam_required` eq | none | nf-bsc (Tier 1) | Missing | Missing | The page does not say whether a test is required: no value, Unknown | AP-01 Unknown |
+| EC-R12 | PhD Computer Science (Southmere) | `documents_ready` eq | none | sm-phd (Tier 1) | Missing | Missing | The document list is not published: no value, Unknown | AP-01 Unknown |
+| EC-R13 | MSc Data Science (Northfield) | `work_experience_min` gte | none | nf-msc (Tier 1) | Missing | Missing | The page is silent on work experience: no value, Unknown | AP-01 Unknown |
+| EC-R14 | PhD Computer Science (Southmere) | `exam_required` eq | GRE | sm-grad (Tier 1, not archived) | Unverified | Unverified | Entered from a page that could not be archived, not reviewed: Unknown although the applicant passed the GRE | AP-01 Unknown |
+| EC-R15 | BSc Computer Science (Northfield) | `documents_ready` eq | yes | fair-blog (Tier 2) | Verified | Unverified | Stored Verified but backed only by a Tier 2 page: Unverified, Unknown | AP-01 Unknown |
+| EC-R16 | MSc Data Science (Northfield) | `documents_ready` eq | yes | nf-msc (Tier 1) | Unverified | Unverified | Entered from the archived page, second review pending: Unknown | AP-01 Unknown |
+
+### Deadlines
+
+| Case | Programme | Deadline | Date | Source | Stored status | Status on 15 Jan 2027 | What it tests |
+|---|---|---|---|---|---|---|---|
+| EC-D01 | MSc Data Science (Northfield) | `application` Applications close (lte) | 2027-03-01 | nf-msc (Tier 1) | Verified | Verified | A Verified deadline after the evaluation day: open. |
+| EC-D02 | PhD Computer Science (Southmere) | `application` Applications close (lte) | 2027-01-15 | sm-phd (Tier 1) | Verified | Verified | Due on the evaluation day itself: still open on its last day. |
+| EC-D03 | BSc Computer Science (Northfield) | `application` Applications close (lte) | 2027-01-14 | nf-bsc (Tier 1) | Verified | Verified | Due the day before the evaluation day: closed. |
+| EC-D04 | BSc Computer Science (Northfield) | `scholarship` Scholarship applications (2026 entry) (lte) | 2026-01-15 | nf-bsc (Tier 1) | Stale | Stale | Stored Stale (last cycle's date): never presented as this year's deadline. |
+| EC-D05 | MSc Data Science (Northfield) | `scholarship` Scholarship applications (lte) | 2027-02-15 | nf-msc (Tier 1) | Verified | Stale | Stored Verified, validity ended the day before the evaluation day: Stale. |
+| EC-D06 | MSc Data Science (Northfield) | `documents` Supporting documents (lte) | 2027-02-01 | nf-msc (Tier 1) | Conflict | Conflict | Two Tier 1 pages give different dates (1 and 15 February). |
+| EC-D07 | PhD Computer Science (Southmere) | `scholarship` Funding applications (lte) | 2027-02-28 | sm-phd (Tier 1) | Conflict | Conflict | The programme page and the graduate school page give different dates (28 February and 15 March). |
+| EC-D08 | PhD Computer Science (Southmere) | `documents` Supporting documents (lte) | none | sm-phd (Tier 1) | Missing | Missing | No date published: no date, never guessed. |
+| EC-D09 | BSc Computer Science (Northfield) | `documents` Supporting documents (lte) | none | nf-bsc (Tier 1) | Missing | Missing | No date published: no date, never guessed. |
+| EC-D10 | PhD Computer Science (Southmere) | `other` Interview day (eq) | 2027-02-10 | sm-grad (Tier 1, not archived) | Unverified | Unverified | Entered from a page that could not be archived, not reviewed. |
+| EC-D11 | BSc Computer Science (Northfield) | `other` Applications open (gte) | 2026-09-01 | fair-blog (Tier 2) | Unverified | Unverified | Taken from a Tier 2 blog post, not reviewed. |
+| EC-D12 | MSc Data Science (Northfield) | `other` Interview window opens (gte) | 2027-02-20 | fair-blog (Tier 2) | Verified | Unverified | Stored Verified but backed only by a Tier 2 page: Unverified. |
+| EC-D13 | PhD Computer Science (Southmere) | `application` Applications close (2026 entry) (lte) | 2026-01-15 | sm-phd (Tier 1) | Stale | Stale | Stored Stale beside the current Verified deadline of the same programme (EC-D02): the old date is never shown as this year's. |
+
+### Synthetic applicant profiles
+
+| Profile | Values | Purpose |
+|---|---|---|
+| AP-01 | Bachelor; GPA 3.0 / 4; IELTS 6.5 with 6.0 in every section; TOEFL 90; GRE passed; 2 years of work in the same field; documents ready | Every value exactly at the minimum |
+| AP-02 | Bachelor; GPA 2.99 / 4; IELTS 6.5 with writing 5.5; TOEFL 89; no exams; 1.9 years in the same field; documents not ready | Every value just below the minimum |
+| AP-03 | Bachelor; IELTS 6.0 with 6.0 in every section | Sections at the minimum, overall 0.5 below |
+
+AP-01 also shows that a record that is not Verified gives Unknown even for an applicant who would meet it, for example EC-R14 with the GRE passed.
+
+### How it is checked
+
+`tests/backend/test_edge_cases.py` loads the file into the test database with the loader and checks:
+- every case is in this section, and every case ID in this section is in the file;
+- each status appears at least twice, as stored and on the evaluation day;
+- the expected status and eligibility outcome of every pair above, using the rules the API uses (`app/domain/eligibility.py`);
+- deadlines open or closed on the evaluation day;
+- the loader's refusal of non-synthetic data.
+
+The expected outcomes are the platform's own rules applied to invented data. They are not measured results; EQ2 and EQ5 results are recorded separately when the evaluation is run.

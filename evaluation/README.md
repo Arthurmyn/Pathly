@@ -21,3 +21,6 @@ M3 and M4 thresholds are not specified in the brief; confirm with the source doc
 
 ## Data rules
 Use only public information and synthetic applicant data. No real applicant data or documents in the repository.
+
+## Datasets
+- [`datasets/edge-cases.json`](datasets/edge-cases.json): synthetic edge cases (stale, conflicting, missing and unverified records, values and dates on thresholds), with synthetic applicant profiles and expected outcomes. Listed in [docs/evaluation.md, section 9.6](../docs/evaluation.md#96-dataset-edge-cases) (DIP-57). Load them only into an evaluation database: `python -m app.jobs.seed_edge_cases`.
