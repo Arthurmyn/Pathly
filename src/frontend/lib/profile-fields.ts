@@ -1,6 +1,9 @@
 import { examsFor } from "./exams";
 import type { Profile } from "./types";
 
+/** The GPA scales the API accepts (DIP-36). */
+export const GPA_SCALES = [4, 4.3, 5, 10, 20, 100] as const;
+
 export type FieldGroup = "Education" | "Target" | "Test scores and budget" | "Work and documents";
 
 export interface ProfileField {

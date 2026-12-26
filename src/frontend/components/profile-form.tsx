@@ -6,7 +6,7 @@ import { allCountries } from "@/lib/countries";
 import { specialities } from "@/lib/specialities";
 import { EXAMS, effectiveTarget, examsFor, type ExamMeta } from "@/lib/exams";
 import { intakeOptions } from "@/lib/intake";
-import { completeness, profileFields } from "@/lib/profile-fields";
+import { completeness, GPA_SCALES, profileFields } from "@/lib/profile-fields";
 import type { ExamState, IeltsSections, LanguageTest, Profile, WorkField } from "@/lib/types";
 import { EMPTY_PROFILE, useAppState } from "./app-state";
 import { Combobox, CompleteBadge, Field, MultiSelect, NumberField, Pills, Select, SelectField, Section, TextField } from "./form-controls";
@@ -16,6 +16,7 @@ import { Button, Card, CardLabel, LinkButton, PageHeader } from "./ui";
 const COUNTRIES = allCountries();
 const OTHER = "__other";
 const SPECIALITY_OPTIONS = specialities.map((s) => ({ value: s.nameRu, label: `${s.code} ${s.nameRu}`, hint: s.examples.join(", ") }));
+const SCALE_OPTIONS = GPA_SCALES.map((s) => ({ value: String(s), label: `Out of ${s}` }));
 const SECTION_NAMES: (keyof IeltsSections)[] = ["listening", "reading", "writing", "speaking"];
 
 const DEGREES = [
@@ -93,6 +94,12 @@ function ProfileEditor({ saved }: { saved: Profile }) {
     const keep = draft.targetLevel && allowed.some((t) => t.value === draft.targetLevel);
     const only = deg === "high_school" ? ("bachelor" as const) : null;
     set({ currentDegree: deg, targetLevel: keep ? draft.targetLevel : only });
+  }
+
+  function changeScale(v: string | null) {
+    const scale = Number(v ?? 4);
+    // A GPA above the new scale cannot be on it; ask for it again rather than convert it.
+    set({ gpaScale: scale, gpa: draft.gpa != null && draft.gpa > scale ? null : draft.gpa });
   }
 
   function changeTarget(v: string | null) {
@@ -175,7 +182,8 @@ function ProfileEditor({ saved }: { saved: Profile }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <SelectField label="Current degree" value={draft.currentDegree} options={DEGREES} onChange={changeDegree} />
               {isSchool ? null : <TextField label="Educational programme" value={draft.programme} placeholder="The programme you studied, for example Computer Science" onChange={(v) => set({ programme: v })} />}
-              <NumberField label={isSchool ? "School GPA (4.0 scale)" : "GPA (4.0 scale)"} value={draft.gpa} min={0} max={4} step={0.01} help="Convert your grades to a 4.0 scale." onCommit={(v) => set({ gpa: v })} />
+              <NumberField label={isSchool ? "School GPA" : "GPA"} value={draft.gpa} min={0} max={draft.gpaScale} step={draft.gpaScale <= 5 ? 0.01 : 0.1} help="As written on your transcript." onCommit={(v) => set({ gpa: v })} />
+              <SelectField label="GPA scale" value={String(draft.gpaScale)} placeholder="Choose a scale" options={SCALE_OPTIONS} help="Requirements are compared on a 4.0 scale; Pathly does not convert grades." onChange={changeScale} />
               {isSchool ? null : <Combobox label="Speciality" value={draft.field} options={SPECIALITY_OPTIONS} placeholder="Choose from the list or type your own" help="The speciality of your degree." onChange={(v) => set({ field: v })} />}
             </div>
           </Section>
