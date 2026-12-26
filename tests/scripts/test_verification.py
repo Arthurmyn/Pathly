@@ -64,7 +64,7 @@ def test_the_committed_log_is_valid_and_every_record_has_a_status():
 
 def test_the_member_who_entered_the_records_cannot_review_them(work):
     records, log = work
-    write_log(log, [row("P01:fact:application_fee", reviewer="Dinara Medeubek")])
+    write_log(log, [row("P01:fact:application_fee", reviewer="Claude (AI-assisted entry, DIP-54)")])
     with pytest.raises(SystemExit, match="cannot review"):
         v.apply(records, log)
 
@@ -169,3 +169,23 @@ def test_a_record_whose_page_is_not_archived_cannot_be_verified(work):
     write_log(log, [row("P02:fact:x")])
     with pytest.raises(SystemExit, match="not archived"):
         v.apply(records, log)
+
+
+def test_review_appends_the_decisions_of_the_reviewer_to_the_log(work, monkeypatch):
+    records, log = work
+    write_log(log, [])
+    monkeypatch.setattr(v, "RECORDS", records)
+    monkeypatch.setattr(v, "LOG", log)
+    answers = iter(["c", "r", "too vague", "s", "q"])
+    monkeypatch.setattr("builtins.input", lambda *_: next(answers))
+    v.review("Artur Jaxygaliyev", "2026-12-28")
+    rows = v.read_log(log)
+    assert [r["decision"] for r in rows] == ["confirmed", "rejected"]
+    assert rows[1]["comment"] == "too vague" and rows[0]["reviewer"] == "Artur Jaxygaliyev"
+
+
+def test_review_refuses_the_one_who_entered_the_records(work, monkeypatch):
+    records, log = work
+    monkeypatch.setattr(v, "RECORDS", records)
+    with pytest.raises(SystemExit, match="cannot review"):
+        v.review("claude (ai-assisted entry, dip-54)")

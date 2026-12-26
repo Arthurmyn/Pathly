@@ -38,6 +38,10 @@ Supervisor: Altynbek Seitenov. The allocation follows section 10.2 of the propos
 - Not started: connection of the frontend to the backend, authentication, the AI layer (extraction, retrieval, citations, refusal), email reminders, the pilot dataset of 20 verified programmes and the evaluation studies.
 - Limits of the demo: no programmes are loaded yet, state lives in the browser, sign-in is simulated and the chats use scripted replies.
 
+## Pilot dataset
+
+The 20 pilot programmes, their sources and gaps are described in [docs/dataset.md](docs/dataset.md). To load them into a clean database: `docker compose --profile seed run --rm seed`.
+
 ## Selected technologies
 | Layer | Choice |
 |---|---|

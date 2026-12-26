@@ -49,9 +49,10 @@ export function RequirementRow({ requirement, today, result }: { requirement: Re
       {needsHelp ? (
         <p className="mt-2 text-sm" style={{ color: `var(--st-${status}-fg)` }}>
           {status === "stale" ? `Source expired on ${formatDate(requirement.validUntil)}. ` : null}
-          {status === "missing" ? "No value is stored yet. " : null}
+          {status === "missing" ? (requirement.note ? "Nothing to verify until a value is entered from an official page. " : "No value is stored yet. ") : null}
           {status === "conflict" ? `${requirement.conflictNote ?? "Two sources disagree."} ` : null}
           {status === "unverified" ? "Not verified by an administrator yet. " : null}
+          {requirement.note && status === "missing" ? null : (
           <button
             type="button"
             className="underline underline-offset-2 disabled:no-underline disabled:opacity-70"
@@ -59,7 +60,7 @@ export function RequirementRow({ requirement, today, result }: { requirement: Re
             disabled={asked}
           >
             {asked ? "Verification requested" : "Request verification"}
-          </button>
+          </button>)}
         </p>
       ) : null}
 

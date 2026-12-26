@@ -3,6 +3,8 @@
   python3 scripts/verification.py checklist   write docs/verification/checklist.md (what to re-check, with page and quote)
   python3 scripts/verification.py apply       apply docs/verification/log.csv to lib/data/official-records.json
   python3 scripts/verification.py report      write docs/verification/report.md (coverage and correction rate)
+  python3 scripts/verification.py review NAME [YYYY-MM-DD]
+                                              go through the unreviewed records one by one and append your decisions to the log
 
 A record is one entered item of official-records.json: a deadline (P03:deadline), a requirement value
 (P06:req:language_min:toefl) or a fact (P01:fact:application_fee). The member who enters a record cannot
@@ -174,6 +176,50 @@ def stats(records_path=RECORDS, log_path=LOG):
     }
 
 
+def review(reviewer, day=None):
+    """Interactive re-check: show each unreviewed record with its quote, ask for a decision, append to the log.
+
+    The script only shows whether the quote is in the archived page; the reviewer reads the page and decides.
+    """
+    data = json.loads(RECORDS.read_text())
+    if reviewer.lower() == str(data.get("enteredBy", "")).lower():
+        raise SystemExit(f"{reviewer} entered the records and cannot review them")
+    day = day or date.today().isoformat()
+    done = {r["record_id"] for r in read_log()}
+    manifest = json.loads((ROOT / "docs/snapshots/manifest.json").read_text())
+    todo = [x for x in iter_records(data) if x[0] not in done]
+    print(
+        f"{len(todo)} record(s) to review. Keys: c = confirmed, r = rejected, s = skip, q = quit. Corrections go in log.csv by hand."
+    )
+    with open(LOG, "a", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, FIELDS)
+        for rid, pid, kind, rec in todo:
+            archived = page_text(pid) is not None and re.sub(
+                r"\s+", " ", rec["quote"]
+            ).strip() in page_text(pid)
+            m = manifest[f"{pid}/main"]
+            print(
+                f"\n== {rid}\nEntered: {rec.get('text')}\nQuote:   {rec['quote']}\nPage:    {m['url']}\nQuote found in the archived page: {'yes' if archived else 'NO (page not archived or quote missing)'}"
+            )
+            while (ans := input("[c/r/s/q] ").strip().lower()) not in {"c", "r", "s", "q"}:
+                pass
+            if ans == "q":
+                break
+            if ans == "s":
+                continue
+            comment = input("comment (optional): ").strip() if ans == "r" else ""
+            w.writerow(
+                {
+                    "record_id": rid,
+                    "reviewer": reviewer,
+                    "reviewed_at": day,
+                    "decision": "confirmed" if ans == "c" else "rejected",
+                    "comment": comment,
+                }
+            )
+            f.flush()
+
+
 def report():
     s = stats()
     rate = (
@@ -241,6 +287,8 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "apply":
         print(f"applied {apply()} reviewed record(s)")
+    elif cmd == "review" and len(sys.argv) >= 3:
+        review(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
     elif cmd == "report":
         report()
     elif cmd == "checklist":
