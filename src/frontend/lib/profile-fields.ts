@@ -1,6 +1,9 @@
 import { examsFor } from "./exams";
 import type { Profile } from "./types";
 
+/** The GPA scales the API accepts (DIP-36). */
+export const GPA_SCALES = [4, 4.3, 5, 10, 20, 100] as const;
+
 export type FieldGroup = "Education" | "Target" | "Test scores and budget" | "Work and documents";
 
 export interface ProfileField {
@@ -25,7 +28,7 @@ export function profileFields(p: Profile): ProfileField[] {
   const fields: ProfileField[] = [
     { key: "degree", label: "Current degree", group: "Education", value: p.currentDegree ? DEGREE[p.currentDegree] : null },
     ...(school ? [] : [{ key: "programme", label: "Educational programme", group: "Education" as const, value: p.programme }]),
-    { key: "gpa", label: school ? "School GPA" : "GPA", group: "Education", value: p.gpa != null ? `${p.gpa} / 4.0` : null },
+    { key: "gpa", label: school ? "School GPA" : "GPA", group: "Education", value: p.gpa != null ? `${p.gpa} / ${p.gpaScale}` : null },
     ...(school ? [] : [{ key: "speciality", label: "Speciality", group: "Education" as const, value: p.field }]),
     { key: "target", label: "Target degree", group: "Target", value: p.targetLevel ? LEVEL[p.targetLevel] : null },
     { key: "targetField", label: "Field of study", group: "Target", value: p.targetField },

@@ -63,7 +63,7 @@ export function MessageList({ messages, typing, label, empty }: { messages: Chat
 /** Fixed-height frame for a chat card. */
 export const CHAT_FRAME = "flex h-[min(38rem,calc(100vh-13rem))] min-h-[28rem] flex-col";
 
-export function Composer({ placeholder, label, button = "Send", onSend, disabled }: { placeholder: string; label: string; button?: string; onSend: (text: string) => void; disabled?: boolean }) {
+export function Composer({ placeholder, label, button = "Send", onSend, disabled, maxLength }: { placeholder: string; label: string; button?: string; onSend: (text: string) => void; disabled?: boolean; maxLength?: number }) {
   const [text, setText] = useState("");
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -79,6 +79,7 @@ export function Composer({ placeholder, label, button = "Send", onSend, disabled
         onChange={(e) => setText(e.target.value)}
         aria-label={label}
         placeholder={placeholder}
+        maxLength={maxLength}
         className="min-w-0 flex-1 rounded-full border border-line bg-surface px-4 py-2.5 text-sm transition-colors focus:border-primary"
       />
       <button type="submit" disabled={!text.trim() || disabled} className="btn inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-fg hover:bg-primary-hover disabled:opacity-50">

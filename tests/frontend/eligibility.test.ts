@@ -13,6 +13,7 @@ const emptyProfile: Profile = {
   targetLevel: null,
   targetCountries: [],
   gpa: null,
+  gpaScale: 4,
   language: { ielts: { score: null, planned: false, taken: false, sections: { listening: null, reading: null, writing: null, speaking: null } }, toefl: { score: null, planned: false, taken: false, sections: { listening: null, reading: null, writing: null, speaking: null } } },
   exams: [],
   workYears: null,
@@ -32,6 +33,7 @@ const strongProfile: Profile = {
   targetLevel: "master",
   targetCountries: ["United States"],
   gpa: 4.0,
+  gpaScale: 4,
   language: { ielts: { score: null, planned: false, taken: false, sections: { listening: null, reading: null, writing: null, speaking: null } }, toefl: { score: 120, planned: false, taken: true, sections: { listening: null, reading: null, writing: null, speaking: null } } },
   exams: [{ name: "GRE", state: "passed" }],
   workYears: 10,
@@ -54,6 +56,12 @@ describe("evaluateRequirement", () => {
     const r = req("ms-cs-gpa");
     expect(evaluateRequirement({ ...emptyProfile, gpa: 3.5 }, r, DEMO_TODAY).outcome).toBe("met");
     expect(evaluateRequirement({ ...emptyProfile, gpa: 3.0 }, r, DEMO_TODAY).outcome).toBe("not_met");
+  });
+
+  it("is Unknown, never converted, when the GPA is on another scale", () => {
+    const result = evaluateRequirement({ ...emptyProfile, gpa: 95, gpaScale: 100 }, req("ms-cs-gpa"), DEMO_TODAY);
+    expect(result.outcome).toBe("unknown");
+    expect(result.applicantText).toBe("95 / 100");
   });
 
   it("is Unknown when the profile has no value yet", () => {

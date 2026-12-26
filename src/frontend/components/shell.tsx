@@ -8,7 +8,7 @@ import { getProgram, getRequirement } from "@/lib/catalogue";
 import { effectiveStatus } from "@/lib/status";
 import { buildNotices, type Notice } from "@/lib/notifications";
 import { buildQueue } from "./admin-data";
-import { useAppState, type Role } from "./app-state";
+import { useAppState, useServerProfile, type Role } from "./app-state";
 import {
   IconBell,
   IconBook,
@@ -283,6 +283,8 @@ function Topbar({ role, email, onMenu, attention, notices }: { role: Role; email
 /** Application frame: window background, sidebar with grouped navigation, rounded main sheet with top bar. */
 export function Shell({ area, children }: { area: Area; children: ReactNode }) {
   const state = useAppState();
+  // Every page of a signed-in applicant reads the profile kept by the API (DIP-59).
+  useServerProfile();
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   const role = state.ready ? state.role : "guest";

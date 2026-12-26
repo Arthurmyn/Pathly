@@ -1,14 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { api } from "@/lib/api/client";
+import { useAuth } from "@/lib/auth/store";
 import { allCountries } from "@/lib/countries";
 import { specialities } from "@/lib/specialities";
 import { EXAMS, effectiveTarget, examsFor, type ExamMeta } from "@/lib/exams";
 import { intakeOptions } from "@/lib/intake";
-import { completeness, profileFields } from "@/lib/profile-fields";
+import { fromApiProfile, toApiProfile } from "@/lib/profile-api";
+import { completeness, GPA_SCALES, profileFields } from "@/lib/profile-fields";
+import { profileErrorText } from "@/lib/profile-messages";
 import type { ExamState, IeltsSections, LanguageTest, Profile, WorkField } from "@/lib/types";
-import { EMPTY_PROFILE, useAppState } from "./app-state";
+import { EMPTY_PROFILE, useAppState, useServerProfile } from "./app-state";
 import { Combobox, CompleteBadge, Field, MultiSelect, NumberField, Pills, Select, SelectField, Section, TextField } from "./form-controls";
 import { ProgressRing } from "./rail";
 import { Button, Card, CardLabel, LinkButton, PageHeader } from "./ui";
@@ -16,6 +20,7 @@ import { Button, Card, CardLabel, LinkButton, PageHeader } from "./ui";
 const COUNTRIES = allCountries();
 const OTHER = "__other";
 const SPECIALITY_OPTIONS = specialities.map((s) => ({ value: s.nameRu, label: `${s.code} ${s.nameRu}`, hint: s.examples.join(", ") }));
+const SCALE_OPTIONS = GPA_SCALES.map((s) => ({ value: String(s), label: `Out of ${s}` }));
 const SECTION_NAMES: (keyof IeltsSections)[] = ["listening", "reading", "writing", "speaking"];
 
 const DEGREES = [
@@ -49,21 +54,47 @@ function sameProfile(a: Profile, b: Profile) {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
+/** Shown while the profile is loading from the API, or when it could not be loaded. */
+export function ProfileLoadGate({ children }: { children: ReactNode }) {
+  const { ready } = useAppState();
+  const load = useServerProfile();
+  if (load.status === "error") {
+    return (
+      <Card className="mx-auto max-w-lg">
+        <h1 className="text-lg font-semibold">Your profile could not be loaded</h1>
+        <p className="mt-2 text-sm text-muted" role="alert">{profileErrorText(load.error, "load your profile")}</p>
+        <div className="mt-4"><Button onClick={load.retry}>Try again</Button></div>
+      </Card>
+    );
+  }
+  if (!ready || load.status !== "loaded") {
+    return <div className="min-h-[60vh] text-sm text-muted" role="status" aria-busy="true">Loading your profile…</div>;
+  }
+  return <>{children}</>;
+}
+
 export function ProfileForm() {
-  const { profile, ready } = useAppState();
-  // The editor starts from the saved profile once it is loaded from the browser.
-  if (!ready) return <div className="min-h-[60vh]" aria-busy="true" />;
-  return <ProfileEditor saved={profile} />;
+  const { profile } = useAppState();
+  // The editor starts from the profile stored by the API (DIP-59).
+  return (
+    <ProfileLoadGate>
+      <ProfileEditor saved={profile} />
+    </ProfileLoadGate>
+  );
 }
 
 function ProfileEditor({ saved }: { saved: Profile }) {
-  const { updateProfile, today } = useAppState();
+  const { setServerProfile, today } = useAppState();
+  const token = useAuth().session?.token ?? null;
   const [draft, setDraft] = useState<Profile>(saved);
   const [justSaved, setJustSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const dirty = !sameProfile(draft, saved);
 
   const set = (patch: Partial<Profile>) => {
     setJustSaved(false);
+    setError(null);
     setDraft((d) => ({ ...d, ...patch }));
   };
   const lang = draft.language;
@@ -93,6 +124,12 @@ function ProfileEditor({ saved }: { saved: Profile }) {
     const keep = draft.targetLevel && allowed.some((t) => t.value === draft.targetLevel);
     const only = deg === "high_school" ? ("bachelor" as const) : null;
     set({ currentDegree: deg, targetLevel: keep ? draft.targetLevel : only });
+  }
+
+  function changeScale(v: string | null) {
+    const scale = Number(v ?? 4);
+    // A GPA above the new scale cannot be on it; ask for it again rather than convert it.
+    set({ gpaScale: scale, gpa: draft.gpa != null && draft.gpa > scale ? null : draft.gpa });
   }
 
   function changeTarget(v: string | null) {
@@ -138,9 +175,22 @@ function ProfileEditor({ saved }: { saved: Profile }) {
   }
   const targetLabel = ALL_TARGETS.find((t) => t.value === effectiveTarget(draft))?.label;
 
-  function save() {
-    updateProfile(draft);
-    setJustSaved(true);
+  async function save() {
+    if (saving) return;
+    setSaving(true);
+    setError(null);
+    setJustSaved(false);
+    try {
+      // PUT replaces the whole profile and recomputes eligibility and roadmaps on the server.
+      const stored = await api.request("put", "/profile", { token, body: toApiProfile(draft) });
+      setServerProfile(stored, draft);
+      setDraft(fromApiProfile(stored, draft));
+      setJustSaved(true);
+    } catch (e) {
+      setError(profileErrorText(e, "save your profile"));
+    } finally {
+      setSaving(false);
+    }
   }
 
   const checklist = [
@@ -160,22 +210,24 @@ function ProfileEditor({ saved }: { saved: Profile }) {
         subtitle="Only the fields needed to compare you with requirements. Save your changes to update your results and roadmaps."
         actions={
           <>
-            <Button variant="ghost" onClick={() => { setDraft(saved); setJustSaved(false); }} disabled={!dirty}>Discard</Button>
-            <Button onClick={save} disabled={!dirty}>Save Changes</Button>
+            <Button variant="ghost" onClick={() => { setDraft(saved); setJustSaved(false); setError(null); }} disabled={!dirty || saving}>Discard</Button>
+            <Button onClick={save} disabled={!dirty || saving}>{saving ? "Saving…" : "Save Changes"}</Button>
           </>
         }
       />
       <p className="-mt-3 mb-5 min-h-5 text-sm" role="status" aria-live="polite">
-        {justSaved && !dirty ? <span className="text-success">Changes saved.</span> : dirty ? <span className="text-muted">You have unsaved changes.</span> : null}
+        {justSaved && !dirty ? <span className="text-success">Changes saved to your account.</span> : dirty && !error ? <span className="text-muted">You have unsaved changes.</span> : null}
       </p>
+      {error ? <p className="-mt-3 mb-5 text-sm text-danger" role="alert">{error}</p> : null}
 
       <div className="grid gap-5 lg:grid-cols-[1fr_20rem] lg:items-start">
-        <form className="stagger space-y-5" onSubmit={(e) => { e.preventDefault(); if (dirty) save(); }}>
+        <form className="stagger space-y-5" onSubmit={(e) => { e.preventDefault(); if (dirty) void save(); }}>
           <Section title="Education" badge={<CompleteBadge {...stat.education} />}>
             <div className="grid gap-4 sm:grid-cols-2">
               <SelectField label="Current degree" value={draft.currentDegree} options={DEGREES} onChange={changeDegree} />
               {isSchool ? null : <TextField label="Educational programme" value={draft.programme} placeholder="The programme you studied, for example Computer Science" onChange={(v) => set({ programme: v })} />}
-              <NumberField label={isSchool ? "School GPA (4.0 scale)" : "GPA (4.0 scale)"} value={draft.gpa} min={0} max={4} step={0.01} help="Convert your grades to a 4.0 scale." onCommit={(v) => set({ gpa: v })} />
+              <NumberField label={isSchool ? "School GPA" : "GPA"} value={draft.gpa} min={0} max={draft.gpaScale} step={draft.gpaScale <= 5 ? 0.01 : 0.1} help="As written on your transcript." onCommit={(v) => set({ gpa: v })} />
+              <SelectField label="GPA scale" value={String(draft.gpaScale)} placeholder="Choose a scale" options={SCALE_OPTIONS} help="The scale your transcript uses." onChange={changeScale} />
               {isSchool ? null : <Combobox label="Speciality" value={draft.field} options={SPECIALITY_OPTIONS} placeholder="Choose from the list or type your own" help="The speciality of your degree." onChange={(v) => set({ field: v })} />}
             </div>
           </Section>
@@ -325,8 +377,8 @@ function ProfileEditor({ saved }: { saved: Profile }) {
           </Section>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
-            <Button variant="ghost" onClick={() => { setDraft(saved); setJustSaved(false); }} disabled={!dirty}>Discard</Button>
-            <Button onClick={save} disabled={!dirty}>Save Changes</Button>
+            <Button variant="ghost" onClick={() => { setDraft(saved); setJustSaved(false); setError(null); }} disabled={!dirty || saving}>Discard</Button>
+            <Button onClick={save} disabled={!dirty || saving}>{saving ? "Saving…" : "Save Changes"}</Button>
           </div>
         </form>
 
@@ -351,7 +403,7 @@ function ProfileEditor({ saved }: { saved: Profile }) {
           {percent < 100 ? (
             <Card>
               <h2 className="font-semibold">Speed it up with AI</h2>
-              <p className="mt-1 text-sm text-muted">Describe your background in your own words and the fields fill in on this page.</p>
+              <p className="mt-1 text-sm text-muted">Describe your background in your own words; the assistant proposes the fields and you check and confirm them.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <LinkButton href="/app/onboarding">Edit with AI</LinkButton>
                 <LinkButton href="/programs" variant="secondary">Find matching programmes</LinkButton>
@@ -368,7 +420,7 @@ function ProfileEditor({ saved }: { saved: Profile }) {
             <Button variant="ghost" onClick={() => { setDraft(EMPTY_PROFILE); setJustSaved(false); }}>Clear</Button>
           </div>
           <p className="px-1 text-xs text-muted">
-            Your profile stays in this browser in the demo. <Link href="/privacy" className="underline">What we keep</Link>
+            Your profile is saved to your account. The educational programme, speciality, role and exam scores are kept in this browser only. <Link href="/privacy" className="underline">What we keep</Link>
           </p>
         </aside>
       </div>

@@ -1,11 +1,14 @@
 "use client";
 
-import { useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { DEMO_TODAY, addDays } from "@/lib/dates";
 import { getRequirements, requirements as allRequirements } from "@/lib/catalogue";
 import { DEFAULT_SETTINGS, normalizeSettings, type Settings } from "@/lib/settings";
 import type { DataStatus, Profile, Requirement, Source } from "@/lib/types";
+import { api } from "@/lib/api/client";
 import { authStore, useAuth } from "@/lib/auth/store";
+import { fromApiProfile, type ApiProfile } from "@/lib/profile-api";
+import { createProfileLoader, type ProfileLoadState } from "@/lib/profile-sync";
 import type { SessionUser } from "@/lib/auth/session";
 
 /** "guest" until the API confirms a session (DIP-58); then the role of the signed-in account. */
@@ -31,6 +34,7 @@ export const EMPTY_PROFILE: Profile = {
   targetLevel: null,
   targetCountries: [],
   gpa: null,
+  gpaScale: 4,
   language: { ielts: EMPTY_TEST, toefl: EMPTY_TEST },
   exams: [],
   workYears: null,
@@ -44,7 +48,9 @@ export const EMPTY_PROFILE: Profile = {
 
 interface DemoState {
   today: string;
+  /** The browser's copy of the profile of account `profileOwner` (DIP-59); the API holds the profile. */
   profile: Profile;
+  profileOwner: number | null;
   shortlist: string[];
   done: { [programSlug: string]: string[] };
   overrides: { [requirementId: string]: Partial<Requirement> };
@@ -73,6 +79,7 @@ function migrateLanguage(saved: unknown): Profile["language"] {
 const INITIAL: DemoState = {
   today: DEMO_TODAY,
   profile: EMPTY_PROFILE,
+  profileOwner: null,
   shortlist: [],
   done: {},
   overrides: {},
@@ -94,9 +101,10 @@ interface Api extends DemoState {
   /** The signed-in account, from the API; null for a guest. */
   account: SessionUser | null;
   signOut: () => void;
+  /** Keep the profile the API returned (PUT /profile or a confirmed onboarding draft); the browser-only
+   * fields come from `local` (the edited profile) or else from the browser's copy. */
+  setServerProfile: (profile: ApiProfile, local?: Profile) => void;
   setToday: (iso: string) => void;
-  updateProfile: (patch: Partial<Profile>) => void;
-  clearProfile: () => void;
   toggleShortlist: (slug: string) => void;
   toggleTask: (slug: string, taskId: string) => void;
   requirementsFor: (slug: string) => Requirement[];
@@ -180,6 +188,16 @@ function writeStatus(s: DemoState, id: string, next: DataStatus, patch: Partial<
   };
 }
 
+/** The API's profile over the browser's copy; browser-only fields are kept for the same account only. */
+function applyServerProfile(profile: ApiProfile, accountId: number, local?: Profile) {
+  update((s) => {
+    const base = local ?? (s.profileOwner === accountId ? s.profile : EMPTY_PROFILE);
+    return { ...s, profile: fromApiProfile(profile, base), profileOwner: accountId };
+  });
+}
+
+export const profileLoader = createProfileLoader({ client: api, apply: applyServerProfile });
+
 const merge = (overrides: DemoState["overrides"]) => (r: Requirement): Requirement => ({ ...r, ...overrides[r.id] });
 
 /** Kept as a component so the layout does not change; the state lives in the external store above. */
@@ -191,14 +209,21 @@ function buildApi(state: DemoState, ready: boolean, account: SessionUser | null)
   const merged = merge(state.overrides);
   return {
     ...state,
+    // Another account's copy (or one from before sign-in existed) is never shown.
+    profile: account && state.profileOwner === account.id ? state.profile : EMPTY_PROFILE,
     registeredAt: state.registeredAt ?? (account ? state.today : null),
     ready,
     role: account?.role ?? "guest",
     account,
-    signOut: () => authStore.signOut(),
+    signOut: () => {
+      update((s) => ({ ...s, profile: EMPTY_PROFILE, profileOwner: null, done: {} }));
+      profileLoader.reset();
+      authStore.signOut();
+    },
+    setServerProfile: (profile, local) => {
+      if (account) applyServerProfile(profile, account.id, local);
+    },
     setToday: (iso) => update((s) => ({ ...s, today: iso })),
-    updateProfile: (patch) => update((s) => ({ ...s, profile: { ...s.profile, ...patch } })),
-    clearProfile: () => update((s) => ({ ...s, profile: EMPTY_PROFILE, done: {} })),
     toggleShortlist: (slug) =>
       update((s) => ({
         ...s,
@@ -253,4 +278,24 @@ export function useAppState(): Api {
   const ready = hydrated && auth.status !== "loading";
   const account = auth.session?.user ?? null;
   return useMemo(() => buildApi(state, ready, account), [state, ready, account]);
+}
+
+const IDLE_LOAD: ProfileLoadState = { accountId: null, status: "idle", error: null };
+const idleLoad = () => IDLE_LOAD;
+
+/** Loads the signed-in applicant's profile from the API once, and tells how that went. */
+export function useServerProfile(): ProfileLoadState & { retry: () => void } {
+  const { session } = useAuth();
+  const token = session?.token ?? null;
+  const applicantId = session?.user.role === "applicant" ? session.user.id : null;
+  useEffect(() => {
+    if (token && applicantId != null) profileLoader.ensure(token, applicantId);
+  }, [token, applicantId]);
+  const state = useSyncExternalStore(profileLoader.subscribe, profileLoader.getState, idleLoad);
+  const retry = useCallback(() => {
+    if (token && applicantId != null) profileLoader.retry(token, applicantId);
+  }, [token, applicantId]);
+  // Until the effect runs, a load for this account has not started yet.
+  const mine = state.accountId === applicantId ? state : IDLE_LOAD;
+  return useMemo(() => ({ ...mine, retry }), [mine, retry]);
 }
