@@ -57,7 +57,7 @@ describe("pilot programmes (DIP-53)", () => {
     const records = [...requirements, ...programs.map((p) => p.deadline), ...programs.flatMap((p) => p.facts ?? [])];
     for (const r of records.filter((x) => x.status === "verified")) {
       expect(r.reviewedBy, "reviewer").toBeTruthy();
-      expect(r.reviewedBy).not.toBe("Dinara Medeubek");
+      expect(r.reviewedBy).not.toMatch(/^Claude/);
       expect(r.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
   });

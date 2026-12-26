@@ -1,8 +1,10 @@
 # Second-member verification (DIP-55)
 
-The 39 records entered from official pages (DIP-54) are re-checked by a team member who did not enter them. The records were entered under Dinara Medeubek's account, so the reviewer is Artur Jaxygaliyev (`enteredBy` in `official-records.json`). The script refuses a log row whose reviewer is the member who entered the records.
+The 39 records entered from official pages (DIP-54) are re-checked by a team member who did not enter them. The values were extracted from the pages by an AI assistant (`enteredBy` in `official-records.json`), so any team member can be the reviewer, provided they really re-check each record against the page. The script refuses a log row whose reviewer is `enteredBy`.
 
 ## How to review
+
+Fastest way: `python3 scripts/verification.py review "Your Name"` shows each record with its quote and asks confirmed / rejected / skip; it appends to the log. Open the page yourself before answering; the script only tells whether the quote is in the archived page. Corrections are written to the log by hand (below).
 
 1. Open [checklist.md](checklist.md). For each record it lists the entered text, the quoted sentence, the page URL and the archived page.
 2. Open the live page and the snapshot. Check that the page says what the record says (value, date, currency, cycle, programme and level).
