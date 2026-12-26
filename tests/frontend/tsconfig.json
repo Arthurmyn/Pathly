@@ -4,7 +4,9 @@
     "baseUrl": "../../src/frontend",
     "paths": { "@/*": ["./*"], "vitest": ["./node_modules/vitest"] },
     "plugins": [],
-    "incremental": false
+    "incremental": false,
+    "types": ["node"],
+    "typeRoots": ["../../src/frontend/node_modules/@types"]
   },
   "include": ["./**/*.ts"],
   "exclude": []
