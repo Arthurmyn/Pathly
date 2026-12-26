@@ -53,9 +53,13 @@ describe("pilot programmes (DIP-53)", () => {
     for (const p of programs.filter((x) => x.deadline.date !== null)) expect(p.deadline.quote, p.slug).toBeTruthy();
   });
 
-  it("never marks an entered value Verified before an administrator reviews it", () => {
-    for (const r of requirements) expect(r.status, r.id).not.toBe("verified");
-    for (const p of programs) expect(p.deadline.status, p.slug).not.toBe("verified");
+  it("marks a record Verified only after a second member reviewed it", () => {
+    const records = [...requirements, ...programs.map((p) => p.deadline), ...programs.flatMap((p) => p.facts ?? [])];
+    for (const r of records.filter((x) => x.status === "verified")) {
+      expect(r.reviewedBy, "reviewer").toBeTruthy();
+      expect(r.reviewedBy).not.toBe("Dinara Medeubek");
+      expect(r.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
   });
 
   it("archives the page of every record whose page could be fetched", () => {

@@ -94,12 +94,14 @@ def main(path: str) -> None:
         d["source"] = src
         if off["deadline"]:
             o = off["deadline"]
-            d.update(date=o["date"], status=o["status"], note=o["text"], quote=o["quote"], verifiedAt=None)
+            d.update(date=o["date"], status=o["status"], note=o["text"], quote=o["quote"], verifiedAt=o.get("verifiedAt"), validUntil=o.get("validUntil"))
+            if o.get("review"):
+                d["reviewedBy"] = o["review"]["reviewer"]
             d.pop("conflictNote", None)
         else:
             d["note"] = "Not stated on the checked official page." if archived else "The official page could not be archived (blocked by the site); to be entered in a browser."
         facts = {f["key"]: f for f in off["facts"]}
-        programs[-1]["facts"] = [{**{k: f[k] for k in ("key", "label", "text", "quote", "status")}, "source": src} for f in off["facts"]]
+        programs[-1]["facts"] = [{**{k: f[k] for k in ("key", "label", "text", "quote", "status")}, "verifiedAt": f.get("verifiedAt"), "validUntil": f.get("validUntil"), **({"reviewedBy": f["review"]["reviewer"]} if f.get("review") else {}), "source": src} for f in off["facts"]]
         policy = {"gpa_min": "gpa_policy", "exam_required": "exam_policy", "language_min": "language_policy", "documents_ready": "documents"}
         for n, item in enumerate(template["levels"][level], 1):
             cell = r.get(COLUMN.get((item["kind"], item.get("test")), ""), "")
@@ -124,7 +126,9 @@ def main(path: str) -> None:
             rec["source"] = src
             o = off["requirements"].get(item["kind"] + (":" + item["test"] if "test" in item else ""))
             if o:
-                rec.update(value=o["value"], status=o["status"], note=o["text"], quote=o["quote"])
+                rec.update(value=o["value"], status=o["status"], note=o["text"], quote=o["quote"], verifiedAt=o.get("verifiedAt"), validUntil=o.get("validUntil"))
+                if o.get("review"):
+                    rec["reviewedBy"] = o["review"]["reviewer"]
                 rec.pop("conflictNote", None)
             else:
                 fact = facts.get(policy.get(item["kind"], ""))
