@@ -51,6 +51,8 @@ export interface Requirement {
   note?: string;
   /** Sentence copied from the source page. */
   quote?: string;
+  /** Member who re-checked the record against the page (DIP-55). */
+  reviewedBy?: string;
 }
 
 export interface Deadline {
@@ -62,6 +64,7 @@ export interface Deadline {
   conflictNote?: string;
   note?: string;
   quote?: string;
+  reviewedBy?: string;
   label: string;
 }
 
@@ -80,6 +83,9 @@ export interface Fact {
   text: string;
   quote: string;
   status: DataStatus;
+  verifiedAt?: string | null;
+  validUntil?: string | null;
+  reviewedBy?: string;
   source: Source;
 }
 
