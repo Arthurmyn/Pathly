@@ -11,6 +11,9 @@ import type { ApiProfile } from "./profile-api";
 import { labelOf, listText, profileErrorText } from "./profile-messages";
 
 export type Draft = components["schemas"]["DraftOut"];
+
+/** Longest message the API reads (MAX_TEXT of the backend). */
+export const MAX_MESSAGE = 4000;
 type Key = keyof ApiProfile;
 
 /** Fields a proposal needs before it can be confirmed; the same list as the backend's REQUIRED_FIELDS. */
