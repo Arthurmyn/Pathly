@@ -77,8 +77,9 @@ function compare(req: Requirement, profile: Profile): { outcome: Outcome; why: s
   switch (req.kind) {
     case "gpa_min": {
       if (profile.gpa == null) return { outcome: "unknown", why: "Your GPA is not in your profile yet." };
-      // Requirements are stored on a 4.0 scale; Pathly does not convert between scales.
-      if (profile.gpaScale !== 4) return { outcome: "unknown", why: `Your GPA is on a ${profile.gpaScale} scale and this requirement is on a 4.0 scale; Pathly does not convert between scales.` };
+      // Requirements are stored on a 4.0 scale; these browser rules, like the backend's stored
+      // results (app/domain/eligibility.py), compare a GPA on that scale only.
+      if (profile.gpaScale !== 4) return { outcome: "unknown", why: `Your GPA is on a ${profile.gpaScale}-point scale and this requirement is on the 4.0 scale, so it is not compared here.` };
       return profile.gpa >= (req.value as number)
         ? { outcome: "met", why: `Your GPA ${profile.gpa} is at least ${req.value}.` }
         : { outcome: "not_met", why: `Your GPA ${profile.gpa} is below the required ${req.value}.` };

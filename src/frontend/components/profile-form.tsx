@@ -227,7 +227,7 @@ function ProfileEditor({ saved }: { saved: Profile }) {
               <SelectField label="Current degree" value={draft.currentDegree} options={DEGREES} onChange={changeDegree} />
               {isSchool ? null : <TextField label="Educational programme" value={draft.programme} placeholder="The programme you studied, for example Computer Science" onChange={(v) => set({ programme: v })} />}
               <NumberField label={isSchool ? "School GPA" : "GPA"} value={draft.gpa} min={0} max={draft.gpaScale} step={draft.gpaScale <= 5 ? 0.01 : 0.1} help="As written on your transcript." onCommit={(v) => set({ gpa: v })} />
-              <SelectField label="GPA scale" value={String(draft.gpaScale)} placeholder="Choose a scale" options={SCALE_OPTIONS} help="Requirements are compared on a 4.0 scale; Pathly does not convert grades." onChange={changeScale} />
+              <SelectField label="GPA scale" value={String(draft.gpaScale)} placeholder="Choose a scale" options={SCALE_OPTIONS} help="The scale your transcript uses." onChange={changeScale} />
               {isSchool ? null : <Combobox label="Speciality" value={draft.field} options={SPECIALITY_OPTIONS} placeholder="Choose from the list or type your own" help="The speciality of your degree." onChange={(v) => set({ field: v })} />}
             </div>
           </Section>
