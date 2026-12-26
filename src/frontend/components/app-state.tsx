@@ -105,8 +105,6 @@ interface Api extends DemoState {
    * fields come from `local` (the edited profile) or else from the browser's copy. */
   setServerProfile: (profile: ApiProfile, local?: Profile) => void;
   setToday: (iso: string) => void;
-  updateProfile: (patch: Partial<Profile>) => void;
-  clearProfile: () => void;
   toggleShortlist: (slug: string) => void;
   toggleTask: (slug: string, taskId: string) => void;
   requirementsFor: (slug: string) => Requirement[];
@@ -226,8 +224,6 @@ function buildApi(state: DemoState, ready: boolean, account: SessionUser | null)
       if (account) applyServerProfile(profile, account.id, local);
     },
     setToday: (iso) => update((s) => ({ ...s, today: iso })),
-    updateProfile: (patch) => update((s) => ({ ...s, profile: { ...s.profile, ...patch } })),
-    clearProfile: () => update((s) => ({ ...s, profile: EMPTY_PROFILE, done: {} })),
     toggleShortlist: (slug) =>
       update((s) => ({
         ...s,
