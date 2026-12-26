@@ -5,7 +5,7 @@ Next.js (App Router, TypeScript, Tailwind CSS) frontend of Pathly.
 **Current state: no invented data.** The catalogue (`lib/catalogue.ts`, data in `lib/data/catalogue.json`) holds the 20 pilot programmes (see `docs/pilot-programmes.md`). Their requirements and deadlines are stored as Missing (or Conflict) until the team confirms a value from an official source. The invented records used by the tests are in `tests/frontend/fixtures.ts` and never reach the website. The app keeps its state in the browser (`localStorage`) and does not call the backend yet. The eligibility rules, the status life cycle and the roadmap generation are real, tested code in `lib/`, so the demo behaves like the final product will. The onboarding and advisor chats use scripted replies (`lib/mock-chat.ts`), not a language model. The institutions are the universities of the pilot programmes (`scripts/import_pilot_programmes.py`); the priority specialities come from the official Bolashak PDF.
 
 ## Run
-Requires Node.js 20 or newer.
+Requires Node.js 22.12 or newer (Vitest 5 does not support older versions).
 ```
 cd src/frontend
 npm install
