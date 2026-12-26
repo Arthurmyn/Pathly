@@ -6,7 +6,7 @@ export default function Privacy() {
   return (
     <article className="mx-auto max-w-3xl space-y-6">
       <h1 className="text-3xl font-semibold tracking-tight">Privacy</h1>
-      <p className="text-muted">This page describes the intended behaviour of the platform. This demo stores nothing on a server.</p>
+      <p className="text-muted">This page describes the intended behaviour of the platform. What the demo already does is under &quot;In this demo&quot; below.</p>
       <section className="space-y-2">
         <h2 className="text-xl font-semibold">What is stored</h2>
         <p className="text-muted">Only the profile fields needed to compare you with requirements: degree, field, target level and country, GPA, language score, exams, work experience, intake and budget. No documents are uploaded.</p>
@@ -21,7 +21,12 @@ export default function Privacy() {
       </section>
       <section className="space-y-2">
         <h2 className="text-xl font-semibold">In this demo</h2>
-        <p className="text-muted">Your profile and progress live only in this browser (local storage). &quot;Reset demo&quot; in the top bar clears them.</p>
+        <p className="text-muted">
+          Your account and your profile are stored on the Pathly server. The AI onboarding does not store your messages; it keeps the values it proposed, the values it could not use
+          and a record of each call to the language model (time, model, outcome and which fields it found). Your shortlist, roadmap progress and settings, and the profile fields the
+          server does not take (educational programme, speciality, work role and exam scores), live only in this browser (local storage). Deleting the account on the server is not
+          connected to the Settings page yet.
+        </p>
       </section>
     </article>
   );
