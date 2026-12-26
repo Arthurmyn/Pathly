@@ -70,5 +70,25 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  # Pilot dataset (DIP-56). Not started by `up`; load it once into the migrated database with
+  #   docker compose --profile seed run --rm seed
+  # It reads the same catalogue.json the website uses and the archived pages in docs/snapshots.
+  seed:
+    profiles: ["seed"]
+    build: ./src/backend
+    command: ["python", "-m", "app.jobs.seed"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      SEED_DATA_DIR: /seed/data
+      SEED_SNAPSHOT_DIR: /seed/snapshots
+    volumes:
+      - ./src/frontend/lib/data:/seed/data:ro
+      - ./docs/snapshots:/seed/snapshots:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
 volumes:
   pgdata:

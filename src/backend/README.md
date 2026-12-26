@@ -54,6 +54,9 @@ Not enforced by the database: that `admin_id` is a user with the administrator r
 - Hand-made chunks (no linked record) cannot be checked, so `search` never returns them. The query is a web-style search: all words must match, `or` widens it.
 - Not done: an API endpoint, embeddings, and any use by the advisor (it will call `search`). Tests: `tests/backend/test_knowledge_builder.py` (rules, builder, every non-verified status, the validity boundary, forged chunks, the schema).
 
+## Seed script (DIP-56)
+`python -m app.jobs.seed` loads the pilot dataset (universities, sources, page snapshots, programmes, requirements, deadlines) from `src/frontend/lib/data/catalogue.json` and `docs/snapshots/` into a migrated database, in one transaction, and can be run again. In Docker: `docker compose --profile seed run --rm seed`. What it loads and what it cannot is in [docs/dataset.md](../../docs/dataset.md). Tests: `tests/backend/test_seed.py`.
+
 ## Authentication (DIP-27)
 | Endpoint | Does | Result |
 |---|---|---|
