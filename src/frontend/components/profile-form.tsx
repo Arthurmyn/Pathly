@@ -403,7 +403,7 @@ function ProfileEditor({ saved }: { saved: Profile }) {
           {percent < 100 ? (
             <Card>
               <h2 className="font-semibold">Speed it up with AI</h2>
-              <p className="mt-1 text-sm text-muted">Describe your background in your own words and the fields fill in on this page.</p>
+              <p className="mt-1 text-sm text-muted">Describe your background in your own words; the assistant proposes the fields and you check and confirm them.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <LinkButton href="/app/onboarding">Edit with AI</LinkButton>
                 <LinkButton href="/programs" variant="secondary">Find matching programmes</LinkButton>
