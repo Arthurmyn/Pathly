@@ -2,8 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import { useAppState } from "./app-state";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ApiError } from "@/lib/api/client";
+import { authMessage } from "@/lib/auth/messages";
+import { safeNext } from "@/lib/auth/session";
+import { authStore, useAuth } from "@/lib/auth/store";
 import { IconEye, IconEyeOff } from "./icons";
 import { Logo } from "./logo";
 import { STATIONS } from "./route-stations";
@@ -32,28 +35,52 @@ function MiniRoute({ progress }: { progress: number }) {
   );
 }
 
-/** Sign up and log in: a short form beside the five stations of the applicant's admission route. */
+/** Where to go after signing in: the `next` page the guard sent us from, if the role may open it. */
+function destination(role: "applicant" | "admin"): string {
+  return safeNext(new URLSearchParams(window.location.search).get("next"), role);
+}
+
+/** Sign up and log in against the API (DIP-58): a short form beside the five stations of the applicant's admission route. */
 export function AuthCard({ mode }: { mode: "login" | "register" }) {
-  const { signIn } = useAppState();
+  const auth = useAuth();
   const router = useRouter();
+  const [pending, setPending] = useState(false);
+  // Set while this form signs in, so the redirect below does not race the form's own.
+  const submitting = useRef(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [error, setError] = useState<{ field: "email" | "password"; text: string } | null>(null);
 
   const emailOk = /^\S+@\S+\.\S+$/.test(email);
-  const passOk = mode === "login" ? password.length > 0 : password.length >= 8;
+  const passOk = mode === "login" ? password.length > 0 && password.length <= 128 : password.length >= 8 && password.length <= 128;
   // The lit part of the route fills as the form becomes valid: first station, then the line towards the second.
   const progress = (emailOk ? 0.5 : email ? 0.15 : 0) + (passOk ? 0.5 : password ? 0.15 : 0);
   const isRegister = mode === "register";
 
-  function submit(e: FormEvent) {
+  // Already signed in (another visit, or the form just succeeded): go on instead of showing the form.
+  const signedInRole = auth.session?.user.role;
+  useEffect(() => {
+    if (signedInRole && !submitting.current) router.replace(destination(signedInRole));
+  }, [signedInRole, router]);
+
+  async function submit(e: FormEvent) {
     e.preventDefault();
+    if (pending) return;
     if (!emailOk) return setError({ field: "email", text: "Enter an email address like name@example.com." });
-    if (!passOk) return setError({ field: "password", text: isRegister ? "Use at least 8 characters." : "Enter your password." });
+    if (!passOk) return setError({ field: "password", text: isRegister ? "Use 8 to 128 characters." : "Enter your password." });
     setError(null);
-    signIn("applicant");
-    router.push(isRegister ? "/app/profile" : "/app");
+    setPending(true);
+    submitting.current = true;
+    try {
+      const session = isRegister ? await authStore.register(email.trim(), password) : await authStore.logIn(email.trim(), password);
+      // A new applicant starts with the profile; otherwise back to where the guard sent us from.
+      router.replace(isRegister && session.user.role === "applicant" ? "/app/profile" : destination(session.user.role));
+    } catch (err) {
+      submitting.current = false;
+      setError(authMessage(err instanceof ApiError ? err : null, mode));
+      setPending(false);
+    }
   }
 
   return (
@@ -96,18 +123,18 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
             {error ? (
               <p id="auth-error" role="alert" className="slide-down text-sm font-medium" style={{ color: "var(--danger)" }}>{error.text}</p>
             ) : null}
-            <button type="submit" className="btn w-full rounded-full bg-primary px-6 py-4 text-base font-semibold text-primary-fg hover:bg-primary-hover">
-              {isRegister ? "Create account" : "Log in"}
+            <button type="submit" disabled={pending} aria-busy={pending} className="btn w-full rounded-full bg-primary px-6 py-4 text-base font-semibold text-primary-fg hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70">
+              {pending ? (isRegister ? "Creating account…" : "Logging in…") : isRegister ? "Create account" : "Log in"}
             </button>
           </form>
 
-          <div className="mt-8 border-t border-line pt-6 text-sm text-muted">
-            <p>No account is created in this demo. Any valid email works, or skip the form:</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" onClick={() => { signIn("applicant"); router.push("/app"); }} className="btn rounded-full border border-line bg-surface px-4 py-2 font-semibold text-ink hover:bg-surface-2">Continue as applicant</button>
-              <button type="button" onClick={() => { signIn("admin"); router.push("/admin"); }} className="btn rounded-full border border-line bg-surface px-4 py-2 font-semibold text-ink hover:bg-surface-2">Continue as administrator</button>
-            </div>
-          </div>
+          <p className="mt-8 border-t border-line pt-6 text-sm text-muted">
+            {isRegister ? (
+              <>Already have an account? <Link href="/login" className="font-semibold text-primary underline-offset-2 hover:underline">Log in</Link></>
+            ) : (
+              <>New to Pathly? <Link href="/register" className="font-semibold text-primary underline-offset-2 hover:underline">Create an account</Link></>
+            )}
+          </p>
         </div>
         <p className="text-xs text-muted">Pathly · diploma project, Astana IT University. Pathly does not submit applications.</p>
       </div>

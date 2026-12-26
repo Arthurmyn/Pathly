@@ -68,7 +68,7 @@ function Anchor({ id, show = true, children }: { id: string; show?: boolean; chi
 }
 
 export function SettingsPanel() {
-  const { settings, updateSettings, resetDemo, ready, role, profile } = useAppState();
+  const { settings, updateSettings, resetDemo, ready, role, profile, account, signOut } = useAppState();
   const router = useRouter();
   const [confirm, setConfirm] = useState(false);
   const [typed, setTyped] = useState("");
@@ -105,7 +105,7 @@ export function SettingsPanel() {
           {NAV.every(([id]) => !visible(id)) ? <p className="rounded-2xl border border-dashed border-line px-4 py-8 text-center text-sm text-muted">No settings match &quot;{query}&quot;.</p> : null}
 
           <Anchor id="account" show={visible("account")}>
-            <Section title="Account" description={role === "guest" ? "You are browsing as a guest." : `Signed in as ${role}. Sign-in is simulated in this demo.`}>
+            <Section title="Account" description={role === "guest" ? "You are browsing as a guest." : `Signed in as ${account?.email ?? role} (${role === "admin" ? "administrator" : "applicant"}). The name and email below are kept in this browser only.`}>
               <div className="grid gap-4 sm:grid-cols-2">
                 <TextField label="Name" value={settings.account.name || null} placeholder="Your name" onChange={(v) => updateSettings("account", { name: v ?? "" })} />
                 <TextField label="Email" value={settings.account.email || null} placeholder="you@example.com" onChange={(v) => updateSettings("account", { email: v ?? "" })} />
@@ -163,7 +163,7 @@ export function SettingsPanel() {
                 </div>
                 <div className="rounded-2xl border border-danger/40 p-4">
                   <h3 className="font-medium text-danger">Delete my account and data</h3>
-                  <p className="mt-1 text-muted">Removes your profile, shortlist, task progress and settings. This cannot be undone. In the demo this clears the browser; a real account would also be deleted on the server.</p>
+                  <p className="mt-1 text-muted">Removes your profile, shortlist, task progress and settings from this browser and signs you out. This cannot be undone. Deleting the account on the server is not connected to this page yet.</p>
                   {!confirm ? (
                     <div className="mt-3"><Button variant="secondary" onClick={() => setConfirm(true)}>Delete my account and data</Button></div>
                   ) : (
@@ -178,7 +178,7 @@ export function SettingsPanel() {
                         <input value={typed} onChange={(e) => setTyped(e.target.value)} className={inputClass} autoComplete="off" />
                       </label>
                       <div className="mt-3 flex gap-2">
-                        <Button disabled={typed !== "DELETE"} onClick={() => { resetDemo(); router.push("/"); }}>Yes, delete</Button>
+                        <Button disabled={typed !== "DELETE"} onClick={() => { resetDemo(); signOut(); router.push("/"); }}>Yes, delete</Button>
                         <Button variant="ghost" onClick={() => { setConfirm(false); setTyped(""); }}>Cancel</Button>
                       </div>
                     </div>

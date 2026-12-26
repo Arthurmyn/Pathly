@@ -5,7 +5,10 @@ import { DEMO_TODAY, addDays } from "@/lib/dates";
 import { getRequirements, requirements as allRequirements } from "@/lib/catalogue";
 import { DEFAULT_SETTINGS, normalizeSettings, type Settings } from "@/lib/settings";
 import type { DataStatus, Profile, Requirement, Source } from "@/lib/types";
+import { authStore, useAuth } from "@/lib/auth/store";
+import type { SessionUser } from "@/lib/auth/session";
 
+/** "guest" until the API confirms a session (DIP-58); then the role of the signed-in account. */
 export type Role = "guest" | "applicant" | "admin";
 
 interface AuditEntry {
@@ -40,7 +43,6 @@ export const EMPTY_PROFILE: Profile = {
 };
 
 interface DemoState {
-  role: Role;
   today: string;
   profile: Profile;
   shortlist: string[];
@@ -69,7 +71,6 @@ function migrateLanguage(saved: unknown): Profile["language"] {
 }
 
 const INITIAL: DemoState = {
-  role: "guest",
   today: DEMO_TODAY,
   profile: EMPTY_PROFILE,
   shortlist: [],
@@ -87,8 +88,11 @@ const INITIAL: DemoState = {
 const STORAGE_KEY = "pathly-demo-v1";
 
 interface Api extends DemoState {
+  /** False on the server, during hydration and while the stored session is being checked. */
   ready: boolean;
-  signIn: (role: Exclude<Role, "guest">) => void;
+  role: Role;
+  /** The signed-in account, from the API; null for a guest. */
+  account: SessionUser | null;
   signOut: () => void;
   setToday: (iso: string) => void;
   updateProfile: (patch: Partial<Profile>) => void;
@@ -121,7 +125,9 @@ function loadOnce() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const saved = JSON.parse(raw) as Partial<DemoState>;
+      // `role` of older saves is dropped: the role now comes from the API session only.
+      const { role: _role, ...saved } = JSON.parse(raw) as Partial<DemoState> & { role?: unknown };
+      void _role;
       // Older saved states miss newer profile fields; fill them from the empty profile.
       const old = saved.profile as (Partial<Profile> & { targetCountry?: string | null }) | undefined;
       const migrated = old && !old.targetCountries && old.targetCountry ? { targetCountries: [old.targetCountry] } : {};
@@ -181,13 +187,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-function buildApi(state: DemoState, ready: boolean): Api {
+function buildApi(state: DemoState, ready: boolean, account: SessionUser | null): Api {
   const merged = merge(state.overrides);
   return {
     ...state,
+    registeredAt: state.registeredAt ?? (account ? state.today : null),
     ready,
-    signIn: (role) => update((s) => ({ ...s, role, registeredAt: s.registeredAt ?? s.today })),
-    signOut: () => update((s) => ({ ...s, role: "guest" })),
+    role: account?.role ?? "guest",
+    account,
+    signOut: () => authStore.signOut(),
     setToday: (iso) => update((s) => ({ ...s, today: iso })),
     updateProfile: (patch) => update((s) => ({ ...s, profile: { ...s.profile, ...patch } })),
     clearProfile: () => update((s) => ({ ...s, profile: EMPTY_PROFILE, done: {} })),
@@ -240,6 +248,9 @@ function buildApi(state: DemoState, ready: boolean): Api {
 export function useAppState(): Api {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   // ready is false on the server and during hydration, true afterwards
-  const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
-  return useMemo(() => buildApi(state, ready), [state, ready]);
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const auth = useAuth();
+  const ready = hydrated && auth.status !== "loading";
+  const account = auth.session?.user ?? null;
+  return useMemo(() => buildApi(state, ready, account), [state, ready, account]);
 }
