@@ -52,7 +52,7 @@ function ruleText(req: Requirement): string {
 function applicantText(req: Requirement, profile: Profile): string {
   switch (req.kind) {
     case "gpa_min":
-      return profile.gpa == null ? "not in your profile" : `${profile.gpa} / 4.0`;
+      return profile.gpa == null ? "not in your profile" : `${profile.gpa} / ${profile.gpaScale}`;
     case "language_min": {
       const mine = profile.language[req.test as "ielts" | "toefl"];
       if (mine?.score != null) return `${String(req.test).toUpperCase()} ${mine.score}`;
@@ -77,6 +77,8 @@ function compare(req: Requirement, profile: Profile): { outcome: Outcome; why: s
   switch (req.kind) {
     case "gpa_min": {
       if (profile.gpa == null) return { outcome: "unknown", why: "Your GPA is not in your profile yet." };
+      // Requirements are stored on a 4.0 scale; Pathly does not convert between scales.
+      if (profile.gpaScale !== 4) return { outcome: "unknown", why: `Your GPA is on a ${profile.gpaScale} scale and this requirement is on a 4.0 scale; Pathly does not convert between scales.` };
       return profile.gpa >= (req.value as number)
         ? { outcome: "met", why: `Your GPA ${profile.gpa} is at least ${req.value}.` }
         : { outcome: "not_met", why: `Your GPA ${profile.gpa} is below the required ${req.value}.` };

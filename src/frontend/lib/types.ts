@@ -136,8 +136,10 @@ export interface Profile {
   targetLevel: DegreeLevel | null;
   /** Countries the applicant is willing to study in. Empty means any. */
   targetCountries: string[];
-  /** GPA on a 4.0 scale. */
+  /** GPA on the scale in `gpaScale`. */
   gpa: number | null;
+  /** The scale the GPA is given on: 4, 4.3, 5, 10, 20 or 100 (the scales the API accepts). */
+  gpaScale: number;
   /** Both tests can be recorded at once; a programme is compared with the test it names. */
   language: { ielts: LanguageTest; toefl: LanguageTest };
   exams: { name: string; state: ExamState; score?: number | null }[];

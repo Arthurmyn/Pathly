@@ -31,6 +31,7 @@ export const EMPTY_PROFILE: Profile = {
   targetLevel: null,
   targetCountries: [],
   gpa: null,
+  gpaScale: 4,
   language: { ielts: EMPTY_TEST, toefl: EMPTY_TEST },
   exams: [],
   workYears: null,

@@ -25,7 +25,7 @@ export function profileFields(p: Profile): ProfileField[] {
   const fields: ProfileField[] = [
     { key: "degree", label: "Current degree", group: "Education", value: p.currentDegree ? DEGREE[p.currentDegree] : null },
     ...(school ? [] : [{ key: "programme", label: "Educational programme", group: "Education" as const, value: p.programme }]),
-    { key: "gpa", label: school ? "School GPA" : "GPA", group: "Education", value: p.gpa != null ? `${p.gpa} / 4.0` : null },
+    { key: "gpa", label: school ? "School GPA" : "GPA", group: "Education", value: p.gpa != null ? `${p.gpa} / ${p.gpaScale}` : null },
     ...(school ? [] : [{ key: "speciality", label: "Speciality", group: "Education" as const, value: p.field }]),
     { key: "target", label: "Target degree", group: "Target", value: p.targetLevel ? LEVEL[p.targetLevel] : null },
     { key: "targetField", label: "Field of study", group: "Target", value: p.targetField },
