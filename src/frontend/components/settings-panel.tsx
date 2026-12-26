@@ -151,7 +151,7 @@ export function SettingsPanel() {
               <div className="space-y-5 text-sm">
                 <div>
                   <h3 className="font-medium">How your data is used</h3>
-                  <p className="mt-1 text-muted">Pathly keeps only the profile fields needed to compare you with requirements. In this demo everything stays in your browser. See the <a href="/privacy" className="underline">privacy page</a>.</p>
+                  <p className="mt-1 text-muted">Pathly keeps only the profile fields needed to compare you with requirements. Your account and profile are stored on the Pathly server; your shortlist, task progress and settings stay in this browser. See the <a href="/privacy" className="underline">privacy page</a>.</p>
                 </div>
                 <div>
                   <h3 className="font-medium">Export my data</h3>
@@ -163,7 +163,7 @@ export function SettingsPanel() {
                 </div>
                 <div className="rounded-2xl border border-danger/40 p-4">
                   <h3 className="font-medium text-danger">Delete my account and data</h3>
-                  <p className="mt-1 text-muted">Removes your profile, shortlist, task progress and settings from this browser and signs you out. This cannot be undone. Deleting the account on the server is not connected to this page yet.</p>
+                  <p className="mt-1 text-muted">Removes your profile, shortlist, task progress and settings from this browser and signs you out. This cannot be undone. Deleting the account and the profile on the server is not connected to this page yet.</p>
                   {!confirm ? (
                     <div className="mt-3"><Button variant="secondary" onClick={() => setConfirm(true)}>Delete my account and data</Button></div>
                   ) : (
