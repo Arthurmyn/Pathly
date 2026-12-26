@@ -78,6 +78,20 @@ function AiNotice() {
   );
 }
 
+/**
+ * Saves what the panel shows. The draft is confirmed (and closed) whenever one is open, also one the
+ * page does not know of: a failed model call opens a draft too, and a draft left open would bring
+ * back its old values later. Without a draft (404) the profile is saved directly.
+ */
+async function confirmOrSave(token: string, profile: ApiProfile) {
+  try {
+    return await api.request("post", "/onboarding/draft/confirm", { token, body: { confirmed: true, profile } });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return api.request("put", "/profile", { token, body: profile });
+    throw error;
+  }
+}
+
 function Conversation({ initial, token, onRestart }: { initial: Draft; token: string; onRestart: () => void }) {
   const { today, setServerProfile } = useAppState();
   const [draft, setDraft] = useState<Draft>(initial);
@@ -130,10 +144,7 @@ function Conversation({ initial, token, onRestart }: { initial: Draft; token: st
     setSaving(true);
     setSaveError(null);
     try {
-      // A proposal is confirmed through its draft; without a draft the applicant edited the saved profile by hand.
-      const stored = hasDraft
-        ? await api.request("post", "/onboarding/draft/confirm", { token, body: { confirmed: true, profile: shown } })
-        : await api.request("put", "/profile", { token, body: shown });
+      const stored = await confirmOrSave(token, shown);
       setServerProfile(stored);
       const { updated_at: _updated, ...proposal } = stored;
       void _updated;
@@ -142,11 +153,7 @@ function Conversation({ initial, token, onRestart }: { initial: Draft; token: st
       setSaved(true);
       say("assistant", "Your profile is saved, and your eligibility results and roadmaps now use it. Tell me if something changes, or open the profile page for more details.");
     } catch (error) {
-      setSaveError(
-        error instanceof ApiError && error.status === 404
-          ? "This proposal was already confirmed or discarded, for example in another tab. Start over to continue."
-          : profileErrorText(error, "save your profile"),
-      );
+      setSaveError(profileErrorText(error, "save your profile"));
     } finally {
       setSaving(false);
     }
