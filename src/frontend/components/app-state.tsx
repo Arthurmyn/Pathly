@@ -101,8 +101,9 @@ interface Api extends DemoState {
   /** The signed-in account, from the API; null for a guest. */
   account: SessionUser | null;
   signOut: () => void;
-  /** Keep the profile the API returned (GET, PUT /profile or a confirmed onboarding draft). */
-  setServerProfile: (profile: ApiProfile) => void;
+  /** Keep the profile the API returned (PUT /profile or a confirmed onboarding draft); the browser-only
+   * fields come from `local` (the edited profile) or else from the browser's copy. */
+  setServerProfile: (profile: ApiProfile, local?: Profile) => void;
   setToday: (iso: string) => void;
   updateProfile: (patch: Partial<Profile>) => void;
   clearProfile: () => void;
@@ -190,8 +191,11 @@ function writeStatus(s: DemoState, id: string, next: DataStatus, patch: Partial<
 }
 
 /** The API's profile over the browser's copy; browser-only fields are kept for the same account only. */
-function applyServerProfile(profile: ApiProfile, accountId: number) {
-  update((s) => ({ ...s, profile: fromApiProfile(profile, s.profileOwner === accountId ? s.profile : EMPTY_PROFILE), profileOwner: accountId }));
+function applyServerProfile(profile: ApiProfile, accountId: number, local?: Profile) {
+  update((s) => {
+    const base = local ?? (s.profileOwner === accountId ? s.profile : EMPTY_PROFILE);
+    return { ...s, profile: fromApiProfile(profile, base), profileOwner: accountId };
+  });
 }
 
 export const profileLoader = createProfileLoader({ client: api, apply: applyServerProfile });
@@ -218,8 +222,8 @@ function buildApi(state: DemoState, ready: boolean, account: SessionUser | null)
       profileLoader.reset();
       authStore.signOut();
     },
-    setServerProfile: (profile) => {
-      if (account) applyServerProfile(profile, account.id);
+    setServerProfile: (profile, local) => {
+      if (account) applyServerProfile(profile, account.id, local);
     },
     setToday: (iso) => update((s) => ({ ...s, today: iso })),
     updateProfile: (patch) => update((s) => ({ ...s, profile: { ...s.profile, ...patch } })),
