@@ -71,7 +71,7 @@ function AiNotice() {
       <p className="font-medium">An AI language model reads what you write here</p>
       <p className="mt-1 text-muted">
         It only proposes values for your profile; fixed rules, not the AI, decide whether you are eligible. E-mail addresses, phone and identity numbers and names you
-        introduce are removed before your text reaches the model. Nothing is saved until you confirm. Prefer not to use AI?{" "}
+        introduce are removed before your text reaches the model. Nothing goes into your profile until you confirm it. Prefer not to use AI?{" "}
         <Link href="/app/profile" className="underline">Fill in the profile form</Link>.
       </p>
     </div>
