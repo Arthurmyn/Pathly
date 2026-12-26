@@ -94,20 +94,21 @@ def test_running_it_twice_gives_the_same_rows(conn):
 
 def test_a_verified_record_is_linked_to_the_snapshot_of_its_own_page(conn):
     data = copy.deepcopy(CATALOGUE)
-    req = next(
-        r for r in data["requirements"] if r["status"] == "unverified" and r["source"]["snapshot"]
-    )
+    req = next(r for r in data["requirements"] if r["source"]["snapshot"])
     req.update(status="verified", verifiedAt="2026-12-28", validUntil="2027-06-26")
     seed.load(conn, data, seed.DEFAULT_SNAPSHOTS)
-    row = conn.execute(
+    rows = conn.execute(
         "SELECT status, snapshot_id FROM requirements WHERE status = 'verified'"
-    ).fetchone()
-    assert row["snapshot_id"] is not None
+    ).fetchall()
+    assert rows and all(r["snapshot_id"] is not None for r in rows)
 
 
 def test_a_verified_record_without_an_archived_page_is_not_stored_as_verified(conn):
     data = copy.deepcopy(CATALOGUE)
-    req = next(r for r in data["requirements"] if r["status"] == "unverified")
+    for r in data["requirements"]:
+        if r["status"] == "verified":
+            r.update(status="unverified", verifiedAt=None, validUntil=None)
+    req = data["requirements"][0]
     req.update(status="verified", verifiedAt="2026-12-28", validUntil="2027-06-26")
     req["source"] = {**req["source"], "url": "https://example.test/not-archived", "snapshot": None}
     seed.load(conn, data, seed.DEFAULT_SNAPSHOTS)

@@ -42,7 +42,7 @@ Requirement kinds and operators: `degree_required` (`in`, a list of degrees), `g
 ## Sources and dates
 
 - Every value comes from the programme page of the university itself (Tier 1), retrieved on **2026-12-25**; the archived copy is in `docs/snapshots/<ID>/main.html.gz`. The collection sheet's own verification date is the same day.
-- Statuses today: requirements 122 Missing and 4 Unverified; deadlines 15 Missing, 4 Unverified, 1 Stale (Princeton, a past cycle). **Nothing is Verified**: that needs the review by a second member (DIP-55, not done yet) and an archived page. When the review is applied and `catalogue.json` regenerated, the seed loads Verified records with their snapshot, review date and validity window (180 days; a deadline until 31 August of its cycle).
+- Statuses today: requirements 120 Missing, 4 Verified, 2 Conflict; deadlines 10 Missing, 8 Verified, 1 Conflict, 1 Stale (Princeton, a past cycle). The 39 records entered from official pages were re-checked by a second member on 2026-12-26 (DIP-55): all 39 confirmed, none corrected or rejected (`docs/verification/log.csv`, summary in `docs/verification/report.md`). A confirmed record becomes Verified only with an archived page; Stale, Conflict and Missing keep their status. The seed loads Verified records with their snapshot, review date and validity window (180 days; a deadline until 31 August of its cycle).
 - Deadlines stated: Harvard 2026-12-01, Carnegie Mellon 2026-12-09 (closed), Johns Hopkins 2027-02-15, Imperial 2027-02-01 (the next of four dates), Princeton 2025-12-15 (Stale).
 
 ## Known gaps

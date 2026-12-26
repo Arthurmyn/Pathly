@@ -185,7 +185,7 @@ def review(reviewer, day=None):
     if reviewer.lower() == str(data.get("enteredBy", "")).lower():
         raise SystemExit(f"{reviewer} entered the records and cannot review them")
     day = day or date.today().isoformat()
-    done = {r["record_id"] for r in read_log()}
+    done = {r["record_id"] for r in read_log(LOG)}
     manifest = json.loads((ROOT / "docs/snapshots/manifest.json").read_text())
     todo = [x for x in iter_records(data) if x[0] not in done]
     print(
