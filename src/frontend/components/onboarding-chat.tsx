@@ -105,6 +105,7 @@ function Conversation({ initial, token, onRestart }: { initial: Draft; token: st
       const next = await api.request("post", "/onboarding/extract", { token, body: { text } });
       setEdits((e) => keepEdits(draft.proposal, next.proposal, e));
       setDraft(next);
+      setManual(false); // the assistant answers again
       say("assistant", extractionReply(draft.proposal, next));
     } catch (error) {
       const failure = extractionFailure(error);
