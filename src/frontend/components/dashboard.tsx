@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { formatDate } from "@/lib/dates";
+import { useI18n } from "@/lib/i18n/store";
 import { evaluateProgram, summarize } from "@/lib/eligibility";
 import { getProgram } from "@/lib/catalogue";
 import { completeness } from "@/lib/profile-fields";
@@ -17,6 +17,8 @@ import { Callout, Card, EmptyState, LinkButton, PageHeader } from "./ui";
 export function Dashboard() {
   const state = useAppState();
   const { profile, today, shortlist } = state;
+  const t = useI18n();
+  const d = t.m.dashboard;
   const hasProfile = hasProfileData(profile);
   const { filled, total, percent } = completeness(profile);
 
@@ -26,17 +28,17 @@ export function Dashboard() {
         const program = getProgram(slug);
         if (!program) return [];
         const reqs = state.requirementsFor(slug);
-        const results = evaluateProgram(profile, reqs, today);
-        const tasks = generateRoadmap(program, reqs, results, today);
+        const results = evaluateProgram(profile, reqs, today, t);
+        const tasks = generateRoadmap(program, reqs, results, today, t);
         const done = state.done[slug] ?? [];
         const attention = reqs.filter((r) => ["stale", "conflict", "missing"].includes(effectiveStatus(r, today))).length;
-        return [{ slug, program, summary: summarize(results), next: tasks.filter((t) => !done.includes(t.id) && t.dependsOn.every((d) => done.includes(d))), attention }];
+        return [{ slug, program, summary: summarize(results, t), next: tasks.filter((x) => !done.includes(x.id) && x.dependsOn.every((dep) => done.includes(dep))), attention }];
       }),
-    [shortlist, profile, today, state],
+    [shortlist, profile, today, state, t],
   );
 
   const nextActions = cards
-    .flatMap((c) => c.next.map((t) => ({ ...t, program: c.program.name, slug: c.slug })))
+    .flatMap((c) => c.next.map((x) => ({ ...x, program: c.program.name, slug: c.slug })))
     .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"))
     .slice(0, 3);
   const attention = cards.filter((c) => c.attention > 0);
@@ -44,17 +46,17 @@ export function Dashboard() {
   if (!hasProfile) {
     return (
       <div>
-        <PageHeader title="Welcome to Pathly" subtitle="Start with your profile. It is what Pathly compares with each programme's requirements." />
+        <PageHeader title={d.welcome} subtitle={d.welcomeText} />
         <EmptyState
-          title="Your profile is empty"
+          title={d.emptyProfile}
           action={
             <div className="flex flex-wrap justify-center gap-2">
-              <LinkButton href="/app/onboarding">Start AI onboarding</LinkButton>
-              <LinkButton href="/app/profile" variant="secondary">Fill in my profile</LinkButton>
+              <LinkButton href="/app/onboarding">{d.startAi}</LinkButton>
+              <LinkButton href="/app/profile" variant="secondary">{d.fillProfile}</LinkButton>
             </div>
           }
         >
-          Until then every requirement would show as Unknown.
+          {d.unknownUntil}
         </EmptyState>
       </div>
     );
@@ -62,19 +64,19 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Dashboard" subtitle="What to do next, and what needs your attention." />
+      <PageHeader title={d.title} subtitle={d.subtitle} />
 
       <section aria-labelledby="next">
-        <h2 id="next" className="mb-3 text-lg font-semibold">Your next actions</h2>
+        <h2 id="next" className="mb-3 text-lg font-semibold">{d.next}</h2>
         {nextActions.length === 0 ? (
-          <EmptyState title="No actions yet" action={<LinkButton href="/programs">Choose a programme</LinkButton>}>Add a programme to your shortlist to get a roadmap.</EmptyState>
+          <EmptyState title={d.noActions} action={<LinkButton href="/programs">{d.choose}</LinkButton>}>{d.noActionsText}</EmptyState>
         ) : (
           <ul className="stagger space-y-2">
-            {nextActions.map((t) => (
-              <li key={`${t.slug}-${t.id}`} className="rounded-[20px] border border-line bg-surface shadow-[var(--shadow)] px-4 py-3">
-                <p className="font-medium">{t.title}</p>
-                <p className="text-sm text-muted">{t.program} · {t.dueDate ? `due ${formatDate(t.dueDate)}` : "date pending"} · {t.reason}</p>
-                <Link href="/app/roadmap" className="mt-1 inline-block text-sm text-primary hover:underline">Open roadmap</Link>
+            {nextActions.map((x) => (
+              <li key={`${x.slug}-${x.id}`} className="rounded-[20px] border border-line bg-surface shadow-[var(--shadow)] px-4 py-3">
+                <p className="font-medium">{x.title}</p>
+                <p className="text-sm text-muted">{x.program} · {x.dueDate ? t.f(d.due, { date: t.date(x.dueDate) }) : d.datePending} · {x.reason}</p>
+                <Link href="/app/roadmap" className="mt-1 inline-block text-sm text-primary hover:underline">{d.openRoadmap}</Link>
               </li>
             ))}
           </ul>
@@ -82,11 +84,11 @@ export function Dashboard() {
       </section>
 
       {attention.length > 0 ? (
-        <Callout tone="warn" title="Needs attention">
-          Some requirements of your shortlisted programmes are outdated, missing or conflicting:
+        <Callout tone="warn" title={d.attention}>
+          {d.attentionText}
           <ul className="mt-1 list-disc pl-5">
             {attention.map((c) => (
-              <li key={c.slug}><Link href={`/programs/${c.slug}`} className="underline">{c.program.name}</Link>: {c.attention} item{c.attention > 1 ? "s" : ""}</li>
+              <li key={c.slug}><Link href={`/programs/${c.slug}`} className="underline">{c.program.name}</Link>: {t.p(c.attention, d.items)}</li>
             ))}
           </ul>
         </Callout>
@@ -94,9 +96,9 @@ export function Dashboard() {
 
       <section aria-labelledby="short" className="grid gap-4 lg:grid-cols-[1fr_16rem]">
         <div>
-          <h2 id="short" className="mb-3 text-lg font-semibold">Shortlist</h2>
+          <h2 id="short" className="mb-3 text-lg font-semibold">{d.shortlist}</h2>
           {cards.length === 0 ? (
-            <EmptyState title="Nothing shortlisted yet" action={<LinkButton href="/programs">Browse programmes</LinkButton>} />
+            <EmptyState title={d.nothing} action={<LinkButton href="/programs">{d.browse}</LinkButton>} />
           ) : (
             <ul className="space-y-3">
               {cards.map((c) => (
@@ -109,13 +111,13 @@ export function Dashboard() {
           )}
         </div>
         <div>
-          <h2 className="mb-3 text-lg font-semibold">Profile</h2>
+          <h2 className="mb-3 text-lg font-semibold">{d.profile}</h2>
           <Card>
             <div className="flex items-center gap-4">
               <ProgressRing percent={percent} size={56} />
-              <p className="text-sm text-muted">{filled} of {total} fields filled</p>
+              <p className="text-sm text-muted">{t.f(d.filled, { filled, total })}</p>
             </div>
-            <div className="mt-4"><LinkButton href="/app/profile" variant="secondary">Edit profile</LinkButton></div>
+            <div className="mt-4"><LinkButton href="/app/profile" variant="secondary">{d.editProfile}</LinkButton></div>
           </Card>
         </div>
       </section>
