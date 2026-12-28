@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { formatDate } from "@/lib/dates";
+import { useI18n } from "@/lib/i18n/store";
 import { effectiveStatus } from "@/lib/status";
 import type { Program, University } from "@/lib/types";
 import { StatusBadge } from "./badges";
@@ -34,14 +34,16 @@ function CircleButton({ label, pressed, onClick, children }: { label: string; pr
 }
 
 export function BookmarkButton({ saved, onToggle }: { saved: boolean; onToggle: () => void }) {
+  const { m } = useI18n();
   return (
-    <CircleButton label={saved ? "Remove from shortlist" : "Add to shortlist"} pressed={saved} onClick={onToggle}>
+    <CircleButton label={saved ? m.programme.removeShortlist : m.programme.addShortlist} pressed={saved} onClick={onToggle}>
       <IconBookmark size={18} />
     </CircleButton>
   );
 }
 
 export function ShareButton() {
+  const { m } = useI18n();
   const [copied, setCopied] = useState(false);
   async function copy() {
     try {
@@ -54,8 +56,8 @@ export function ShareButton() {
   }
   return (
     <span className="relative">
-      <CircleButton label="Copy link" onClick={copy}><IconShare size={18} /></CircleButton>
-      {copied ? <span role="status" className="pop absolute -bottom-7 right-0 whitespace-nowrap rounded-full bg-primary px-2 py-0.5 text-xs text-primary-fg">Link copied</span> : null}
+      <CircleButton label={m.programme.copyLink} onClick={copy}><IconShare size={18} /></CircleButton>
+      {copied ? <span role="status" className="pop absolute -bottom-7 right-0 whitespace-nowrap rounded-full bg-primary px-2 py-0.5 text-xs text-primary-fg">{m.programme.copied}</span> : null}
     </span>
   );
 }
@@ -78,20 +80,22 @@ export function UniversityCard({ uni, children }: { uni: University; children: R
 
 /** Right info card: key facts and a short description with a More toggle. */
 export function StatsCard({ program, verified, total, lastChecked, today }: { program: Program; verified: number; total: number; lastChecked: string | null; today: string }) {
+  const { m, f, date } = useI18n();
+  const t = m.programme;
   const [more, setMore] = useState(false);
   const dStatus = effectiveStatus(program.deadline, today);
   return (
     <section className="rounded-[20px] border border-line bg-surface p-4 shadow-[var(--shadow)]">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-        <span className="inline-flex items-center gap-1.5"><IconShieldCheck size={16} /><strong>{verified} of {total}</strong> verified</span>
-        <span className="inline-flex items-center gap-1.5"><IconClock size={16} />Checked {formatDate(lastChecked)}</span>
-        <span className="inline-flex items-center gap-2">Deadline <strong>{dStatus === "verified" ? formatDate(program.deadline.date) : "not verified"}</strong><StatusBadge status={dStatus} quiet /></span>
+        <span className="inline-flex items-center gap-1.5"><IconShieldCheck size={16} /><strong>{f(t.verifiedOf, { verified, total })}</strong> {t.verifiedWord}</span>
+        <span className="inline-flex items-center gap-1.5"><IconClock size={16} />{f(t.checked, { date: date(lastChecked) })}</span>
+        <span className="inline-flex items-center gap-2">{t.deadline} <strong>{dStatus === "verified" ? date(program.deadline.date) : t.notVerified}</strong><StatusBadge status={dStatus} quiet /></span>
       </div>
       <p className={`mt-3 text-sm text-muted ${more ? "" : "line-clamp-2"}`}>
-        {program.summary} Pathly does not replace the official application system: submit your application on the university&apos;s official website, and check every requirement against its source.
+        {program.summary} {t.stats}
         {" "}
       </p>
-      <button type="button" onClick={() => setMore((v) => !v)} className="mt-1 text-sm font-semibold" aria-expanded={more}>{more ? "Less" : "More"}</button>
+      <button type="button" onClick={() => setMore((v) => !v)} className="mt-1 text-sm font-semibold" aria-expanded={more}>{more ? t.less : t.more}</button>
     </section>
   );
 }
