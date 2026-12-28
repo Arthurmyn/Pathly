@@ -28,7 +28,8 @@ export function useApplications(): { state: Applications; token: string | null; 
     const controller = new AbortController();
     listApplications(token, undefined, controller.signal).then(
       (items) => !controller.signal.aborted && setAnswer({ key, state: { status: "ready", items } }),
-      (e) => !controller.signal.aborted && setAnswer({ key, state: { status: "error", message: messageOf(e, "Your applications could not be loaded.") } }),
+      // An empty message means the API gave none; the screen shows its own text in the chosen language.
+      (e) => !controller.signal.aborted && setAnswer({ key, state: { status: "error", message: messageOf(e, "") } }),
     );
     return () => controller.abort();
   }, [token, key]);

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useI18n } from "@/lib/i18n/store";
 import { groupApplications, removeApplication, type Application } from "@/lib/tracker-api";
 import { messageOf, useApplications } from "@/lib/use-applications";
 import { StatusControl } from "./application-status";
@@ -11,6 +12,8 @@ import { Button, Callout, EmptyState, LinkButton, PageHeader } from "./ui";
 export function ApplicationsList() {
   const { state, token, reload, replace, remove } = useApplications();
   const [problem, setProblem] = useState<string | null>(null);
+  const { m } = useI18n();
+  const t = m.applications;
 
   async function drop(app: Application) {
     if (!token) return;
@@ -19,29 +22,29 @@ export function ApplicationsList() {
       await removeApplication(app.id, token);
       remove(app.id);
     } catch (e) {
-      setProblem(messageOf(e, "The application could not be removed."));
+      setProblem(messageOf(e, t.removeError));
     }
   }
 
   const header = (
     <PageHeader
-      title="Applications"
-      subtitle="Your shortlist and the status of each application. Tasks are in the Roadmap. Submit on each university's official website."
-      actions={<LinkButton href="/programs" variant="secondary">Add programmes</LinkButton>}
+      title={t.title}
+      subtitle={t.subtitle}
+      actions={<LinkButton href="/programs" variant="secondary">{t.add}</LinkButton>}
     />
   );
 
-  if (state.status === "loading") return <div>{header}<p className="text-sm text-muted" role="status" aria-busy="true">Loading your applications…</p></div>;
-  if (state.status === "signed-out") return <div>{header}<Callout>Sign in to see your applications.</Callout></div>;
+  if (state.status === "loading") return <div>{header}<p className="text-sm text-muted" role="status" aria-busy="true">{t.loading}</p></div>;
+  if (state.status === "signed-out") return <div>{header}<Callout>{t.signIn}</Callout></div>;
   if (state.status === "error") {
-    return <div>{header}<EmptyState title="Your applications could not be loaded" action={<Button variant="secondary" onClick={reload}>Try again</Button>}>{state.message}</EmptyState></div>;
+    return <div>{header}<EmptyState title={t.loadError} action={<Button variant="secondary" onClick={reload}>{m.common.tryAgain}</Button>}>{state.message || null}</EmptyState></div>;
   }
   if (state.items.length === 0) {
     return (
       <div>
         {header}
-        <EmptyState title="Your shortlist is empty" action={<LinkButton href="/programs">Browse programmes</LinkButton>}>
-          Open a programme and choose &quot;Add to my shortlist&quot;.
+        <EmptyState title={t.empty} action={<LinkButton href="/programs">{t.browse}</LinkButton>}>
+          {t.emptyText}
         </EmptyState>
       </div>
     );
@@ -56,8 +59,8 @@ export function ApplicationsList() {
           <p className="text-sm text-muted">{a.programme.university} · {a.programme.country}</p>
         </div>
         <div className="flex gap-2">
-          <LinkButton href={`/app/applications/${a.programme.slug}`}>Open application</LinkButton>
-          {a.status === "shortlisted" || a.status === "withdrawn" ? <Button variant="ghost" onClick={() => drop(a)}>Remove</Button> : null}
+          <LinkButton href={`/app/applications/${a.programme.slug}`}>{t.open}</LinkButton>
+          {a.status === "shortlisted" || a.status === "withdrawn" ? <Button variant="ghost" onClick={() => drop(a)}>{t.remove}</Button> : null}
         </div>
       </div>
       <div className="mt-4">{token ? <StatusControl app={a} token={token} onChanged={replace} /> : null}</div>
@@ -67,11 +70,11 @@ export function ApplicationsList() {
   return (
     <div>
       {header}
-      {problem ? <div className="mb-4"><Callout tone="warn" title="Not saved">{problem}</Callout></div> : null}
+      {problem ? <div className="mb-4"><Callout tone="warn" title={m.tracker.notSaved}>{problem}</Callout></div> : null}
       <ul className="stagger space-y-4">{open.map(card)}</ul>
       {closed.length ? (
         <>
-          <h2 className="mb-3 mt-8 text-sm font-semibold text-muted">Finished or withdrawn</h2>
+          <h2 className="mb-3 mt-8 text-sm font-semibold text-muted">{t.finished}</h2>
           <ul className="space-y-4">{closed.map(card)}</ul>
         </>
       ) : null}
