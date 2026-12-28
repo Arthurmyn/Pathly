@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { getInstitution } from "@/lib/institutions";
 import { api } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/store";
@@ -251,7 +251,7 @@ function Topbar({ role, email, onMenu, attention, notices }: { role: Role; email
       </div>
       <div className="flex items-center gap-2">
         {onSettings ? (
-          <div role="search" className="flex w-48 items-center gap-2 rounded-full bg-surface-2 px-4 py-2 sm:w-64">
+          <div role="search" className="flex w-32 min-w-0 shrink items-center gap-2 rounded-full bg-surface-2 px-3 py-2 sm:w-64 sm:px-4">
             <IconSearch size={16} />
             <input value={q} onChange={(e) => setSettingsQuery(e.target.value)} aria-label="Search settings" placeholder="Search settings…" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted" />
           </div>
@@ -293,6 +293,8 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
   useServerProfile();
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
+  const drawer = useRef<HTMLDivElement>(null);
+  const menuButton = useRef<HTMLElement | null>(null);
   const role = state.ready ? state.role : "guest";
   const collapsed = state.ready && state.collapsed;
 
@@ -316,8 +318,35 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
       setClosing(false);
     }, 200);
   };
+  // The open menu is modal: focus moves into it, Tab stays inside, Escape closes it, and focus goes back to the button.
+  useEffect(() => {
+    if (!open) return;
+    menuButton.current = document.activeElement as HTMLElement | null;
+    const panel = drawer.current;
+    const focusable = () => Array.from(panel?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? []);
+    focusable()[0]?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeDrawer();
+      } else if (e.key === "Tab") {
+        const items = focusable();
+        if (items.length === 0) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      menuButton.current?.focus();
+    };
+  }, [open]);
   const inner = (
     <div className="flex min-h-screen bg-page">
+      <a href="#content" className="skip-link">Skip to main content</a>
       <aside className={`sticky top-0 hidden h-screen shrink-0 flex-col overflow-y-auto py-6 transition-[width] duration-200 md:flex ${collapsed ? "w-[4.5rem] px-3" : "w-64 px-5"}`} aria-label="Sidebar">
         <div className={`mb-9 flex ${collapsed ? "flex-col items-center gap-4" : "items-center justify-between px-2"}`}>
           <Logo href={area === "admin" ? "/admin" : role === "applicant" ? "/app" : "/"} compact={collapsed} />
@@ -339,7 +368,7 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
       {open ? (
         <div className="fixed inset-0 z-30 md:hidden" role="dialog" aria-modal="true" aria-label="Menu" data-closing={closing}>
           <button type="button" className="drawer-overlay absolute inset-0 bg-black/40" aria-label="Close menu" onClick={closeDrawer} />
-          <div className="drawer-panel absolute inset-y-0 left-0 flex w-72 flex-col overflow-y-auto bg-page px-6 py-6">
+          <div ref={drawer} className="drawer-panel absolute inset-y-0 left-0 flex w-72 flex-col overflow-y-auto bg-page px-6 py-6">
             <div className="mb-8 flex items-center justify-between">
               <Logo href="/" />
               <button type="button" onClick={closeDrawer} className="press rounded-full border border-line bg-surface p-2" aria-label="Close menu"><IconX size={16} /></button>
@@ -353,7 +382,7 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
       <div className="min-w-0 flex-1 p-0 md:p-3 md:pl-0">
         <div className="min-h-screen rounded-none bg-sheet md:min-h-[calc(100vh-1.5rem)] md:rounded-[28px] md:border md:border-line/70 md:shadow-[var(--shadow)]">
           <Topbar role={role} email={state.account?.email ?? null} onMenu={() => setOpen(true)} attention={attention} notices={notices} />
-          <main id="content" className="px-5 pb-8 pt-3 md:px-8">{children}</main>
+          <main id="content" tabIndex={-1} className="px-5 pb-8 pt-3 outline-none md:px-8">{children}</main>
           <footer className="border-t border-line px-5 py-4 text-xs text-muted md:px-8">
             Pathly is a support tool only. It does not guarantee admission; always confirm requirements and submit on the official website.
           </footer>

@@ -19,17 +19,17 @@
   /* Text */
   --text: #1d2940; /* Deep Navy: body text and icons */
   --heading: #121418; /* Navy: headings */
-  --muted: #6e7681; /* Slate Gray: secondary text */
+  --muted: #5b6470; /* Slate Gray: secondary text, 5.5:1 on the page background */
   --muted-2: #9ba1a7; /* Muted Gray: inactive text */
 
   /* Accent (blue) */
-  --primary: hsl(231, 100%, 64%); /* Main CTA: Blue */
-  --primary-hover: #3858e9; /* Deep Blue */
+  --primary: #3a52e8; /* Main CTA: Blue, 5.5:1 on the page background and with white text */
+  --primary-hover: #2b45cc; /* Deep Blue */
   --primary-fg: #ffffff;
   --primary-soft: #eef0ff; /* Soft Blue Tint */
-  --nav-active: #4661ff; /* Blue: active menu item */
-  --nav-line: #3858e9; /* Bright Blue: active menu line */
-  --focus: #4661ff;
+  --nav-active: #3a52e8; /* Blue: active menu item */
+  --nav-line: #2b45cc; /* Bright Blue: active menu line */
+  --focus: #3a52e8;
   --dark: #1d2940;
   --shadow: 0 1px 2px rgb(29 41 64 / 0.04), 0 8px 24px -12px rgb(29 41 64 / 0.12);
   --shadow-lift: 0 2px 4px rgb(29 41 64 / 0.05), 0 14px 32px -14px rgb(29 41 64 / 0.22);
@@ -40,15 +40,15 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* drawer */
 
   /* Status colours: text/icon and light background */
-  --success: #249b6a;
+  --success: #17724d;
   --success-bg: #eaf8f1;
-  --info: #377ddb;
+  --info: #2860b8;
   --info-bg: #eaf2ff;
-  --warning: #d98a16;
+  --warning: #8a5200;
   --warning-bg: #fff5df;
-  --danger: #d94a4a;
+  --danger: #b83232;
   --danger-bg: #fdecec;
-  --neutral: #6e7681;
+  --neutral: #5b6470;
   --neutral-bg: #f3f4f5;
 
   /* Data status of a record */
@@ -84,9 +84,9 @@
   --deco-sky: #8fd3e2;
   --deco-aqua: #55b9d2;
   --deco-cyan: #d8f0f1;
-  --deco-teal: #3b8595;
+  --deco-teal: #2b6674;
   --deco-sand: #cbb79a;
-  --deco-navy: #263946;
+  --deco-navy: #15202a;
 }
 
 @theme inline {
@@ -135,6 +135,23 @@ h3 {
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* First stop for keyboard users: hidden until it has focus. */
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 100;
+  border-radius: 9999px;
+  background: var(--dark);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+}
+.skip-link:focus {
+  top: 0.75rem;
 }
 
 /* Status and outcome badges: a coloured dot and a label. Shape varies too: filled, hollow or dashed. */

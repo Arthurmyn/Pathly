@@ -150,7 +150,7 @@ export function RoadmapView() {
               </Callout>
             </div>
           ) : null}
-          <PillTabs label="Roadmap filter" value={show} onChange={setShow} tabs={[{ id: "todo", label: "To do", count: openTasks }, { id: "all", label: "All tasks", count: totalTasks + 1 }]} />
+          <PillTabs controls={false} label="Roadmap filter" value={show} onChange={setShow} tabs={[{ id: "todo", label: "To do", count: openTasks }, { id: "all", label: "All tasks", count: totalTasks + 1 }]} />
           <div className="mt-5 space-y-5">
             {showGeneral ? (
               <section aria-labelledby="rm-general" className="rounded-[20px] border border-line bg-surface p-5 shadow-[var(--shadow)]">
@@ -162,7 +162,7 @@ export function RoadmapView() {
                       <TaskCheck id="rm-profile" checked={profileDone} disabled label="Complete your profile" onChange={() => {}} />
                       <div className="min-w-0 flex-1">
                         <p className={`font-medium ${profileDone ? "line-through" : ""}`}>Complete your profile</p>
-                        <p className="mt-1 text-sm text-muted">{prof.filled} of {prof.total} fields filled. This task completes itself when the profile is full. <Link href="/app/profile" className="text-primary hover:underline">Open profile</Link></p>
+                        <p className="mt-1 text-sm text-muted">{prof.filled} of {prof.total} fields filled. This task completes itself when the profile is full. <Link href="/app/profile" className="text-primary underline underline-offset-2">Open profile</Link></p>
                       </div>
                     </div>
                   </li>

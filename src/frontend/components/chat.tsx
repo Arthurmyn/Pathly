@@ -44,7 +44,7 @@ export function MessageList({ messages, typing, label, empty }: { messages: Chat
               <div className={`max-w-[85%] ${m.from === "user" ? "items-end text-right" : ""}`}>
                 <div className={`inline-block rounded-2xl px-3.5 py-2 text-left text-sm ${m.from === "user" ? "bg-primary text-primary-fg" : "bg-surface-2"}`}>{m.text}</div>
                 {m.extra ? <div className="mt-2 text-left">{m.extra}</div> : null}
-                <p className="mt-1 text-[11px] text-muted-2">{m.from === "assistant" ? "Pathly" : "You"}{m.time ? ` · ${m.time}` : ""}</p>
+                <p className="mt-1 text-[11px] text-muted">{m.from === "assistant" ? "Pathly" : "You"}{m.time ? ` · ${m.time}` : ""}</p>
               </div>
             </li>
           ))}

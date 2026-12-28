@@ -19,7 +19,7 @@ export function FilterGroup({ title, children }: { title: string; children: Reac
 
 export function Option({ type, name, label, count, checked, onChange }: { type: "radio" | "checkbox"; name: string; label: string; count?: number; checked: boolean; onChange: () => void }) {
   return (
-    <label className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-1 text-sm ${count === 0 && !checked ? "text-muted-2" : ""}`}>
+    <label className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-1 text-sm ${count === 0 && !checked ? "text-muted" : ""}`}>
       <input type={type} name={name} checked={checked} onChange={onChange} className="h-4 w-4 shrink-0 accent-[var(--primary)]" />
       <span className="min-w-0 flex-1">{label}</span>
       {count !== undefined ? <span className="rounded-full bg-surface-2 px-2 text-xs tabular-nums text-muted">{count}</span> : null}

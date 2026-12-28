@@ -51,11 +51,12 @@ export function RequirementEditor({ id }: { id: string }) {
   const [message, setMessage] = useState<string | null>(null);
 
   if (numeric === null) return <NotFound />;
-  if (data.status === "loading") return <p className="text-sm text-muted" aria-busy="true">Loading the record…</p>;
+  if (data.status === "loading") return <div><h1 className="sr-only">Requirement</h1><p className="text-sm text-muted" role="status" aria-busy="true">Loading the record…</p></div>;
   if (data.status === "error") {
     if (data.error.status === 404) return <NotFound />;
     return (
       <div>
+        <h1 className="sr-only">Requirement</h1>
         <Callout tone="warn"><span role="alert">{adminErrorText(data.error, "load the record")}</span></Callout>
         <div className="mt-3"><Button variant="secondary" onClick={reload}>Try again</Button></div>
       </div>
@@ -129,7 +130,7 @@ export function RequirementEditor({ id }: { id: string }) {
 }
 
 function NotFound() {
-  return <EmptyState title="Requirement not found" action={<LinkButton href="/admin/queue">Back to the queue</LinkButton>} />;
+  return <EmptyState level={1} title="Requirement not found" action={<LinkButton href="/admin/queue">Back to the queue</LinkButton>} />;
 }
 
 function StatusChange({ token, requirement: r, tier, onDone }: { token: string | null; requirement: AdminRequirement; tier: number | null; onDone: (text: string) => void }) {
