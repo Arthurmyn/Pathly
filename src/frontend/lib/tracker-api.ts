@@ -11,27 +11,6 @@ export type Checklist = components["schemas"]["ChecklistOut"];
 export type ChecklistItem = components["schemas"]["ChecklistItemOut"];
 export type ReminderSettings = components["schemas"]["ReminderSettingsOut"];
 
-export const STATUS_LABEL: Record<ApplicationStatus, string> = {
-  shortlisted: "Shortlisted",
-  preparing: "Preparing",
-  submitted: "Submitted",
-  accepted: "Accepted",
-  rejected: "Rejected",
-  withdrawn: "Withdrawn",
-  enrolled: "Enrolled",
-};
-
-/** What the applicant does to reach a status, for the button. */
-export const STATUS_ACTION: Record<ApplicationStatus, string> = {
-  shortlisted: "Back to shortlist",
-  preparing: "I am preparing it",
-  submitted: "I submitted it",
-  accepted: "I was accepted",
-  rejected: "I was rejected",
-  withdrawn: "Withdraw",
-  enrolled: "I am enrolled",
-};
-
 export const listApplications = (token: string, client: Client = api, signal?: AbortSignal) =>
   client.request("get", "/applications", { token, query: {}, signal });
 
