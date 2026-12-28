@@ -5,7 +5,6 @@ import { useI18n } from "@/lib/i18n/store";
 import { describeRequired } from "@/lib/eligibility";
 import { effectiveStatus } from "@/lib/status";
 import type { EligibilityResult, Requirement } from "@/lib/types";
-import { useAppState } from "./app-state";
 import { OutcomeBadge, StatusBadge } from "./badges";
 import { IconChevron } from "./icons";
 import { SourceChip } from "./source-chip";
@@ -18,10 +17,8 @@ export function RequirementRow({ requirement, today, result }: { requirement: Re
   const [open, setOpen] = useState(false);
   const { m, f, date } = useI18n();
   const t = m.requirement;
-  const { requests, requestVerification } = useAppState();
   const status = effectiveStatus(requirement, today);
   const needsHelp = status !== "verified";
-  const asked = requests.includes(requirement.id);
   const panelId = `why-${requirement.id}`;
 
   return (
@@ -54,15 +51,6 @@ export function RequirementRow({ requirement, today, result }: { requirement: Re
           {status === "missing" ? `${requirement.note ? t.missingNote : t.missing} ` : null}
           {status === "conflict" ? `${requirement.conflictNote ?? t.conflict} ` : null}
           {status === "unverified" ? `${t.unverified} ` : null}
-          {requirement.note && status === "missing" ? null : (
-          <button
-            type="button"
-            className="underline underline-offset-2 disabled:no-underline disabled:opacity-70"
-            onClick={() => requestVerification(requirement.id)}
-            disabled={asked}
-          >
-            {asked ? t.requested : t.request}
-          </button>)}
         </p>
       ) : null}
 

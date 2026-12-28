@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advisorFailureText, answerParts, isDataGap, loadProgrammeIds, verificationTargets, type AdvisorReply, type AdvisorSource } from "@/lib/advisor";
+import { advisorFailureText, answerParts, isDataGap, loadProgrammeIds, type AdvisorReply, type AdvisorSource } from "@/lib/advisor";
 import { ApiError, NETWORK_ERROR, type Client } from "@/lib/api/client";
 import type { Requirement } from "@/lib/types";
 
@@ -59,33 +59,10 @@ describe("answerParts", () => {
   });
 });
 
-describe("verificationTargets", () => {
-  const reqs = [req("toefl", "language_min", "verified"), req("ielts", "language_min", "stale"), req("gpa", "gpa_min", "missing")];
-
-  it("offers the asked kinds, records that are not Verified first", () => {
-    const r = reply({ status: "no_verified_sources", scope: { requirement_types: ["language_min"], widened: false } });
-    expect(verificationTargets(r, reqs)).toEqual(["ielts"]);
-  });
-
-  it("prefers the kinds of Stale or Conflict notices", () => {
-    const r = reply({
-      status: "record_stale",
-      scope: { requirement_types: ["language_min", "gpa_min"], widened: false },
-      notices: [{ kind: "requirement", record_kind: "gpa_min", label: "GPA", status: "stale", source_url: "u", source_title: "t" }],
-    });
-    expect(verificationTargets(r, reqs)).toEqual(["gpa"]);
-  });
-
-  it("falls back to Verified records of the kind when nothing else matches", () => {
-    const r = reply({ status: "not_answerable", scope: { requirement_types: ["language_min"], widened: false } });
-    expect(verificationTargets(r, [req("toefl", "language_min", "verified")])).toEqual(["toefl"]);
-  });
-
-  it("offers nothing for an answer, an off-topic question or an answer that failed its checks", () => {
-    for (const status of ["answered", "off_topic", "invalid_citation"] as const) {
-      expect(verificationTargets(reply({ status, scope: { requirement_types: ["language_min"], widened: false } }), reqs)).toEqual([]);
-      expect(isDataGap(status)).toBe(false);
-    }
+describe("isDataGap", () => {
+  it("is true for a data gap and false for an answer, an off-topic question or an answer that failed its checks", () => {
+    expect(isDataGap("no_verified_sources")).toBe(true);
+    for (const status of ["answered", "off_topic", "invalid_citation"] as const) expect(isDataGap(status)).toBe(false);
   });
 });
 

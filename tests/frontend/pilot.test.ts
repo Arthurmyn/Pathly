@@ -1,9 +1,16 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { programs, requirements, universities } from "@/lib/catalogue";
+import catalogue from "@/lib/data/catalogue.json";
+import type { Program, Requirement, University } from "@/lib/types";
 import pilot from "@/lib/data/pilot-programmes.json";
 import template from "@/lib/data/programme-template.json";
+
+// The website no longer reads these files: it shows what the API returns. They are the collected pilot
+// data that the import and seed scripts start from.
+const programs = catalogue.programs as Program[];
+const requirements = catalogue.requirements as Requirement[];
+const universities = catalogue.universities as University[];
 
 describe("pilot programmes (DIP-53)", () => {
   it("lists 20 programmes across Bachelor, Master and PhD", () => {

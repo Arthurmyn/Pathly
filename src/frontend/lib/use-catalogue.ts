@@ -43,3 +43,26 @@ export function useProgrammes(filters: ServerFilters): [Loaded<CatalogueEntry[]>
 export function useProgramme(slug: string): [Loaded<CatalogueProgramme | null>, () => void] {
   return useLoad(slug, (signal) => fetchProgramme(slug, undefined, signal));
 }
+
+let everything: Promise<CatalogueEntry[]> | null = null;
+
+/**
+ * Every programme the API has, kept for the pages that only need names, countries and counts. The answer
+ * is shared between components; `reload` asks the API again. Nothing comes from a data file.
+ */
+export function useAllProgrammes(): [Loaded<CatalogueEntry[]>, () => void] {
+  const [loaded, reload] = useLoad("all-programmes", () => {
+    everything ??= fetchProgrammes({}).catch((error) => {
+      everything = null;
+      throw error;
+    });
+    return everything;
+  });
+  return [
+    loaded,
+    () => {
+      everything = null;
+      reload();
+    },
+  ];
+}

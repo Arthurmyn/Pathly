@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { getInstitution } from "@/lib/institutions";
 import { api } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/store";
-import { getProgram } from "@/lib/catalogue";
-import { effectiveStatus } from "@/lib/status";
+import { useAllProgrammes } from "@/lib/use-catalogue";
+import { useWorkspace } from "@/lib/use-workspace";
+import { attentionCount } from "@/lib/workspace";
 import { buildNotices, type Notice } from "@/lib/notifications";
 import { useI18n } from "@/lib/i18n/store";
 import type { Messages } from "@/lib/i18n/messages";
@@ -147,19 +147,22 @@ const staticCrumbs = (m: Messages): { [path: string]: Crumb[] } => ({
   "/admin/users": [{ label: m.nav.groups.admin, href: "/admin" }, { label: m.nav.users }],
 });
 
-function crumbsFor(pathname: string, m: Messages): Crumb[] {
+/** Names of the programmes and universities the API lists, by slug and by university id. */
+interface Names { programmes: Map<string, string>; universities: Map<string, string> }
+
+function crumbsFor(pathname: string, m: Messages, names: Names): Crumb[] {
   const path = pathname.replace(/\/$/, "") || "/";
   const known = staticCrumbs(m)[path];
   if (known) return known;
   const parts = path.split("/").filter(Boolean);
   if (parts[0] === "programs" && parts[1]) {
-    return [{ label: m.nav.home, href: "/" }, { label: m.nav.programmes, href: "/programs" }, { label: getProgram(parts[1])?.name ?? parts[1] }];
+    return [{ label: m.nav.home, href: "/" }, { label: m.nav.programmes, href: "/programs" }, { label: names.programmes.get(parts[1]) ?? parts[1] }];
   }
   if (parts[0] === "institutions" && parts[1]) {
-    return [{ label: m.nav.home, href: "/" }, { label: m.nav.institutions, href: "/institutions" }, { label: getInstitution(parts[1])?.name ?? parts[1] }];
+    return [{ label: m.nav.home, href: "/" }, { label: m.nav.institutions, href: "/institutions" }, { label: names.universities.get(parts[1]) ?? parts[1] }];
   }
   if (parts[0] === "app" && parts[1] === "applications" && parts[2]) {
-    return [{ label: m.nav.workspace, href: "/app" }, { label: m.nav.applications, href: "/app/applications" }, { label: getProgram(parts[2])?.name ?? parts[2] }];
+    return [{ label: m.nav.workspace, href: "/app" }, { label: m.nav.applications, href: "/app/applications" }, { label: names.programmes.get(parts[2]) ?? parts[2] }];
   }
   if (parts[0] === "admin" && parts[1] === "requirements" && parts[2]) {
     return [{ label: m.nav.groups.admin, href: "/admin" }, { label: m.nav.queue, href: "/admin/queue" }, { label: m.nav.requirement }];
@@ -227,10 +230,10 @@ function SidebarFooter({ role, onSignOut, collapsed = false }: { role: Role; onS
   );
 }
 
-function Topbar({ role, email, onMenu, attention, notices }: { role: Role; email: string | null; onMenu: () => void; attention: number; notices: Notice[] }) {
+function Topbar({ role, email, onMenu, attention, notices, names }: { role: Role; email: string | null; onMenu: () => void; attention: number; notices: Notice[]; names: Names }) {
   const pathname = usePathname();
   const { m, p } = useI18n();
-  const crumbs = crumbsFor(pathname, m);
+  const crumbs = crumbsFor(pathname, m, names);
   const onSettings = pathname.startsWith("/app/settings");
   const q = useSettingsQuery();
 
@@ -310,15 +313,34 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
   const collapsed = state.ready && state.collapsed;
 
   const queueCount = useQueueCount(role === "admin");
-  const attention =
-    role === "admin"
-      ? queueCount
-      : state.shortlist.reduce((n, slug) => n + state.requirementsFor(slug).filter((r) => ["stale", "conflict", "missing"].includes(effectiveStatus(r, state.today))).length, 0);
+  const [workspace] = useWorkspace(role === "applicant");
+  const cards = workspace.status === "ready" ? workspace.data : [];
+  const attention = role === "admin" ? queueCount : cards.reduce((n, c) => n + attentionCount(c), 0);
+
+  const [catalogue] = useAllProgrammes();
+  const names = useMemo<Names>(() => {
+    const entries = catalogue.status === "ready" ? catalogue.data : [];
+    return {
+      programmes: new Map(entries.map((e) => [e.program.slug, e.program.name])),
+      universities: new Map(entries.map((e) => [e.university.id, e.university.name])),
+    };
+  }, [catalogue]);
+
+  // What the pilot dataset holds now, counted from the API's answer.
+  const counts = useMemo(() => {
+    const entries = catalogue.status === "ready" ? catalogue.data : [];
+    return {
+      programmes: entries.length,
+      universities: new Set(entries.map((e) => e.university.id)).size,
+      verified: entries.reduce((n, e) => n + e.verified, 0),
+      total: entries.reduce((n, e) => n + e.total, 0),
+    };
+  }, [catalogue]);
 
   const notices = useMemo(
-    () => (role === "applicant" ? buildNotices({ profile: state.profile, shortlist: state.shortlist, today: state.today, done: state.done, requests: state.requests, settings: state.settings, requirementsFor: state.requirementsFor }, t) : []),
+    () => (role === "applicant" ? buildNotices({ profile: state.profile, cards, today: state.today, settings: state.settings }, t) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [role, state.profile, state.shortlist, state.today, state.done, state.requests, state.settings, state.overrides, t],
+    [role, state.profile, workspace, state.today, state.settings, t],
   );
   const groups = navFor(area, role, queueCount, m);
   // The drawer leaves the way it came (slides back to the left) before it is removed.
@@ -392,10 +414,14 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
 
       <div className="min-w-0 flex-1 p-0 md:p-3 md:pl-0">
         <div className="min-h-screen rounded-none bg-sheet md:min-h-[calc(100vh-1.5rem)] md:rounded-[28px] md:border md:border-line/70 md:shadow-[var(--shadow)]">
-          <Topbar role={role} email={state.account?.email ?? null} onMenu={() => setOpen(true)} attention={attention} notices={notices} />
+          <Topbar role={role} email={state.account?.email ?? null} onMenu={() => setOpen(true)} attention={attention} notices={notices} names={names} />
           <main id="content" tabIndex={-1} className="px-5 pb-8 pt-3 outline-none md:px-8">{children}</main>
           <footer className="border-t border-line px-5 py-4 text-xs text-muted md:px-8">
-            {m.shell.footer}
+            <p>{m.shell.footer}</p>
+            <p className="mt-2" data-provenance>
+              {m.shell.provenance}
+              {catalogue.status === "ready" && catalogue.data.length > 0 ? ` ${t.f(m.shell.provenanceCounts, counts)}` : ""}
+            </p>
           </footer>
         </div>
       </div>

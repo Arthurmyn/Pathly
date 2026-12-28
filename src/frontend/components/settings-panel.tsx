@@ -2,26 +2,20 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { programs } from "@/lib/catalogue";
+import { useAllProgrammes } from "@/lib/use-catalogue";
 import { useI18n } from "@/lib/i18n/store";
 import { useSettingsQuery } from "@/lib/search-store";
 import type { DegreeLevel } from "@/lib/types";
 import { useAppState } from "./app-state";
 import { ReminderSettingsSection } from "./reminder-settings";
-import { DemoControls } from "./demo-controls";
 import { Section, SelectField, TextField, Toggle, inputClass } from "./form-controls";
 import { LanguageSwitcher } from "./language-switcher";
 import { Button, PageHeader } from "./ui";
 
-const FIELDS = Array.from(new Set(programs.map((p) => p.field))).sort();
-const LANGS = Array.from(new Set(programs.map((p) => p.language)));
 const LEVELS: DegreeLevel[] = ["bachelor", "master", "phd"];
 
-/** Demo tools only appear outside production. Set NEXT_PUBLIC_DEMO_MODE=false to hide them. */
-const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
-
-type SectionId = "account" | "language" | "notifications" | "study" | "privacy" | "developer";
-const NAV: SectionId[] = ["account", "language", "notifications", "study", "privacy", ...(DEMO_MODE ? ["developer" as const] : [])];
+type SectionId = "account" | "language" | "notifications" | "study" | "privacy";
+const NAV: SectionId[] = ["account", "language", "notifications", "study", "privacy"];
 
 const KEYWORDS: Record<SectionId, string[]> = {
   account: ["account", "name", "email", "profile"],
@@ -29,7 +23,6 @@ const KEYWORDS: Record<SectionId, string[]> = {
   notifications: ["notification", "notifications", "reminder", "reminders", "deadline", "email", "roadmap", "requirement", "days", "bell"],
   study: ["study", "study preferences", "preferences", "degree", "field", "language", "highlight"],
   privacy: ["privacy", "data", "export", "delete", "account", "download"],
-  developer: ["developer", "demo", "date", "reset", "test data"],
 };
 
 /** Chips for picking several values from a short list. */
@@ -62,13 +55,17 @@ function Anchor({ id, show = true, children }: { id: string; show?: boolean; chi
 }
 
 export function SettingsPanel() {
-  const { settings, updateSettings, resetDemo, ready, role, profile, account, signOut } = useAppState();
+  const { settings, updateSettings, clearBrowser, ready, role, profile, account, signOut } = useAppState();
   const router = useRouter();
   const [confirm, setConfirm] = useState(false);
   const [typed, setTyped] = useState("");
   const [exported, setExported] = useState(false);
   const { m, f } = useI18n();
   const t = m.settings;
+  const [catalogue] = useAllProgrammes();
+  const entries = catalogue.status === "ready" ? catalogue.data : [];
+  const FIELDS = Array.from(new Set(entries.map((e) => e.program.field))).sort();
+  const LANGS = Array.from(new Set(entries.map((e) => e.program.language)));
   const query = useSettingsQuery().trim().toLowerCase();
   // The English keywords always match; the section name matches in the chosen language too.
   const visible = (id: SectionId) => !query || KEYWORDS[id].some((k) => k.includes(query)) || t.nav[id].toLowerCase().includes(query);
@@ -76,7 +73,7 @@ export function SettingsPanel() {
   const st = settings.study;
 
   function exportData() {
-    const data = { exportedFrom: "Pathly demo", account: settings.account, profile, settings };
+    const data = { exportedFrom: "Pathly", account: settings.account, profile, settings };
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
@@ -171,7 +168,7 @@ export function SettingsPanel() {
                         <input value={typed} onChange={(e) => setTyped(e.target.value)} className={inputClass} autoComplete="off" />
                       </label>
                       <div className="mt-3 flex gap-2">
-                        <Button disabled={typed !== "DELETE"} onClick={() => { resetDemo(); signOut(); router.push("/"); }}>{t.yesDelete}</Button>
+                        <Button disabled={typed !== "DELETE"} onClick={() => { clearBrowser(); signOut(); router.push("/"); }}>{t.yesDelete}</Button>
                         <Button variant="ghost" onClick={() => { setConfirm(false); setTyped(""); }}>{m.common.cancel}</Button>
                       </div>
                     </div>
@@ -180,12 +177,6 @@ export function SettingsPanel() {
               </div>
             </Section>
           </Anchor>
-
-          {DEMO_MODE ? (
-            <Anchor id="developer" show={visible("developer")}>
-              <DemoControls />
-            </Anchor>
-          ) : null}
         </div>
       </div>
     </div>

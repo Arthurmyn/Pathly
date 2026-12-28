@@ -2,16 +2,32 @@
 
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n/store";
-import { getInstitution, hostOf, institutions, programsOf } from "@/lib/institutions";
-import { specialities } from "@/lib/specialities";
+import type { CatalogueEntry } from "@/lib/catalogue-api";
+import { hostOf, institutionsOf, programsOf, type Institution } from "@/lib/institutions";
+import { useAllProgrammes } from "@/lib/use-catalogue";
 import { InstitutionTile } from "./institutions-browser";
-import { EmptyState, LinkButton, Tag } from "./ui";
+import { Button, EmptyState, LinkButton, Tag } from "./ui";
 
+/** One university and its programmes, from the API; it says so when the API has no such university. */
 export function InstitutionView({ id }: { id: string }) {
+  const [loaded, reload] = useAllProgrammes();
+  const { m } = useI18n();
+  if (loaded.status === "loading") return <div><h1 className="sr-only">{m.nav.institutions}</h1><p className="text-sm text-muted" role="status" aria-busy="true">{m.pages.programmes.loading}</p></div>;
+  if (loaded.status === "error") {
+    return <EmptyState level={1} title={m.catalogue.loadError} action={<Button variant="secondary" onClick={reload}>{m.common.tryAgain}</Button>}>{loaded.error.message}</EmptyState>;
+  }
+  const institutions = institutionsOf(loaded.data);
+  if (!institutions.some((x) => x.id === id)) {
+    return <EmptyState level={1} title={m.institutions.noProgrammes} action={<LinkButton href="/institutions" variant="secondary">{m.institutions.back}</LinkButton>}>{m.institutions.noProgrammesText}</EmptyState>;
+  }
+  return <InstitutionDetail id={id} institutions={institutions} entries={loaded.data} />;
+}
+
+function InstitutionDetail({ id, institutions, entries }: { id: string; institutions: Institution[]; entries: CatalogueEntry[] }) {
   const { m, f } = useI18n();
   const n = m.institutions;
-  const i = getInstitution(id)!;
-  const programs = programsOf(id);
+  const i = institutions.find((x) => x.id === id)!;
+  const programs = programsOf(entries, id);
   const same = institutions.filter((x) => x.country === i.country && x.id !== i.id);
   return (
     <div className="max-w-4xl">
@@ -19,11 +35,7 @@ export function InstitutionView({ id }: { id: string }) {
         <InstitutionTile name={i.name} size={72} />
         <div className="min-w-0">
           <h1 className="text-[28px] font-medium leading-tight tracking-tight">{i.name}</h1>
-          {i.nameRu ? <p className="text-muted">{i.nameRu}</p> : null}
           <p className="mt-1 text-sm text-muted">{i.city ? `${i.city}, ` : ""}{i.country}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {i.listNo ? <Tag>{f(n.listNo, { n: i.listNo })}</Tag> : null}<Tag>{n.pilot}</Tag>
-          </div>
         </div>
       </div>
 
@@ -39,20 +51,9 @@ export function InstitutionView({ id }: { id: string }) {
         </dl>
         <p className="mt-4 text-sm leading-relaxed">
           {i.city ? f(n.isInCity, { name: i.name, city: i.city, country: i.country }) : f(n.isIn, { name: i.name, country: i.country })}
-          {i.listNo ? ` ${f(n.listed, { n: i.listNo, total: same.length + 1, country: i.country })}` : ""}
         </p>
         <p className="mt-2 text-xs text-muted">{n.onlySources}</p>
       </section>
-
-      {i.listNo ? (
-        <section className="mt-6 rounded-[20px] border border-line bg-surface p-5 shadow-[var(--shadow)]" aria-labelledby="spec">
-          <h2 id="spec" className="font-semibold">{n.studyTitle}</h2>
-          <p className="mt-1 text-sm text-muted">
-            {f(n.studyText, { n: specialities.length, examples: specialities.slice(0, 3).map((s) => `“${s.nameRu}”`).join(", "), site: hostOf(i.websiteUrl) ?? n.itsSite })}
-          </p>
-          <div className="mt-3"><LinkButton href="/programs?tab=specialities" variant="secondary">{n.seeSpecialities}</LinkButton></div>
-        </section>
-      ) : null}
 
       <section className="mt-6" aria-labelledby="progs">
         <h2 id="progs" className="mb-3 text-lg font-semibold">{n.inPathly}</h2>

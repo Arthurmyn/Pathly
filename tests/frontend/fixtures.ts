@@ -226,6 +226,9 @@ export const requirements: Requirement[] = [
   verified("phd-edu-docs", "lakeside-phd-education", "documents_ready", "Research statement and references", "ready", LK),
 ];
 
+/** The date the invented test records were written for. */
+export const DEMO_TODAY = "2026-10-19";
+
 export const getProgram = (slug: string) => programs.find((p) => p.slug === slug);
 export const getUniversity = (id: string) => universities.find((u) => u.id === id);
 export const getRequirements = (slug: string) => requirements.filter((r) => r.programSlug === slug);

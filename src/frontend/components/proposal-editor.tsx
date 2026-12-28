@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { allCountries } from "@/lib/countries";
+import { countriesOf } from "@/lib/countries";
+import { useAllProgrammes } from "@/lib/use-catalogue";
 import { intakeOptions } from "@/lib/intake";
 import { useI18n } from "@/lib/i18n/store";
 import { valueText } from "@/lib/onboarding";
@@ -9,7 +10,6 @@ import type { ApiProfile } from "@/lib/profile-api";
 import { GPA_SCALES } from "@/lib/profile-fields";
 import { MultiSelect, NumberField, Pills, SelectField, TextField } from "./form-controls";
 
-const COUNTRIES = allCountries();
 const DEGREES = ["high_school", "bachelor", "master"] as const;
 const TARGETS = ["bachelor", "master", "phd"] as const;
 const WORK = ["same", "related", "other"] as const;
@@ -21,6 +21,8 @@ const TEST_RANGE: { [t in Test]: { max: number; step: number } } = { ielts: { ma
  * correct before confirming (S1). Required fields that are still empty say so.
  */
 export function ProposalEditor({ value, missing, today, onChange }: { value: ApiProfile; missing: string[]; today: string; onChange: (patch: Partial<ApiProfile>) => void }) {
+  const [catalogue] = useAllProgrammes();
+  const countries = catalogue.status === "ready" ? countriesOf(catalogue.data) : [];
   const t = useI18n();
   const { m } = t;
   const pm = m.profile;
@@ -60,7 +62,7 @@ export function ProposalEditor({ value, missing, today, onChange }: { value: Api
         <TextField label={pm.fields.field} value={value.field ?? null} placeholder={pm.fieldHint} help={help("field")} onChange={(v) => onChange({ field: v })} />
         <div className="text-sm font-medium">
           <span>{pm.fields.target_countries}</span>
-          <MultiSelect label={pm.fields.target_countries} placeholder={pm.chooseCountries} value={value.target_countries ?? []} options={COUNTRIES} onChange={(v) => onChange({ target_countries: v })} />
+          <MultiSelect label={pm.fields.target_countries} placeholder={pm.chooseCountries} value={value.target_countries ?? []} options={countries} onChange={(v) => onChange({ target_countries: v })} />
           {missing.includes("target_countries") ? <span className="mt-1 block text-xs font-normal text-muted">{NEEDED}</span> : null}
         </div>
         <div className="grid grid-cols-2 gap-3">

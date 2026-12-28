@@ -3,7 +3,7 @@
 import { useI18n } from "@/lib/i18n/store";
 import type { DataStatus, Outcome } from "@/lib/types";
 import { OutcomeBadge, StatusBadge } from "./badges";
-import { Card, LinkButton } from "./ui";
+import { LinkButton } from "./ui";
 
 const STATUSES: DataStatus[] = ["verified", "unverified", "stale", "missing", "conflict"];
 
@@ -63,11 +63,6 @@ export function HowItWorksPage() {
         <p className="text-muted">
           {t.staleText}
         </p>
-        <Card>
-          <p className="text-sm">
-            {t.staleTry}
-          </p>
-        </Card>
       </section>
 
       <section aria-labelledby="outcomes" className="space-y-4">

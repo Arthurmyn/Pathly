@@ -36,7 +36,7 @@ export function MessageList({ messages, typing, label, empty }: { messages: Chat
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages.length, typing]);
   return (
-    <div ref={box} className="min-h-0 flex-1 overflow-y-auto pr-1">
+    <div ref={box} tabIndex={0} role="region" aria-label={label} className="min-h-0 flex-1 overflow-y-auto pr-1">
       {messages.length === 0 && empty ? (
         empty
       ) : (

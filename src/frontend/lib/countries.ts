@@ -1,4 +1,6 @@
-import { institutionCountries } from "./institutions";
+import type { CatalogueEntry } from "./catalogue-api";
 
-/** Countries the applicant can choose from, sorted by name. */
-export const allCountries = institutionCountries;
+/** Countries of the universities the API lists, sorted by name: the only countries a programme can be in. */
+export function countriesOf(entries: CatalogueEntry[]): string[] {
+  return Array.from(new Set(entries.map((e) => e.university.country))).sort((a, b) => a.localeCompare(b));
+}

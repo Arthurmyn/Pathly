@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { api } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/store";
-import { allCountries } from "@/lib/countries";
-import { specialities } from "@/lib/specialities";
+import { countriesOf } from "@/lib/countries";
+import { useAllProgrammes } from "@/lib/use-catalogue";
 import { EXAMS, effectiveTarget, examsFor, type ExamMeta } from "@/lib/exams";
 import { intakeOptions } from "@/lib/intake";
 import { fromApiProfile, toApiProfile } from "@/lib/profile-api";
@@ -18,9 +18,7 @@ import { Combobox, CompleteBadge, Field, MultiSelect, NumberField, Pills, Select
 import { ProgressRing } from "./rail";
 import { Button, Card, CardLabel, LinkButton, PageHeader } from "./ui";
 
-const COUNTRIES = allCountries();
 const OTHER = "__other";
-const SPECIALITY_OPTIONS = specialities.map((s) => ({ value: s.nameRu, label: `${s.code} ${s.nameRu}`, hint: s.examples.join(", ") }));
 const SECTION_NAMES: (keyof IeltsSections)[] = ["listening", "reading", "writing", "speaking"];
 
 const DEGREES = ["high_school", "bachelor", "master"] as const;
@@ -78,6 +76,8 @@ export function ProfileForm() {
 }
 
 function ProfileEditor({ saved }: { saved: Profile }) {
+  const [catalogue] = useAllProgrammes();
+  const countries = catalogue.status === "ready" ? countriesOf(catalogue.data) : [];
   const { setServerProfile, today } = useAppState();
   const tr = useI18n();
   const { m } = tr;
@@ -226,18 +226,18 @@ function ProfileEditor({ saved }: { saved: Profile }) {
               {isSchool ? null : <TextField label={pm.programme} value={draft.programme} placeholder={pm.programmeHint} onChange={(v) => set({ programme: v })} />}
               <NumberField label={isSchool ? pm.schoolGpa : pm.fields.gpa} value={draft.gpa} min={0} max={draft.gpaScale} step={draft.gpaScale <= 5 ? 0.01 : 0.1} help={pm.gpaHelp} onCommit={(v) => set({ gpa: v })} />
               <SelectField label={pm.gpaScale} value={String(draft.gpaScale)} placeholder={pm.chooseScale} options={GPA_SCALES.map((s) => ({ value: String(s), label: tr.f(pm.outOf, { n: s }) }))} help={pm.scaleHelp} onChange={changeScale} />
-              {isSchool ? null : <Combobox label={pm.speciality} value={draft.field} options={SPECIALITY_OPTIONS} placeholder={pm.chooseOrType} help={pm.specialityHelp} onChange={(v) => set({ field: v })} />}
+              {isSchool ? null : <TextField label={pm.speciality} value={draft.field} help={pm.specialityHelp} onChange={(v) => set({ field: v })} />}
             </div>
           </Section>
 
           <Section title={pm.groups.target} badge={<CompleteBadge {...stat.goals} />}>
             <div className="grid gap-4 sm:grid-cols-2">
               <SelectField label={pm.fields.target_level} value={draft.targetLevel} options={(draft.currentDegree ? TARGETS_BY_DEGREE[draft.currentDegree] : ALL_TARGETS).map((l) => ({ value: l, label: m.level[l] }))} onChange={changeTarget} />
-              <Combobox label={pm.fields.field} value={draft.targetField} options={SPECIALITY_OPTIONS} placeholder={pm.chooseOrType} help={pm.fieldHelp} onChange={(v) => set({ targetField: v })} />
+              <Combobox label={pm.fields.field} value={draft.targetField} options={[]} placeholder={pm.chooseOrType} help={pm.fieldHelp} onChange={(v) => set({ targetField: v })} />
               <SelectField label={pm.fields.intake} value={draft.intake} placeholder={pm.chooseIntake} options={intakes.map((i) => ({ value: i, label: i }))} help={pm.intakeHelp} onChange={(v) => set({ intake: v })} />
               <div className="text-sm font-medium">
                 <span>{pm.fields.target_countries}</span>
-                <MultiSelect label={pm.fields.target_countries} placeholder={pm.anyCountry} value={draft.targetCountries} options={COUNTRIES} onChange={(v) => set({ targetCountries: v })} />
+                <MultiSelect label={pm.fields.target_countries} placeholder={pm.anyCountry} value={draft.targetCountries} options={countries} onChange={(v) => set({ targetCountries: v })} />
               </div>
             </div>
           </Section>
