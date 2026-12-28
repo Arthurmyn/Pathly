@@ -59,15 +59,18 @@ export interface I18n {
   date: (iso: string | null | undefined) => string;
 }
 
+const BUILT: Partial<Record<Locale, I18n>> = {};
+
+/** One object per language, so it is stable between renders and safe in hook dependencies. */
 export function i18nFor(locale: Locale): I18n {
   const m = MESSAGES[locale];
-  return {
+  return (BUILT[locale] ??= {
     locale,
     m,
     f: format,
     p: (n, forms) => plural(locale, n, forms),
     date: (iso) => (iso ? localDate(iso.slice(0, 10), locale) : m.common.noDate),
-  };
+  });
 }
 
 /** The texts of the chosen language and its formatters. */
