@@ -16,6 +16,7 @@ from app.routers import (
     onboarding,
     profile,
     programmes,
+    reminder_settings,
     roadmap,
 )
 from app.routers.auth import ROLES, require_roles
@@ -78,6 +79,7 @@ ROUTERS = [
     profile.router,
     applications.router,
     roadmap.router,
+    reminder_settings.router,
     onboarding.router,
     advisor.router,
 ]
@@ -124,6 +126,9 @@ def test_the_routes_this_task_protects_are_covered():
         # DIP-36: the applicant's own profile.
         ("GET", "/profile"),
         ("PUT", "/profile"),
+        # DIP-65: the applicant's own reminder settings.
+        ("GET", "/reminder-settings"),
+        ("PUT", "/reminder-settings"),
         # DIP-39: the applicant's own application.
         ("GET", "/applications/{application_id}/eligibility"),
         # DIP-41: the roadmap of the applicant's own application and its tasks.

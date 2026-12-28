@@ -56,6 +56,8 @@ export function FIXTURES(ready) {
       summary: { total: 1, met: 0, not_met: 0, pending: 0, unknown: 1, all_met: false, gaps: [] },
       results: [{ requirement_id: 12, kind: "language_min", label: "IELTS minimum", pathway: "Standard", outcome: "unknown", rule: "IELTS at least 6.5", applicant_value: "not in your profile", profile_has_value: false, explanation: "No IELTS in the profile", source, verification: { status: "missing", verified_at: null, valid_until: null, text: "No value stored" }, gap_reason: "record_missing" }],
     },
+    "/applications/7/checklist": { application_id: 7, programme_id: 1, total: 2, done: 1, items: [{ key: "req-11", kind: "requirement", label: "Minimum GPA", detail: "GPA at least 3.0", to_verify: false, done: true, requirement_id: 11 }, { key: "doc-cv", kind: "document", label: "CV", detail: "Always asked for", to_verify: false, done: false }] },
+    "/reminder-settings": { email_enabled: true, offsets_days: [7, 3, 1], saved: ready },
     "/profile": ready ? { updated_at: "2026-12-01T00:00:00Z", degree: "bachelor", gpa: { value: 3.4, scale: 4 }, target_countries: ["UK"], language_tests: [] } : { updated_at: null },
     "/onboarding/draft": ready ? { status: "open", messages: [], proposal: null } : { status: "none", messages: [], proposal: null },
     "/advisor/conversations": [],

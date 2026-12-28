@@ -2514,6 +2514,72 @@
         "title": "RejectedValue",
         "type": "object"
       },
+      "ReminderSettingsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "email_enabled": {
+            "description": "Send e-mail reminders at all",
+            "title": "Email Enabled",
+            "type": "boolean"
+          },
+          "offsets_days": {
+            "description": "Days before a verified date to remind on; at least one, 0 to 365",
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Offsets Days",
+            "type": "array"
+          }
+        },
+        "required": [
+          "email_enabled",
+          "offsets_days"
+        ],
+        "title": "ReminderSettingsIn",
+        "type": "object"
+      },
+      "ReminderSettingsOut": {
+        "properties": {
+          "email_enabled": {
+            "title": "Email Enabled",
+            "type": "boolean"
+          },
+          "offsets_days": {
+            "description": "Largest first",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Offsets Days",
+            "type": "array"
+          },
+          "saved": {
+            "description": "False while the applicant has not saved settings: defaults",
+            "title": "Saved",
+            "type": "boolean"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "email_enabled",
+          "offsets_days",
+          "saved"
+        ],
+        "title": "ReminderSettingsOut",
+        "type": "object"
+      },
       "RequirementFields": {
         "additionalProperties": false,
         "description": "The content of a requirement. Its status is not a field: see CatalogueRecords.",
@@ -6986,6 +7052,78 @@
         "summary": "One programme with its requirements and deadlines",
         "tags": [
           "programmes"
+        ]
+      }
+    },
+    "/reminder-settings": {
+      "get": {
+        "description": "The saved settings, or the defaults (`saved` false): on, with the job's intervals.",
+        "operationId": "get_settings_reminder_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The applicant's reminder settings",
+        "tags": [
+          "reminder-settings"
+        ]
+      },
+      "put": {
+        "description": "Replaces the settings. Intervals are de-duplicated and sorted, largest first.",
+        "operationId": "put_settings_reminder_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReminderSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save the reminder settings",
+        "tags": [
+          "reminder-settings"
         ]
       }
     },

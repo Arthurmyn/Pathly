@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { programs } from "@/lib/catalogue";
 import { useSettingsQuery } from "@/lib/search-store";
-import { REMINDER_DAY_OPTIONS } from "@/lib/settings";
 import type { DegreeLevel } from "@/lib/types";
 import { useAppState } from "./app-state";
+import { ReminderSettingsSection } from "./reminder-settings";
 import { DemoControls } from "./demo-controls";
 import { Section, SelectField, TextField, Toggle, inputClass } from "./form-controls";
 import { Button, PageHeader } from "./ui";
@@ -115,17 +115,7 @@ export function SettingsPanel() {
 
           <Anchor id="notifications" show={visible("notifications")}>
             <Section title="Notifications">
-              <Toggle label="Email reminders before a deadline" description="Your choice is saved. Emails are not sent in the demo because no email service is connected." checked={n.emailReminders} onChange={(v) => updateSettings("notifications", { emailReminders: v })} />
-              {n.emailReminders ? (
-                <div className="mb-3 rounded-2xl bg-surface-2 p-4">
-                  <MultiChips
-                    label="Remind me this many days before the deadline"
-                    options={REMINDER_DAY_OPTIONS.map((d) => ({ value: String(d), label: d === 1 ? "1 day" : `${d} days` }))}
-                    value={n.reminderDays.map(String)}
-                    onChange={(v) => updateSettings("notifications", { reminderDays: v.map(Number).sort((a, b) => b - a) })}
-                  />
-                </div>
-              ) : null}
+              <ReminderSettingsSection />
               <div className="divide-y divide-line border-t border-line">
                 <Toggle label="Notifications in the app" description="Shows the bell with reminders, requirement changes and tasks due soon. The same days apply to deadline notices." checked={n.inApp} onChange={(v) => updateSettings("notifications", { inApp: v })} />
                 <Toggle label="Requirement updates" description="When a requirement of a programme you applied to changes or becomes outdated." checked={n.requirementUpdates} onChange={(v) => updateSettings("notifications", { requirementUpdates: v })} />

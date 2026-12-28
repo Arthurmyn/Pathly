@@ -5,6 +5,7 @@ import { formatDate } from "@/lib/dates";
 import { getProgram, getUniversity, LEVEL_LABEL } from "@/lib/catalogue";
 import { effectiveStatus } from "@/lib/status";
 import { useAppState } from "./app-state";
+import { ApplicationChecklist, ApplicationTracker } from "./application-checklist";
 import { DeadlineLine } from "./deadline-line";
 import { EligibilityReport } from "./eligibility-report";
 import { IconChat } from "./icons";
@@ -15,7 +16,7 @@ import { relatedFor, sourcesFor } from "./rail-data";
 import { Callout, Card, LinkButton, Tag } from "./ui";
 import { StatusBadge } from "./badges";
 
-type Tab = "eligibility" | "deadline";
+type Tab = "eligibility" | "checklist" | "deadline";
 
 export function ApplicationView({ slug }: { slug: string }) {
   const state = useAppState();
@@ -28,6 +29,7 @@ export function ApplicationView({ slug }: { slug: string }) {
 
   const tabs: { id: Tab; label: string; count?: number }[] = [
     { id: "eligibility", label: "Eligibility" },
+    { id: "checklist", label: "Checklist" },
     { id: "deadline", label: "Deadline" },
   ];
 
@@ -67,6 +69,12 @@ export function ApplicationView({ slug }: { slug: string }) {
                 </div>
               ) : null}
 
+              {tab === "checklist" ? (
+                <div role="tabpanel" id="panel-checklist" aria-labelledby="tab-checklist">
+                  <ApplicationChecklist slug={slug} />
+                </div>
+              ) : null}
+
               {tab === "deadline" ? (
                 <div role="tabpanel" id="panel-deadline" aria-labelledby="tab-deadline" className="space-y-4">
                   <Card><DeadlineLine deadline={program.deadline} today={today} /></Card>
@@ -78,6 +86,7 @@ export function ApplicationView({ slug }: { slug: string }) {
       </div>
 
       <aside className="space-y-4" aria-label="Summary">
+        <RailCard label="Application status"><ApplicationTracker slug={slug} /></RailCard>
         <RailCard label="Your progress">
           {state.enrolled.includes(slug) ? (
             <p className="text-sm">You reported that you are enrolled in this programme.</p>
