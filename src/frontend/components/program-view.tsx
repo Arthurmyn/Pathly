@@ -7,6 +7,8 @@ import { useMemo, useState } from "react";
 import { evaluateProgram, summarize } from "@/lib/eligibility";
 import type { CatalogueProgramme } from "@/lib/catalogue-api";
 import { useProgramme } from "@/lib/use-catalogue";
+import { addToShortlist, removeApplication } from "@/lib/tracker-api";
+import { messageOf, useApplications } from "@/lib/use-applications";
 import { effectiveStatus } from "@/lib/status";
 import type { Requirement } from "@/lib/types";
 import { useAppState } from "./app-state";
@@ -71,18 +73,36 @@ function ProgramDetail({ entry }: { entry: CatalogueProgramme }) {
   }, [reqs]);
 
   const lastChecked = reqs.map((r) => r.verifiedAt).filter(Boolean).sort().pop() ?? null;
-  const inShortlist = state.shortlist.includes(slug);
+  // The shortlist is the applicant's applications on the server (DIP-65)
+  const tracker = useApplications();
+  const mine = tracker.state.status === "ready" ? tracker.state.items.find((a) => a.programme.slug === slug) : undefined;
+  const inShortlist = mine !== undefined;
+  const [shortlistProblem, setShortlistProblem] = useState<string | null>(null);
 
-  function startRoadmap() {
-    if (!inShortlist) state.toggleShortlist(slug);
-    router.push("/app/roadmap");
+  async function toggleShortlist(): Promise<boolean> {
+    if (!tracker.token) return false;
+    setShortlistProblem(null);
+    try {
+      if (mine) await removeApplication(mine.id, tracker.token);
+      else await addToShortlist(entry.apiId, tracker.token);
+      tracker.reload();
+      return true;
+    } catch (e) {
+      setShortlistProblem(messageOf(e, "The shortlist could not be changed."));
+      return false;
+    }
+  }
+
+  async function startRoadmap() {
+    if (inShortlist || (await toggleShortlist())) router.push("/app/roadmap");
   }
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
       <div className="min-w-0">
         <TitleRow title={program.name}>
-          {role === "applicant" ? <BookmarkButton saved={inShortlist} onToggle={() => state.toggleShortlist(slug)} /> : null}
+          {role === "applicant" ? <BookmarkButton saved={inShortlist} onToggle={toggleShortlist} /> : null}
+          {shortlistProblem ? <p role="alert" className="text-sm text-danger">{shortlistProblem}</p> : null}
         </TitleRow>
         <div className="mb-4 flex flex-wrap gap-2">
           <Tag>{m.level[program.level]}</Tag>

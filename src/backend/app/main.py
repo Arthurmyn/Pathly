@@ -21,6 +21,7 @@ from app.routers import (
     catalogue,
     onboarding,
     profile,
+    reminder_settings,
     programmes,
     roadmap,
 )
@@ -61,6 +62,7 @@ app.include_router(programmes.router)
 app.include_router(profile.router)
 app.include_router(applications.router)
 app.include_router(roadmap.router)
+app.include_router(reminder_settings.router)
 app.include_router(onboarding.router)
 app.include_router(advisor.router)
 

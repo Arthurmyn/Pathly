@@ -11,6 +11,7 @@ TABLES = {
     "deadlines",
     "users",
     "applicant_profiles",
+    "reminder_settings",
     "applications",
     "application_checklist_ticks",
     "onboarding_drafts",

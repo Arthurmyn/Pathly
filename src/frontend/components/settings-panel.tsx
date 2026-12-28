@@ -5,9 +5,9 @@ import { useState, type ReactNode } from "react";
 import { programs } from "@/lib/catalogue";
 import { useI18n } from "@/lib/i18n/store";
 import { useSettingsQuery } from "@/lib/search-store";
-import { REMINDER_DAY_OPTIONS } from "@/lib/settings";
 import type { DegreeLevel } from "@/lib/types";
 import { useAppState } from "./app-state";
+import { ReminderSettingsSection } from "./reminder-settings";
 import { DemoControls } from "./demo-controls";
 import { Section, SelectField, TextField, Toggle, inputClass } from "./form-controls";
 import { LanguageSwitcher } from "./language-switcher";
@@ -67,7 +67,7 @@ export function SettingsPanel() {
   const [confirm, setConfirm] = useState(false);
   const [typed, setTyped] = useState("");
   const [exported, setExported] = useState(false);
-  const { m, f, p } = useI18n();
+  const { m, f } = useI18n();
   const t = m.settings;
   const query = useSettingsQuery().trim().toLowerCase();
   // The English keywords always match; the section name matches in the chosen language too.
@@ -118,17 +118,7 @@ export function SettingsPanel() {
 
           <Anchor id="notifications" show={visible("notifications")}>
             <Section title={t.nav.notifications}>
-              <Toggle label={t.emailReminders} description={t.emailRemindersText} checked={n.emailReminders} onChange={(v) => updateSettings("notifications", { emailReminders: v })} />
-              {n.emailReminders ? (
-                <div className="mb-3 rounded-2xl bg-surface-2 p-4">
-                  <MultiChips
-                    label={t.remindDays}
-                    options={REMINDER_DAY_OPTIONS.map((d) => ({ value: String(d), label: p(d, t.days) }))}
-                    value={n.reminderDays.map(String)}
-                    onChange={(v) => updateSettings("notifications", { reminderDays: v.map(Number).sort((a, b) => b - a) })}
-                  />
-                </div>
-              ) : null}
+              <ReminderSettingsSection />
               <div className="divide-y divide-line border-t border-line">
                 <Toggle label={t.inApp} description={t.inAppText} checked={n.inApp} onChange={(v) => updateSettings("notifications", { inApp: v })} />
                 <Toggle label={t.updates} description={t.updatesText} checked={n.requirementUpdates} onChange={(v) => updateSettings("notifications", { requirementUpdates: v })} />
