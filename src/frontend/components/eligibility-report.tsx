@@ -7,7 +7,8 @@ import { formatDate } from "@/lib/dates";
 import { fetchReport, findApplicationId, shortlist, summarySentence, type ReportView, type ResultRow } from "@/lib/eligibility-api";
 import { STATUS_HELP } from "@/lib/status";
 import type { Outcome } from "@/lib/types";
-import { OUTCOME_LABEL, OutcomeBadge, StatusBadge } from "./badges";
+import { useI18n } from "@/lib/i18n/store";
+import { OutcomeBadge, StatusBadge } from "./badges";
 import { IconChevron, IconLink } from "./icons";
 import { Button, Callout, EmptyState, LinkButton } from "./ui";
 
@@ -74,17 +75,18 @@ export function EligibilityReport({ slug }: { slug: string }) {
 /** Counts, the explanation of the counts and the rows. Separate from loading so it can be shown from data alone. */
 export function ReportBody({ view }: { view: ReportView }) {
   const { counts } = view;
+  const { m } = useI18n();
   return (
     <div className="space-y-4">
       <section aria-label="Summary" className="rounded-[20px] border border-line bg-surface p-4 shadow-[var(--shadow)]">
-        <div className="flex h-2.5 w-full overflow-hidden rounded-full border border-line bg-surface-2" role="img" aria-label={ORDER.map((o) => `${counts[o]} ${OUTCOME_LABEL[o]}`).join(", ")}>
+        <div className="flex h-2.5 w-full overflow-hidden rounded-full border border-line bg-surface-2" role="img" aria-label={ORDER.map((o) => `${counts[o]} ${m.outcome.label[o]}`).join(", ")}>
           {ORDER.map((o) => (counts[o] > 0 ? <span key={o} className={`bar-${o}`} style={{ width: `${(counts[o] / Math.max(counts.total, 1)) * 100}%` }} /> : null))}
         </div>
         <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
           {ORDER.map((o) => (
             <div key={o} className="flex items-baseline gap-1.5" data-count={o}>
               <dd className="text-xl font-semibold tabular-nums">{counts[o]}</dd>
-              <dt className="text-muted">{OUTCOME_LABEL[o]}</dt>
+              <dt className="text-muted">{m.outcome.label[o]}</dt>
             </div>
           ))}
         </dl>
