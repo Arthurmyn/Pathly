@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { changeStatus, STATUS_ACTION, STATUS_LABEL, type Application, type ApplicationStatus } from "@/lib/tracker-api";
+import { useI18n } from "@/lib/i18n/store";
+import { changeStatus, type Application, type ApplicationStatus } from "@/lib/tracker-api";
 import { messageOf } from "@/lib/use-applications";
 import { Button } from "./ui";
 
@@ -9,6 +10,8 @@ import { Button } from "./ui";
 export function StatusControl({ app, token, onChanged }: { app: Application; token: string; onChanged: (a: Application) => void }) {
   const [busy, setBusy] = useState<ApplicationStatus | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const { m } = useI18n();
+  const t = m.tracker;
 
   async function go(status: ApplicationStatus) {
     setBusy(status);
@@ -16,7 +19,7 @@ export function StatusControl({ app, token, onChanged }: { app: Application; tok
     try {
       onChanged(await changeStatus(app.id, status, token));
     } catch (e) {
-      setProblem(messageOf(e, "The status could not be saved."));
+      setProblem(messageOf(e, t.saveError));
     } finally {
       setBusy(null);
     }
@@ -25,13 +28,13 @@ export function StatusControl({ app, token, onChanged }: { app: Application; tok
   return (
     <div data-application={app.id} data-status={app.status}>
       <p className="text-sm">
-        Status: <strong data-testid="application-status">{STATUS_LABEL[app.status]}</strong>
+        {t.statusLabel}: <strong data-testid="application-status">{t.status[app.status]}</strong>
       </p>
       {app.next_statuses.length ? (
         <div className="mt-2 flex flex-wrap gap-2">
           {app.next_statuses.map((s) => (
             <Button key={s} variant={s === "withdrawn" ? "ghost" : "secondary"} disabled={busy !== null} onClick={() => go(s)}>
-              {busy === s ? "Saving…" : STATUS_ACTION[s]}
+              {busy === s ? m.common.saving : t.action[s]}
             </Button>
           ))}
         </div>
