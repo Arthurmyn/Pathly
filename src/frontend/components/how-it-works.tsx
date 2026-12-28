@@ -25,7 +25,7 @@ export function HowItWorksPage() {
       <section aria-labelledby="statuses" className="space-y-4">
         <h2 id="statuses" className="text-xl font-semibold">{t.statusesTitle}</h2>
         <p className="text-muted">{t.statusesLead}</p>
-        <div className="relative overflow-x-auto rounded-[20px] border border-line bg-surface shadow-[var(--shadow)]">
+        <div tabIndex={0} role="region" aria-label={t.tableRegion} className="relative overflow-x-auto rounded-[20px] border border-line bg-surface shadow-[var(--shadow)]">
           <table className="w-full min-w-[34rem] text-left text-sm">
             <thead className="border-b border-line text-muted">
               <tr>
