@@ -356,7 +356,7 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
   }, [open]);
   const inner = (
     <div className="flex min-h-screen bg-page">
-      <a href="#content" className="skip-link">Skip to main content</a>
+      <a href="#content" className="skip-link">{m.shell.skip}</a>
       <aside className={`sticky top-0 hidden h-screen shrink-0 flex-col overflow-y-auto py-6 transition-[width] duration-200 md:flex ${collapsed ? "w-[4.5rem] px-3" : "w-64 px-5"}`} aria-label={m.shell.sidebar}>
         <div className={`mb-9 flex ${collapsed ? "flex-col items-center gap-4" : "items-center justify-between px-2"}`}>
           <Logo href={area === "admin" ? "/admin" : role === "applicant" ? "/app" : "/"} compact={collapsed} />
