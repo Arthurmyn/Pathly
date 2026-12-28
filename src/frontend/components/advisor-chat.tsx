@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { advisorFailureText, answerParts, isDataGap, loadProgrammeIds, MAX_QUESTION, REFUSAL_TITLE, verificationTargets, type AdvisorReply, type AdvisorSource } from "@/lib/advisor";
+import { advisorFailureText, answerParts, isDataGap, loadProgrammeIds, MAX_QUESTION, verificationTargets, type AdvisorReply, type AdvisorSource } from "@/lib/advisor";
 import { api } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/store";
 import { programs } from "@/lib/catalogue";
-import { formatDate } from "@/lib/dates";
+import { useI18n } from "@/lib/i18n/store";
 import type { Source, SourceTier } from "@/lib/types";
 import { useAppState } from "./app-state";
 import { StatusBadge } from "./badges";
@@ -32,6 +32,8 @@ const chipSource = (s: Pick<AdvisorSource, "source_url" | "source_title" | "sour
  */
 export function AdvisorChat() {
   const { shortlist, requirementsFor, ready } = useAppState();
+  const t = useI18n();
+  const a = t.m.advisor;
   const token = useAuth().session?.token ?? null;
   const [slug, setSlug] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
@@ -58,9 +60,9 @@ export function AdvisorChat() {
   if (applications.length === 0) {
     return (
       <div>
-        <PageHeader title="Advisor" subtitle="Answers use verified records only and always show their source." />
-        <EmptyState title="Add a programme to your applications first" action={<LinkButton href="/programs">Browse programmes</LinkButton>}>
-          The advisor answers questions about the programmes you applied to, so it needs at least one.
+        <PageHeader title={a.title} subtitle={a.subtitle} />
+        <EmptyState title={a.noApplications} action={<LinkButton href="/programs">{a.browse}</LinkButton>}>
+          {a.noApplicationsText}
         </EmptyState>
       </div>
     );
@@ -69,7 +71,7 @@ export function AdvisorChat() {
   const program = applications.find((p) => p.slug === current)!;
   const messages = threads[current] ?? [];
   const programmeId = ids.status === "ready" ? ids.ids.get(current) : undefined;
-  const addMessage = (to: string, m: Omit<ChatMessage, "id">) => setThreads((t) => ({ ...t, [to]: [...(t[to] ?? []), { ...m, id: (t[to]?.length ?? 0) + 1 }] }));
+  const addMessage = (to: string, m: Omit<ChatMessage, "id">) => setThreads((all) => ({ ...all, [to]: [...(all[to] ?? []), { ...m, id: (all[to]?.length ?? 0) + 1 }] }));
 
   async function ask(text: string) {
     const to = current;
@@ -84,7 +86,7 @@ export function AdvisorChat() {
       setConversations((c) => ({ ...c, [to]: reply.conversation_id }));
       addMessage(to, toMessage(reply, to));
     } catch (error) {
-      addMessage(to, { from: "assistant", text: advisorFailureText(error), time: nowTime() });
+      addMessage(to, { from: "assistant", text: advisorFailureText(error, t), time: nowTime() });
     } finally {
       setAsking(false);
     }
@@ -100,26 +102,26 @@ export function AdvisorChat() {
 
   const unavailable =
     ids.status === "loading" ? (
-      <p className="text-sm text-muted" aria-live="polite">Connecting to the advisor…</p>
+      <p className="text-sm text-muted" aria-live="polite">{a.connecting}</p>
     ) : ids.status === "error" ? (
       <p className="flex flex-wrap items-center gap-2 text-sm">
-        Cannot reach Pathly, so the advisor cannot answer now.
-        <Button variant="secondary" onClick={() => { setIds({ status: "loading" }); setAttempt((a) => a + 1); }}>Try again</Button>
+        {a.offline}
+        <Button variant="secondary" onClick={() => { setIds({ status: "loading" }); setAttempt((n) => n + 1); }}>{t.m.common.tryAgain}</Button>
       </p>
     ) : programmeId === undefined ? (
-      <p className="text-sm">This programme is not in the advisor&apos;s catalogue yet. Read its requirements on the programme page or the official site.</p>
+      <p className="text-sm">{a.notInCatalogue}</p>
     ) : null;
 
   return (
     <div>
-      <PageHeader title="Advisor" subtitle="Answers use verified records only and always show their source. If there is no verified source, the advisor says so." />
+      <PageHeader title={a.title} subtitle={a.subtitleLong} />
       <div className="grid gap-5 lg:grid-cols-[1fr_20rem] lg:items-start">
         <Card className={CHAT_FRAME}>
           <div className="mb-4 flex flex-wrap items-center gap-3 text-sm font-medium">
-            <span>Context</span>
+            <span>{a.context}</span>
             <Select
               variant="pill"
-              label="Context programme"
+              label={a.contextProgramme}
               placeholder={null}
               value={current}
               options={applications.map((p) => ({ value: p.slug, label: p.name }))}
@@ -129,26 +131,27 @@ export function AdvisorChat() {
           <MessageList
             messages={messages}
             typing={asking}
-            label="Conversation"
-            empty={<p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm">Ask about a requirement of <strong>{program.name}</strong>. I answer from verified records and show where each answer comes from.</p>}
+            label={a.conversation}
+            empty={<p className="rounded-2xl bg-surface-2 px-4 py-3 text-sm">{t.f(a.empty, { programme: program.name })}</p>}
           />
           <div className="mt-4 space-y-3 border-t border-line pt-4">
             {unavailable ?? (
               <>
                 <QuickReplies options={SUGGESTED} onPick={ask} disabled={asking} />
-                <Composer label="Question" placeholder="Ask about a requirement" button="Ask" onSend={ask} disabled={asking} maxLength={MAX_QUESTION} />
+                <Composer label={a.question} placeholder={a.questionHint} button={a.ask} onSend={ask} disabled={asking} maxLength={MAX_QUESTION} />
               </>
             )}
-            <p className="text-xs text-muted">Questions go to an AI language model after e-mails, phone and identity numbers are removed; they are kept as your chat history. Answers use verified records only. Check the official page before you apply.</p>
+            {t.locale !== "en" ? <p className="text-xs" role="note">{a.englishOnly}</p> : null}
+            <p className="text-xs text-muted">{a.privacy}</p>
           </div>
         </Card>
         <Card className="text-sm">
-          <h2 className="font-semibold">How answers work</h2>
+          <h2 className="font-semibold">{a.howTitle}</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
-            <li>Only Verified records are used as facts.</li>
-            <li>Every answer cites its source and date.</li>
-            <li>Outdated, missing or conflicting data is named as such.</li>
-            <li>No guesses about deadlines or rules, and no chance-of-admission numbers.</li>
+            <li>{a.how.verified}</li>
+            <li>{a.how.cites}</li>
+            <li>{a.how.gaps}</li>
+            <li>{a.how.guesses}</li>
           </ul>
         </Card>
       </div>
@@ -164,9 +167,10 @@ function answerText(reply: AdvisorReply): string {
 }
 
 function Answer({ reply }: { reply: AdvisorReply }) {
+  const { m, f, date } = useI18n();
   return (
     <div className="space-y-2">
-      <ol className="space-y-2" aria-label="Sources">
+      <ol className="space-y-2" aria-label={m.advisor.sources}>
         {reply.sources.map((s, i) => (
           <li key={s.chunk_id} className="rounded-xl border border-line bg-surface p-3 text-sm" data-source={s.chunk_id}>
             <p className="flex items-center gap-1.5 font-medium">
@@ -176,7 +180,7 @@ function Answer({ reply }: { reply: AdvisorReply }) {
             <p className="mt-1 text-muted">&quot;{s.text}&quot;</p>
             <p className="mt-1 flex flex-wrap items-center gap-2">
               <SourceChip source={chipSource(s)} date={s.verified_at} />
-              {s.valid_until ? <span className="text-xs text-muted">valid until {formatDate(s.valid_until)}</span> : null}
+              {s.valid_until ? <span className="text-xs text-muted">{f(m.advisor.validUntil, { date: date(s.valid_until) })}</span> : null}
             </p>
           </li>
         ))}
@@ -187,9 +191,10 @@ function Answer({ reply }: { reply: AdvisorReply }) {
 }
 
 function Notices({ reply }: { reply: AdvisorReply }) {
+  const { m, f, date } = useI18n();
   if (reply.notices.length === 0) return null;
   return (
-    <ul className="space-y-1 text-sm" aria-label="Records not used">
+    <ul className="space-y-1 text-sm" aria-label={m.advisor.notUsed}>
       {reply.notices.map((n) => (
         <li key={`${n.kind}-${n.record_kind}-${n.label}`} className="flex flex-wrap items-center gap-2">
           <StatusBadge status={n.status} />
@@ -197,7 +202,7 @@ function Notices({ reply }: { reply: AdvisorReply }) {
           <a href={n.source_url} target="_blank" rel="noreferrer noopener" className="text-xs text-primary underline-offset-2 hover:underline">
             {n.source_title}
           </a>
-          <span className="text-xs text-muted">{n.verified_at ? `Last verified ${formatDate(n.verified_at)}` : "not verified"}</span>
+          <span className="text-xs text-muted">{n.verified_at ? f(m.advisor.lastVerified, { date: date(n.verified_at) }) : m.source.notVerified}</span>
           {n.conflict_note ? <span className="text-muted">{n.conflict_note}</span> : null}
         </li>
       ))}
@@ -207,7 +212,8 @@ function Notices({ reply }: { reply: AdvisorReply }) {
 
 function Refusal({ reply, targets }: { reply: AdvisorReply; targets: string[] }) {
   const { requests, requestVerification } = useAppState();
-  const title = reply.status === "answered" ? null : REFUSAL_TITLE[reply.status];
+  const { m } = useI18n();
+  const title = reply.status === "answered" ? null : m.advisor.refusal[reply.status];
   const sent = targets.length > 0 && targets.every((id) => requests.includes(id));
   return (
     <div className="space-y-2 rounded-xl border border-line bg-surface p-3 text-sm" data-refusal={reply.status}>
@@ -218,12 +224,12 @@ function Refusal({ reply, targets }: { reply: AdvisorReply; targets: string[] })
       <div className="flex flex-wrap items-center gap-2">
         {reply.official_url ? (
           <a href={reply.official_url} target="_blank" rel="noreferrer noopener" className="text-primary underline-offset-2 hover:underline">
-            Open the official page
+            {m.advisor.official}
           </a>
         ) : null}
         {isDataGap(reply.status) && targets.length > 0 ? (
           <Button variant="secondary" disabled={sent} onClick={() => targets.forEach(requestVerification)}>
-            {sent ? "Verification requested" : "Request verification"}
+            {sent ? m.requirement.requested : m.requirement.request}
           </Button>
         ) : null}
       </div>
