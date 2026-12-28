@@ -301,7 +301,8 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
   useServerProfile();
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
-  const { m } = useI18n();
+  const t = useI18n();
+  const { m } = t;
   const role = state.ready ? state.role : "guest";
   const collapsed = state.ready && state.collapsed;
 
@@ -312,9 +313,9 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
       : state.shortlist.reduce((n, slug) => n + state.requirementsFor(slug).filter((r) => ["stale", "conflict", "missing"].includes(effectiveStatus(r, state.today))).length, 0);
 
   const notices = useMemo(
-    () => (role === "applicant" ? buildNotices({ profile: state.profile, shortlist: state.shortlist, today: state.today, done: state.done, requests: state.requests, settings: state.settings, requirementsFor: state.requirementsFor }) : []),
+    () => (role === "applicant" ? buildNotices({ profile: state.profile, shortlist: state.shortlist, today: state.today, done: state.done, requests: state.requests, settings: state.settings, requirementsFor: state.requirementsFor }, t) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [role, state.profile, state.shortlist, state.today, state.done, state.requests, state.settings, state.overrides],
+    [role, state.profile, state.shortlist, state.today, state.done, state.requests, state.settings, state.overrides, t],
   );
   const groups = navFor(area, role, queueCount, m);
   // The drawer leaves the way it came (slides back to the left) before it is removed.
