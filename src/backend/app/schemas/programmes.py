@@ -21,6 +21,20 @@ class SourceView(BaseModel):
     tier: int = Field(description="1 is an official source; only Tier 1 can make a record Verified")
 
 
+class DeadlineView(BaseModel):
+    id: int
+    kind: str
+    label: str
+    operator: str
+    due_date: Optional[date] = None
+    pathway: str
+    status: DataStatusName
+    verified_at: Optional[date] = None
+    valid_until: Optional[date] = None
+    conflict_note: Optional[str] = None
+    source: SourceView
+
+
 class ProgrammeSummary(BaseModel):
     id: int
     slug: str
@@ -34,6 +48,10 @@ class ProgrammeSummary(BaseModel):
     requirements_total: int
     requirements_verified: int = Field(
         description="Requirements that are Verified today (inside their validity window)"
+    )
+    application_deadline: Optional["DeadlineView"] = Field(
+        None,
+        description="The programme's application deadline with its status today, if it has one",
     )
 
 
@@ -58,20 +76,6 @@ class RequirementView(BaseModel):
         description="The status today: a Verified record past valid_until is already Stale, "
         "and one without a Tier 1 source is Unverified"
     )
-    verified_at: Optional[date] = None
-    valid_until: Optional[date] = None
-    conflict_note: Optional[str] = None
-    source: SourceView
-
-
-class DeadlineView(BaseModel):
-    id: int
-    kind: str
-    label: str
-    operator: str
-    due_date: Optional[date] = None
-    pathway: str
-    status: DataStatusName
     verified_at: Optional[date] = None
     valid_until: Optional[date] = None
     conflict_note: Optional[str] = None

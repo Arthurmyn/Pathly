@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { evaluateProgram, summarize } from "@/lib/eligibility";
-import { getProgram, getUniversity, LEVEL_LABEL } from "@/lib/catalogue";
+import { LEVEL_LABEL } from "@/lib/catalogue";
+import type { CatalogueProgramme } from "@/lib/catalogue-api";
+import { useProgramme } from "@/lib/use-catalogue";
 import { effectiveStatus } from "@/lib/status";
 import type { Requirement } from "@/lib/types";
 import { useAppState } from "./app-state";
@@ -18,19 +20,39 @@ import { RailCard, SourceList } from "./rail";
 import { sourcesFor } from "./rail-data";
 import { RequirementRow } from "./requirement-row";
 import { SourceChip } from "./source-chip";
-import { Button, Callout, Card, LinkButton, Tag } from "./ui";
+import { Button, Callout, Card, EmptyState, LinkButton, Tag } from "./ui";
 
 type Tab = "requirements" | "deadlines" | "about";
 
+/** Loads the programme from the API and shows it, or says why it cannot. */
 export function ProgramView({ slug }: { slug: string }) {
+  const [loaded, reload] = useProgramme(slug);
+  if (loaded.status === "loading") return <p className="text-sm text-muted" role="status" aria-busy="true">Loading the programme…</p>;
+  if (loaded.status === "error") {
+    return (
+      <EmptyState title="The programme could not be loaded" action={<Button variant="secondary" onClick={reload}>Try again</Button>}>
+        {loaded.error.message}
+      </EmptyState>
+    );
+  }
+  if (!loaded.data) {
+    return (
+      <EmptyState title="Programme not found" action={<LinkButton href="/programs" variant="secondary">All programmes</LinkButton>}>
+        No programme in the catalogue has this address.
+      </EmptyState>
+    );
+  }
+  return <ProgramDetail entry={loaded.data} />;
+}
+
+function ProgramDetail({ entry }: { entry: CatalogueProgramme }) {
   const state = useAppState();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("requirements");
-  const program = getProgram(slug)!;
-  const uni = getUniversity(program.universityId)!;
+  const { program, university: uni, requirements: reqs } = entry;
+  const slug = program.slug;
   const { today, role, profile } = state;
 
-  const reqs = state.requirementsFor(slug);
   const showResults = role === "applicant" && hasProfileData(profile);
   const results = useMemo(() => (showResults ? evaluateProgram(profile, reqs, today) : []), [showResults, profile, reqs, today]);
   const summary = summarize(results);

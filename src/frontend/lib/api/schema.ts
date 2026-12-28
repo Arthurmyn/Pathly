@@ -1508,6 +1508,8 @@ export interface components {
         };
         /** ProgrammeWithRequirements */
         ProgrammeWithRequirements: {
+            /** @description The programme's application deadline with its status today, if it has one */
+            application_deadline?: components["schemas"]["DeadlineView"] | null;
             /** Deadlines */
             deadlines: components["schemas"]["DeadlineView"][];
             /** Field */
@@ -2232,6 +2234,8 @@ export interface components {
         };
         /** ProgrammeSummary */
         app__schemas__programmes__ProgrammeSummary: {
+            /** @description The programme's application deadline with its status today, if it has one */
+            application_deadline?: components["schemas"]["DeadlineView"] | null;
             /** Field */
             field: string;
             /**
