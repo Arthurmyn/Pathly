@@ -88,7 +88,7 @@ function ProgramDetail({ entry }: { entry: CatalogueProgramme }) {
       tracker.reload();
       return true;
     } catch (e) {
-      setShortlistProblem(messageOf(e, "The shortlist could not be changed."));
+      setShortlistProblem(messageOf(e, m.tracker.shortlistError));
       return false;
     }
   }
