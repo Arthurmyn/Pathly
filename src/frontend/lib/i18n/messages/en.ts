@@ -70,6 +70,7 @@ export const en = {
     attention: pl({ one: "{n} item needs attention", other: "{n} items need attention" }),
     administrator: "Administrator",
     footer: "Pathly is a support tool only. It does not guarantee admission; always confirm requirements and submit on the official website.",
+    skip: "Skip to main content",
   },
   outcome: {
     label: { met: "Met", not_met: "Not met", pending: "Pending", unknown: "Unknown" },
@@ -192,6 +193,7 @@ export const en = {
     noVerdict: "Pathly never shows a single \"you are eligible\" verdict while any requirement is Unknown.",
     browse: "Browse programmes",
     build: "Build my profile",
+    tableRegion: "Table, scrolls sideways on small screens",
   },
   privacy: {
     title: "Privacy",
@@ -572,6 +574,7 @@ export const en = {
     nothing: "Nothing found",
     range: "Enter a number from {min} to {max}.",
     selected: "{n} selected",
+    selectedList: "{label}, selected",
   },
   advisor: {
     title: "Advisor",
@@ -949,5 +952,14 @@ export const en = {
     remindDays: "Remind me this many days before the date",
     daysGroup: "Reminder days",
     defaults: "These are the defaults until you change them.",
+  },
+  errors: {
+    title: "Something went wrong",
+    text: "This page could not be shown. Your data is safe. Try again, or go back to the start page.",
+    reference: "Reference: {digest}.",
+    start: "Start page",
+    notFound: "Page not found",
+    notFoundText: "No page has this address. It may have moved, or the link may be wrong.",
+    browse: "Browse programmes",
   },
 };
