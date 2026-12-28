@@ -336,7 +336,7 @@ export function MultiSelect({ label, value, options, placeholder, onChange }: { 
     <div ref={root}>
       <button
         type="button"
-        aria-label={`${label}: ${value.length ? `${value.length} selected` : placeholder}`}
+        aria-label={`${label}: ${value.length ? f(m.form.selected, { n: value.length }) : placeholder ?? m.form.choose}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
@@ -347,7 +347,7 @@ export function MultiSelect({ label, value, options, placeholder, onChange }: { 
         <span className={`shrink-0 text-muted transition-transform duration-150 ${open ? "-rotate-90" : "rotate-90"}`}><IconChevron size={14} /></span>
       </button>
       {value.length ? (
-        <ul className="mt-2 flex flex-wrap gap-2" aria-label={`${label}, selected`}>
+        <ul className="mt-2 flex flex-wrap gap-2" aria-label={f(m.form.selectedList, { label })}>
           {value.map((v) => (
             <li key={v}>
               <button type="button" onClick={() => toggle(v)} aria-label={f(m.form.remove, { value: v })} className="press inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary-soft px-3 py-1 text-sm font-medium text-primary">
