@@ -3,35 +3,29 @@
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { programs } from "@/lib/catalogue";
+import { useI18n } from "@/lib/i18n/store";
 import { useSettingsQuery } from "@/lib/search-store";
 import { REMINDER_DAY_OPTIONS } from "@/lib/settings";
 import type { DegreeLevel } from "@/lib/types";
 import { useAppState } from "./app-state";
 import { DemoControls } from "./demo-controls";
 import { Section, SelectField, TextField, Toggle, inputClass } from "./form-controls";
+import { LanguageSwitcher } from "./language-switcher";
 import { Button, PageHeader } from "./ui";
 
 const FIELDS = Array.from(new Set(programs.map((p) => p.field))).sort();
 const LANGS = Array.from(new Set(programs.map((p) => p.language)));
-const LEVELS: { value: DegreeLevel; label: string }[] = [
-  { value: "bachelor", label: "Bachelor's" },
-  { value: "master", label: "Master's" },
-  { value: "phd", label: "Doctoral / PhD" },
-];
+const LEVELS: DegreeLevel[] = ["bachelor", "master", "phd"];
 
 /** Demo tools only appear outside production. Set NEXT_PUBLIC_DEMO_MODE=false to hide them. */
 const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
 
-const NAV = [
-  ["account", "Account"],
-  ["notifications", "Notifications"],
-  ["study", "Study preferences"],
-  ["privacy", "Privacy and data"],
-  ...(DEMO_MODE ? [["developer", "Developer tools"]] : []),
-] as const;
+type SectionId = "account" | "language" | "notifications" | "study" | "privacy" | "developer";
+const NAV: SectionId[] = ["account", "language", "notifications", "study", "privacy", ...(DEMO_MODE ? ["developer" as const] : [])];
 
-const KEYWORDS: { [id: string]: string[] } = {
+const KEYWORDS: Record<SectionId, string[]> = {
   account: ["account", "name", "email", "profile"],
+  language: ["language", "interface", "english", "russian", "kazakh", "en", "ru", "kz"],
   notifications: ["notification", "notifications", "reminder", "reminders", "deadline", "email", "roadmap", "requirement", "days", "bell"],
   study: ["study", "study preferences", "preferences", "degree", "field", "language", "highlight"],
   privacy: ["privacy", "data", "export", "delete", "account", "download"],
@@ -73,8 +67,11 @@ export function SettingsPanel() {
   const [confirm, setConfirm] = useState(false);
   const [typed, setTyped] = useState("");
   const [exported, setExported] = useState(false);
+  const { m, f, p } = useI18n();
+  const t = m.settings;
   const query = useSettingsQuery().trim().toLowerCase();
-  const visible = (id: string) => !query || KEYWORDS[id].some((k) => k.includes(query));
+  // The English keywords always match; the section name matches in the chosen language too.
+  const visible = (id: SectionId) => !query || KEYWORDS[id].some((k) => k.includes(query)) || t.nav[id].toLowerCase().includes(query);
   const n = settings.notifications;
   const st = settings.study;
 
@@ -93,93 +90,99 @@ export function SettingsPanel() {
 
   return (
     <div>
-      <PageHeader title="Settings" subtitle="Changes are saved as you make them." />
+      <PageHeader title={t.title} subtitle={t.subtitle} />
       <div className="grid gap-6 lg:grid-cols-[13rem_1fr] lg:items-start">
-        <nav aria-label="Settings sections" className="flex gap-1 overflow-x-auto lg:sticky lg:top-6 lg:flex-col">
-          {NAV.filter(([id]) => visible(id)).map(([id, label]) => (
-            <a key={id} href={`#${id}`} className="whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-ink hover:bg-surface-2">{label}</a>
+        <nav aria-label={t.sections} className="flex gap-1 overflow-x-auto lg:sticky lg:top-6 lg:flex-col">
+          {NAV.filter((id) => visible(id)).map((id) => (
+            <a key={id} href={`#${id}`} className="whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-ink hover:bg-surface-2">{t.nav[id]}</a>
           ))}
         </nav>
 
         <div className="max-w-3xl space-y-5">
-          {NAV.every(([id]) => !visible(id)) ? <p className="rounded-2xl border border-dashed border-line px-4 py-8 text-center text-sm text-muted">No settings match &quot;{query}&quot;.</p> : null}
+          {NAV.every((id) => !visible(id)) ? <p className="rounded-2xl border border-dashed border-line px-4 py-8 text-center text-sm text-muted">{f(t.noMatch, { query })}</p> : null}
 
           <Anchor id="account" show={visible("account")}>
-            <Section title="Account" description={role === "guest" ? "You are browsing as a guest." : `Signed in as ${account?.email ?? role} (${role === "admin" ? "administrator" : "applicant"}). The name and email below are kept in this browser only.`}>
+            <Section title={t.nav.account} description={role === "guest" ? t.guest : f(t.signedIn, { email: account?.email ?? role, role: role === "admin" ? t.administrator : t.applicant })}>
               <div className="grid gap-4 sm:grid-cols-2">
-                <TextField label="Name" value={settings.account.name || null} placeholder="Your name" onChange={(v) => updateSettings("account", { name: v ?? "" })} />
-                <TextField label="Email" value={settings.account.email || null} placeholder="you@example.com" onChange={(v) => updateSettings("account", { email: v ?? "" })} />
+                <TextField label={t.name} value={settings.account.name || null} placeholder={t.namePlaceholder} onChange={(v) => updateSettings("account", { name: v ?? "" })} />
+                <TextField label={t.email} value={settings.account.email || null} placeholder="you@example.com" onChange={(v) => updateSettings("account", { email: v ?? "" })} />
               </div>
             </Section>
           </Anchor>
 
+          <Anchor id="language" show={visible("language")}>
+            <Section title={t.nav.language} description={t.languageText}>
+              <LanguageSwitcher />
+            </Section>
+          </Anchor>
+
           <Anchor id="notifications" show={visible("notifications")}>
-            <Section title="Notifications">
-              <Toggle label="Email reminders before a deadline" description="Your choice is saved. Emails are not sent in the demo because no email service is connected." checked={n.emailReminders} onChange={(v) => updateSettings("notifications", { emailReminders: v })} />
+            <Section title={t.nav.notifications}>
+              <Toggle label={t.emailReminders} description={t.emailRemindersText} checked={n.emailReminders} onChange={(v) => updateSettings("notifications", { emailReminders: v })} />
               {n.emailReminders ? (
                 <div className="mb-3 rounded-2xl bg-surface-2 p-4">
                   <MultiChips
-                    label="Remind me this many days before the deadline"
-                    options={REMINDER_DAY_OPTIONS.map((d) => ({ value: String(d), label: d === 1 ? "1 day" : `${d} days` }))}
+                    label={t.remindDays}
+                    options={REMINDER_DAY_OPTIONS.map((d) => ({ value: String(d), label: p(d, t.days) }))}
                     value={n.reminderDays.map(String)}
                     onChange={(v) => updateSettings("notifications", { reminderDays: v.map(Number).sort((a, b) => b - a) })}
                   />
                 </div>
               ) : null}
               <div className="divide-y divide-line border-t border-line">
-                <Toggle label="Notifications in the app" description="Shows the bell with reminders, requirement changes and tasks due soon. The same days apply to deadline notices." checked={n.inApp} onChange={(v) => updateSettings("notifications", { inApp: v })} />
-                <Toggle label="Requirement updates" description="When a requirement of a programme you applied to changes or becomes outdated." checked={n.requirementUpdates} onChange={(v) => updateSettings("notifications", { requirementUpdates: v })} />
-                <Toggle label="Roadmap reminders" description="When a task on your roadmap is due within two weeks." checked={n.roadmapReminders} onChange={(v) => updateSettings("notifications", { roadmapReminders: v })} />
+                <Toggle label={t.inApp} description={t.inAppText} checked={n.inApp} onChange={(v) => updateSettings("notifications", { inApp: v })} />
+                <Toggle label={t.updates} description={t.updatesText} checked={n.requirementUpdates} onChange={(v) => updateSettings("notifications", { requirementUpdates: v })} />
+                <Toggle label={t.reminders} description={t.remindersText} checked={n.roadmapReminders} onChange={(v) => updateSettings("notifications", { roadmapReminders: v })} />
               </div>
             </Section>
           </Anchor>
 
           <Anchor id="study" show={visible("study")}>
-            <Section title="Study preferences" description="What you are looking for. Programmes that fit get a “Matches your preferences” tag in the catalogue. Your target countries are set in the Profile. Leave a group empty for no preference.">
+            <Section title={t.nav.study} description={t.studyText}>
               <div className="space-y-5">
-                <MultiChips label="Degree levels" options={LEVELS} value={st.levels} onChange={(v) => updateSettings("study", { levels: v as DegreeLevel[] })} />
-                <MultiChips label="Fields of study" options={FIELDS.map((f) => ({ value: f, label: f }))} value={st.fields} onChange={(v) => updateSettings("study", { fields: v })} />
+                <MultiChips label={t.levels} options={LEVELS.map((l) => ({ value: l, label: m.level[l] }))} value={st.levels} onChange={(v) => updateSettings("study", { levels: v as DegreeLevel[] })} />
+                <MultiChips label={t.fields} options={FIELDS.map((f) => ({ value: f, label: f }))} value={st.fields} onChange={(v) => updateSettings("study", { fields: v })} />
                 <div className="max-w-xs">
-                  <SelectField label="Language of instruction" value={st.teachingLanguage} placeholder="Any" options={LANGS.map((l) => ({ value: l, label: l }))} onChange={(v) => updateSettings("study", { teachingLanguage: v })} />
+                  <SelectField label={t.teaching} value={st.teachingLanguage} placeholder={t.any} options={LANGS.map((l) => ({ value: l, label: l }))} onChange={(v) => updateSettings("study", { teachingLanguage: v })} />
                 </div>
               </div>
             </Section>
           </Anchor>
 
           <Anchor id="privacy" show={visible("privacy")}>
-            <Section title="Privacy and data">
+            <Section title={t.nav.privacy}>
               <div className="space-y-5 text-sm">
                 <div>
-                  <h3 className="font-medium">How your data is used</h3>
-                  <p className="mt-1 text-muted">Pathly keeps only the profile fields needed to compare you with requirements. Your account and profile are stored on the Pathly server; your shortlist, task progress and settings stay in this browser. See the <a href="/privacy" className="underline">privacy page</a>.</p>
+                  <h3 className="font-medium">{t.howUsed}</h3>
+                  <p className="mt-1 text-muted">{t.howUsedText} <a href="/privacy" className="underline">{t.privacyPage}</a>.</p>
                 </div>
                 <div>
-                  <h3 className="font-medium">Export my data</h3>
-                  <p className="mt-1 text-muted">Download your account, profile and settings as a JSON file.</p>
+                  <h3 className="font-medium">{t.export}</h3>
+                  <p className="mt-1 text-muted">{t.exportText}</p>
                   <div className="mt-2 flex items-center gap-3">
-                    <Button variant="secondary" onClick={exportData}>Export my data</Button>
-                    {exported ? <span className="text-success" role="status">File downloaded.</span> : null}
+                    <Button variant="secondary" onClick={exportData}>{t.export}</Button>
+                    {exported ? <span className="text-success" role="status">{t.downloaded}</span> : null}
                   </div>
                 </div>
                 <div className="rounded-2xl border border-danger/40 p-4">
-                  <h3 className="font-medium text-danger">Delete my account and data</h3>
-                  <p className="mt-1 text-muted">Removes your profile, shortlist, task progress and settings from this browser and signs you out. This cannot be undone. Deleting the account and the profile on the server is not connected to this page yet.</p>
+                  <h3 className="font-medium text-danger">{t.delete}</h3>
+                  <p className="mt-1 text-muted">{t.deleteText}</p>
                   {!confirm ? (
-                    <div className="mt-3"><Button variant="secondary" onClick={() => setConfirm(true)}>Delete my account and data</Button></div>
+                    <div className="mt-3"><Button variant="secondary" onClick={() => setConfirm(true)}>{t.delete}</Button></div>
                   ) : (
                     <div role="alertdialog" aria-labelledby="del-title" className="slide-down mt-3 rounded-xl border border-line bg-surface p-4">
-                      <p id="del-title" className="font-medium">Delete everything?</p>
+                      <p id="del-title" className="font-medium">{t.deleteConfirm}</p>
                       <ul className="mt-1 list-disc pl-5 text-muted">
-                        <li>Profile and settings</li>
-                        <li>Shortlist and roadmap progress</li>
+                        <li>{t.deleteProfile}</li>
+                        <li>{t.deleteShortlist}</li>
                       </ul>
                       <label className="mt-3 block font-medium">
-                        Type DELETE to confirm
+                        {t.typeDelete}
                         <input value={typed} onChange={(e) => setTyped(e.target.value)} className={inputClass} autoComplete="off" />
                       </label>
                       <div className="mt-3 flex gap-2">
-                        <Button disabled={typed !== "DELETE"} onClick={() => { resetDemo(); signOut(); router.push("/"); }}>Yes, delete</Button>
-                        <Button variant="ghost" onClick={() => { setConfirm(false); setTyped(""); }}>Cancel</Button>
+                        <Button disabled={typed !== "DELETE"} onClick={() => { resetDemo(); signOut(); router.push("/"); }}>{t.yesDelete}</Button>
+                        <Button variant="ghost" onClick={() => { setConfirm(false); setTyped(""); }}>{m.common.cancel}</Button>
                       </div>
                     </div>
                   )}
