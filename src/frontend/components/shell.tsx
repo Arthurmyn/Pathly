@@ -9,7 +9,10 @@ import { useAuth } from "@/lib/auth/store";
 import { getProgram } from "@/lib/catalogue";
 import { effectiveStatus } from "@/lib/status";
 import { buildNotices, type Notice } from "@/lib/notifications";
+import { useI18n } from "@/lib/i18n/store";
+import type { Messages } from "@/lib/i18n/messages";
 import { useAppState, useServerProfile, type Role } from "./app-state";
+import { LanguageSwitcher } from "./language-switcher";
 import {
   IconBell,
   IconBook,
@@ -50,68 +53,68 @@ interface NavGroup {
   items: NavItem[];
 }
 
-function navFor(area: Area, role: Role, queueCount: number): NavGroup[] {
+function navFor(area: Area, role: Role, queueCount: number, m: Messages): NavGroup[] {
   if (area === "admin") {
     return [
       {
-        label: "Data",
+        label: m.nav.groups.data,
         items: [
-          { href: "/admin", label: "Overview", icon: IconHome, exact: true },
-          { href: "/admin/queue", label: "Verification queue", icon: IconDatabase, badge: queueCount },
-          { href: "/admin/programmes", label: "Programmes", icon: IconLayers },
-          { href: "/admin/audit-log", label: "Audit log", icon: IconClock },
-          { href: "/admin/users", label: "Users", icon: IconUser },
+          { href: "/admin", label: m.nav.overview, icon: IconHome, exact: true },
+          { href: "/admin/queue", label: m.nav.queue, icon: IconDatabase, badge: queueCount },
+          { href: "/admin/programmes", label: m.nav.programmes, icon: IconLayers },
+          { href: "/admin/audit-log", label: m.nav.auditLog, icon: IconClock },
+          { href: "/admin/users", label: m.nav.users, icon: IconUser },
         ],
       },
-      { label: "Site", items: [{ href: "/", label: "Public site", icon: IconCompass, exact: true }] },
+      { label: m.nav.groups.site, items: [{ href: "/", label: m.nav.publicSite, icon: IconCompass, exact: true }] },
     ];
   }
   if (area === "app" || role === "applicant") {
     return [
       {
-        label: "Plan",
+        label: m.nav.groups.plan,
         items: [
-          { href: "/app", label: "Dashboard", icon: IconHome, exact: true },
-          { href: "/app/roadmap", label: "Roadmap", icon: IconChecklist },
-          { href: "/app/applications", label: "Applications", icon: IconRoute },
-          { href: "/programs", label: "Programmes", icon: IconLayers },
-          { href: "/institutions", label: "Institutions", icon: IconCap },
+          { href: "/app", label: m.nav.dashboard, icon: IconHome, exact: true },
+          { href: "/app/roadmap", label: m.nav.roadmap, icon: IconChecklist },
+          { href: "/app/applications", label: m.nav.applications, icon: IconRoute },
+          { href: "/programs", label: m.nav.programmes, icon: IconLayers },
+          { href: "/institutions", label: m.nav.institutions, icon: IconCap },
         ],
       },
       {
-        label: "Assistant",
+        label: m.nav.groups.assistant,
         items: [
-          { href: "/app/advisor", label: "Advisor", icon: IconChat },
-          { href: "/app/onboarding", label: "AI onboarding", icon: IconInfo },
+          { href: "/app/advisor", label: m.nav.advisor, icon: IconChat },
+          { href: "/app/onboarding", label: m.nav.onboarding, icon: IconInfo },
         ],
       },
       {
-        label: "Account",
+        label: m.nav.groups.account,
         items: [
-          { href: "/app/profile", label: "Profile", icon: IconUser },
-          { href: "/app/settings", label: "Settings", icon: IconSettings },
+          { href: "/app/profile", label: m.nav.profile, icon: IconUser },
+          { href: "/app/settings", label: m.nav.settings, icon: IconSettings },
         ],
       },
     ];
   }
   const groups: NavGroup[] = [
     {
-      label: "Explore",
+      label: m.nav.groups.explore,
       items: [
-        { href: "/", label: "Home", icon: IconHome, exact: true },
-        { href: "/programs", label: "Programmes", icon: IconLayers },
-        { href: "/institutions", label: "Institutions", icon: IconCap },
-        { href: "/how-it-works", label: "How it works", icon: IconBook },
+        { href: "/", label: m.nav.home, icon: IconHome, exact: true },
+        { href: "/programs", label: m.nav.programmes, icon: IconLayers },
+        { href: "/institutions", label: m.nav.institutions, icon: IconCap },
+        { href: "/how-it-works", label: m.nav.howItWorks, icon: IconBook },
       ],
     },
   ];
-  if (role === "admin") groups.push({ label: "Admin", items: [{ href: "/admin", label: "Admin panel", icon: IconDatabase, exact: true }] });
+  if (role === "admin") groups.push({ label: m.nav.groups.admin, items: [{ href: "/admin", label: m.nav.adminPanel, icon: IconDatabase, exact: true }] });
   else
     groups.push({
-      label: "Account",
+      label: m.nav.groups.account,
       items: [
-        { href: "/login", label: "Log in", icon: IconUser },
-        { href: "/register", label: "Get started", icon: IconRoute },
+        { href: "/login", label: m.nav.logIn, icon: IconUser },
+        { href: "/register", label: m.nav.getStarted, icon: IconRoute },
       ],
     });
   return groups;
@@ -122,54 +125,56 @@ interface Crumb {
   href?: string;
 }
 
-const STATIC_CRUMBS: { [path: string]: Crumb[] } = {
-  "/": [{ label: "Home" }],
-  "/programs": [{ label: "Home", href: "/" }, { label: "Programmes" }],
-  "/institutions": [{ label: "Home", href: "/" }, { label: "Institutions" }],
-  "/how-it-works": [{ label: "Home", href: "/" }, { label: "How it works" }],
-  "/login": [{ label: "Home", href: "/" }, { label: "Log in" }],
-  "/register": [{ label: "Home", href: "/" }, { label: "Get started" }],
-  "/privacy": [{ label: "Home", href: "/" }, { label: "Privacy" }],
-  "/app": [{ label: "Workspace", href: "/app" }, { label: "Dashboard" }],
-  "/app/profile": [{ label: "Workspace", href: "/app" }, { label: "Profile" }],
-  "/app/settings": [{ label: "Workspace", href: "/app" }, { label: "Settings" }],
-  "/app/onboarding": [{ label: "Workspace", href: "/app" }, { label: "AI onboarding" }],
-  "/app/advisor": [{ label: "Workspace", href: "/app" }, { label: "Advisor" }],
-  "/app/roadmap": [{ label: "Workspace", href: "/app" }, { label: "Roadmap" }],
-  "/app/applications": [{ label: "Workspace", href: "/app" }, { label: "Applications" }],
-  "/admin": [{ label: "Admin", href: "/admin" }, { label: "Overview" }],
-  "/admin/queue": [{ label: "Admin", href: "/admin" }, { label: "Verification queue" }],
-  "/admin/audit-log": [{ label: "Admin", href: "/admin" }, { label: "Audit log" }],
-  "/admin/programmes": [{ label: "Admin", href: "/admin" }, { label: "Programmes" }],
-  "/admin/users": [{ label: "Admin", href: "/admin" }, { label: "Users" }],
-};
+const staticCrumbs = (m: Messages): { [path: string]: Crumb[] } => ({
+  "/": [{ label: m.nav.home }],
+  "/programs": [{ label: m.nav.home, href: "/" }, { label: m.nav.programmes }],
+  "/institutions": [{ label: m.nav.home, href: "/" }, { label: m.nav.institutions }],
+  "/how-it-works": [{ label: m.nav.home, href: "/" }, { label: m.nav.howItWorks }],
+  "/login": [{ label: m.nav.home, href: "/" }, { label: m.nav.logIn }],
+  "/register": [{ label: m.nav.home, href: "/" }, { label: m.nav.getStarted }],
+  "/privacy": [{ label: m.nav.home, href: "/" }, { label: m.nav.privacy }],
+  "/app": [{ label: m.nav.workspace, href: "/app" }, { label: m.nav.dashboard }],
+  "/app/profile": [{ label: m.nav.workspace, href: "/app" }, { label: m.nav.profile }],
+  "/app/settings": [{ label: m.nav.workspace, href: "/app" }, { label: m.nav.settings }],
+  "/app/onboarding": [{ label: m.nav.workspace, href: "/app" }, { label: m.nav.onboarding }],
+  "/app/advisor": [{ label: m.nav.workspace, href: "/app" }, { label: m.nav.advisor }],
+  "/app/roadmap": [{ label: m.nav.workspace, href: "/app" }, { label: m.nav.roadmap }],
+  "/app/applications": [{ label: m.nav.workspace, href: "/app" }, { label: m.nav.applications }],
+  "/admin": [{ label: m.nav.groups.admin, href: "/admin" }, { label: m.nav.overview }],
+  "/admin/queue": [{ label: m.nav.groups.admin, href: "/admin" }, { label: m.nav.queue }],
+  "/admin/audit-log": [{ label: m.nav.groups.admin, href: "/admin" }, { label: m.nav.auditLog }],
+  "/admin/programmes": [{ label: m.nav.groups.admin, href: "/admin" }, { label: m.nav.programmes }],
+  "/admin/users": [{ label: m.nav.groups.admin, href: "/admin" }, { label: m.nav.users }],
+});
 
-function crumbsFor(pathname: string): Crumb[] {
+function crumbsFor(pathname: string, m: Messages): Crumb[] {
   const path = pathname.replace(/\/$/, "") || "/";
-  if (STATIC_CRUMBS[path]) return STATIC_CRUMBS[path];
+  const known = staticCrumbs(m)[path];
+  if (known) return known;
   const parts = path.split("/").filter(Boolean);
   if (parts[0] === "programs" && parts[1]) {
-    return [{ label: "Home", href: "/" }, { label: "Programmes", href: "/programs" }, { label: getProgram(parts[1])?.name ?? parts[1] }];
+    return [{ label: m.nav.home, href: "/" }, { label: m.nav.programmes, href: "/programs" }, { label: getProgram(parts[1])?.name ?? parts[1] }];
   }
   if (parts[0] === "institutions" && parts[1]) {
-    return [{ label: "Home", href: "/" }, { label: "Institutions", href: "/institutions" }, { label: getInstitution(parts[1])?.name ?? parts[1] }];
+    return [{ label: m.nav.home, href: "/" }, { label: m.nav.institutions, href: "/institutions" }, { label: getInstitution(parts[1])?.name ?? parts[1] }];
   }
   if (parts[0] === "app" && parts[1] === "applications" && parts[2]) {
-    return [{ label: "Workspace", href: "/app" }, { label: "Applications", href: "/app/applications" }, { label: getProgram(parts[2])?.name ?? parts[2] }];
+    return [{ label: m.nav.workspace, href: "/app" }, { label: m.nav.applications, href: "/app/applications" }, { label: getProgram(parts[2])?.name ?? parts[2] }];
   }
   if (parts[0] === "admin" && parts[1] === "requirements" && parts[2]) {
-    return [{ label: "Admin", href: "/admin" }, { label: "Verification queue", href: "/admin/queue" }, { label: "Requirement" }];
+    return [{ label: m.nav.groups.admin, href: "/admin" }, { label: m.nav.queue, href: "/admin/queue" }, { label: m.nav.requirement }];
   }
   if (parts[0] === "admin" && parts[1] === "programmes" && parts[2]) {
-    return [{ label: "Admin", href: "/admin" }, { label: "Programmes", href: "/admin/programmes" }, { label: "Programme" }];
+    return [{ label: m.nav.groups.admin, href: "/admin" }, { label: m.nav.programmes, href: "/admin/programmes" }, { label: m.nav.programme }];
   }
-  return [{ label: "Home", href: "/" }, { label: parts[parts.length - 1] ?? "" }];
+  return [{ label: m.nav.home, href: "/" }, { label: parts[parts.length - 1] ?? "" }];
 }
 
 function SidebarNav({ groups, onNavigate, collapsed = false }: { groups: NavGroup[]; onNavigate?: () => void; collapsed?: boolean }) {
   const pathname = usePathname();
+  const { m } = useI18n();
   return (
-    <nav aria-label="Main" className={collapsed ? "space-y-4" : "space-y-7"}>
+    <nav aria-label={m.shell.mainNav} className={collapsed ? "space-y-4" : "space-y-7"}>
       {groups.map((g) => (
         <div key={g.label}>
           {collapsed ? <div className="mx-2 mb-2 h-px bg-line" aria-hidden="true" /> : <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">{g.label}</p>}
@@ -205,17 +210,18 @@ function SidebarNav({ groups, onNavigate, collapsed = false }: { groups: NavGrou
 }
 
 function SidebarFooter({ role, onSignOut, collapsed = false }: { role: Role; onSignOut: () => void; collapsed?: boolean }) {
+  const { m } = useI18n();
   if (role === "guest") return <div className="mt-auto" />;
   return (
     <div className="mt-auto pt-8 text-sm">
       <button
         type="button"
         onClick={onSignOut}
-        title={collapsed ? "Sign out" : undefined}
-        aria-label={collapsed ? "Sign out" : undefined}
+        title={collapsed ? m.shell.signOut : undefined}
+        aria-label={collapsed ? m.shell.signOut : undefined}
         className={`flex w-full items-center gap-3 rounded-xl px-2 py-2 text-ink transition-colors duration-150 hover:bg-surface-2 ${collapsed ? "justify-center" : ""}`}
       >
-        <IconLogout size={19} /> {collapsed ? null : "Sign out"}
+        <IconLogout size={19} /> {collapsed ? null : m.shell.signOut}
       </button>
     </div>
   );
@@ -223,7 +229,8 @@ function SidebarFooter({ role, onSignOut, collapsed = false }: { role: Role; onS
 
 function Topbar({ role, email, onMenu, attention, notices }: { role: Role; email: string | null; onMenu: () => void; attention: number; notices: Notice[] }) {
   const pathname = usePathname();
-  const crumbs = crumbsFor(pathname);
+  const { m, p } = useI18n();
+  const crumbs = crumbsFor(pathname, m);
   const onSettings = pathname.startsWith("/app/settings");
   const q = useSettingsQuery();
 
@@ -231,10 +238,10 @@ function Topbar({ role, email, onMenu, attention, notices }: { role: Role; email
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 pb-3 pt-5 md:px-8">
       <div className="flex min-w-0 items-center gap-3">
-        <button type="button" onClick={onMenu} className="press rounded-full border border-line bg-surface p-2 md:hidden" aria-label="Open menu">
+        <button type="button" onClick={onMenu} className="press rounded-full border border-line bg-surface p-2 md:hidden" aria-label={m.shell.openMenu}>
           <IconMenu size={18} />
         </button>
-        <nav aria-label="Breadcrumb" className="min-w-0 text-[13px] text-muted">
+        <nav aria-label={m.shell.breadcrumb} className="min-w-0 text-[13px] text-muted">
           <ol className="flex flex-wrap items-center gap-x-2">
             {crumbs.map((c, i) => (
               <li key={i} className="flex items-center gap-2">
@@ -250,21 +257,22 @@ function Topbar({ role, email, onMenu, attention, notices }: { role: Role; email
         </nav>
       </div>
       <div className="flex items-center gap-2">
+        <LanguageSwitcher />
         {onSettings ? (
           <div role="search" className="flex w-48 items-center gap-2 rounded-full bg-surface-2 px-4 py-2 sm:w-64">
             <IconSearch size={16} />
-            <input value={q} onChange={(e) => setSettingsQuery(e.target.value)} aria-label="Search settings" placeholder="Search settings…" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted" />
+            <input value={q} onChange={(e) => setSettingsQuery(e.target.value)} aria-label={m.shell.searchSettings} placeholder={m.shell.searchSettingsPlaceholder} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted" />
           </div>
         ) : null}
         {role === "guest" ? (
           <>
-            <Link href="/login" className="hidden rounded-full px-3 py-2 text-sm font-semibold hover:bg-surface-2 sm:inline-flex">Log in</Link>
-            <Link href="/register" className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-fg hover:bg-primary-hover">Get started</Link>
+            <Link href="/login" className="hidden rounded-full px-3 py-2 text-sm font-semibold hover:bg-surface-2 sm:inline-flex">{m.nav.logIn}</Link>
+            <Link href="/register" className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-fg hover:bg-primary-hover">{m.nav.getStarted}</Link>
           </>
         ) : (
           <>
             {role === "admin" ? (
-              <Link href={bellHref} className="relative rounded-full p-2 hover:bg-surface-2" aria-label={attention > 0 ? `${attention} items need attention` : "Verification queue"}>
+              <Link href={bellHref} className="relative rounded-full p-2 hover:bg-surface-2" aria-label={attention > 0 ? p(attention, m.shell.attention) : m.nav.queue}>
                 <IconBell size={19} />
                 {attention > 0 ? <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary ring-2 ring-sheet" aria-hidden="true" /> : null}
               </Link>
@@ -272,11 +280,11 @@ function Topbar({ role, email, onMenu, attention, notices }: { role: Role; email
               <NotificationsMenu notices={notices} />
             )}
             {role === "applicant" ? (
-              <Link href="/app/settings" className={`rounded-full p-2 hover:bg-surface-2 ${onSettings ? "text-[var(--nav-active)]" : ""}`} aria-label="Settings" aria-current={onSettings ? "page" : undefined}>
+              <Link href="/app/settings" className={`rounded-full p-2 hover:bg-surface-2 ${onSettings ? "text-[var(--nav-active)]" : ""}`} aria-label={m.nav.settings} aria-current={onSettings ? "page" : undefined}>
                 <IconSettings size={19} />
               </Link>
             ) : null}
-            <Link href={role === "admin" ? "/admin" : "/app/profile"} aria-label={`${role === "admin" ? "Administrator" : "Profile"}${email ? `: ${email}` : ""}`} title={email ?? undefined} className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-semibold uppercase text-primary-fg">
+            <Link href={role === "admin" ? "/admin" : "/app/profile"} aria-label={`${role === "admin" ? m.shell.administrator : m.nav.profile}${email ? `: ${email}` : ""}`} title={email ?? undefined} className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-semibold uppercase text-primary-fg">
               {email ? email[0] : role === "admin" ? "A" : "Y"}
             </Link>
           </>
@@ -293,6 +301,7 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
   useServerProfile();
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
+  const { m } = useI18n();
   const role = state.ready ? state.role : "guest";
   const collapsed = state.ready && state.collapsed;
 
@@ -307,7 +316,7 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [role, state.profile, state.shortlist, state.today, state.done, state.requests, state.settings, state.overrides],
   );
-  const groups = navFor(area, role, queueCount);
+  const groups = navFor(area, role, queueCount, m);
   // The drawer leaves the way it came (slides back to the left) before it is removed.
   const closeDrawer = () => {
     setClosing(true);
@@ -318,15 +327,15 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
   };
   const inner = (
     <div className="flex min-h-screen bg-page">
-      <aside className={`sticky top-0 hidden h-screen shrink-0 flex-col overflow-y-auto py-6 transition-[width] duration-200 md:flex ${collapsed ? "w-[4.5rem] px-3" : "w-64 px-5"}`} aria-label="Sidebar">
+      <aside className={`sticky top-0 hidden h-screen shrink-0 flex-col overflow-y-auto py-6 transition-[width] duration-200 md:flex ${collapsed ? "w-[4.5rem] px-3" : "w-64 px-5"}`} aria-label={m.shell.sidebar}>
         <div className={`mb-9 flex ${collapsed ? "flex-col items-center gap-4" : "items-center justify-between px-2"}`}>
           <Logo href={area === "admin" ? "/admin" : role === "applicant" ? "/app" : "/"} compact={collapsed} />
           <button
             type="button"
             onClick={() => state.setCollapsed(!collapsed)}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={collapsed ? m.shell.expandSidebar : m.shell.collapseSidebar}
             aria-expanded={!collapsed}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? m.shell.expandSidebar : m.shell.collapseSidebar}
             className="press rounded-full p-2 text-muted hover:bg-surface-2 hover:text-ink"
           >
             <IconSidebar size={18} />
@@ -337,12 +346,12 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
       </aside>
 
       {open ? (
-        <div className="fixed inset-0 z-30 md:hidden" role="dialog" aria-modal="true" aria-label="Menu" data-closing={closing}>
-          <button type="button" className="drawer-overlay absolute inset-0 bg-black/40" aria-label="Close menu" onClick={closeDrawer} />
+        <div className="fixed inset-0 z-30 md:hidden" role="dialog" aria-modal="true" aria-label={m.shell.menu} data-closing={closing}>
+          <button type="button" className="drawer-overlay absolute inset-0 bg-black/40" aria-label={m.shell.closeMenu} onClick={closeDrawer} />
           <div className="drawer-panel absolute inset-y-0 left-0 flex w-72 flex-col overflow-y-auto bg-page px-6 py-6">
             <div className="mb-8 flex items-center justify-between">
               <Logo href="/" />
-              <button type="button" onClick={closeDrawer} className="press rounded-full border border-line bg-surface p-2" aria-label="Close menu"><IconX size={16} /></button>
+              <button type="button" onClick={closeDrawer} className="press rounded-full border border-line bg-surface p-2" aria-label={m.shell.closeMenu}><IconX size={16} /></button>
             </div>
             <SidebarNav groups={groups} onNavigate={closeDrawer} />
             <SidebarFooter role={role} onSignOut={() => { state.signOut(); closeDrawer(); }} />
@@ -355,7 +364,7 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
           <Topbar role={role} email={state.account?.email ?? null} onMenu={() => setOpen(true)} attention={attention} notices={notices} />
           <main id="content" className="px-5 pb-8 pt-3 md:px-8">{children}</main>
           <footer className="border-t border-line px-5 py-4 text-xs text-muted md:px-8">
-            Pathly is a support tool only. It does not guarantee admission; always confirm requirements and submit on the official website.
+            {m.shell.footer}
           </footer>
         </div>
       </div>
