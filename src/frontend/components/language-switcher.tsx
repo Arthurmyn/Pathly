@@ -15,11 +15,11 @@ export function LanguageSwitcher() {
           lang={l}
           aria-pressed={l === locale}
           title={LOCALE_NAMES[l]}
-          aria-label={LOCALE_NAMES[l]}
           onClick={() => setLocale(l)}
           className={`rounded-full px-2.5 py-1 transition-colors duration-150 ${l === locale ? "bg-surface text-ink shadow-[var(--shadow)]" : "text-muted hover:text-ink"}`}
         >
-          {LOCALE_SHORT[l]}
+          {/* The visible code starts the accessible name (WCAG 2.5.3); the full name follows for screen readers. */}
+          {LOCALE_SHORT[l]}<span className="sr-only"> {LOCALE_NAMES[l]}</span>
         </button>
       ))}
     </div>
