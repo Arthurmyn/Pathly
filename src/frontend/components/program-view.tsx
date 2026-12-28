@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/store";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -47,6 +48,7 @@ export function ProgramView({ slug }: { slug: string }) {
 
 function ProgramDetail({ entry }: { entry: CatalogueProgramme }) {
   const state = useAppState();
+  const t = useI18n();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("requirements");
   const { program, university: uni, requirements: reqs } = entry;
@@ -188,7 +190,7 @@ function ProgramDetail({ entry }: { entry: CatalogueProgramme }) {
           <Callout tone="warn" title="Deadline not verified">We cannot show a reliable deadline for this programme yet. Check the official page.</Callout>
         ) : null}
 
-        <RailCard label="Sources"><SourceList items={sourcesFor(reqs)} /></RailCard>
+        <RailCard label="Sources"><SourceList items={sourcesFor(reqs, t)} /></RailCard>
       </aside>
     </div>
   );

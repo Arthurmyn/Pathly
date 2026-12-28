@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/store";
 import { useState } from "react";
 import { formatDate } from "@/lib/dates";
 import { getProgram, getUniversity, LEVEL_LABEL } from "@/lib/catalogue";
@@ -19,6 +20,7 @@ type Tab = "eligibility" | "deadline";
 
 export function ApplicationView({ slug }: { slug: string }) {
   const state = useAppState();
+  const t = useI18n();
   const [tab, setTab] = useState<Tab>("eligibility");
   const program = getProgram(slug)!;
   const uni = getUniversity(program.universityId)!;
@@ -91,7 +93,7 @@ export function ApplicationView({ slug }: { slug: string }) {
             </button>
           </div>
         </RailCard>
-        <RailCard label="Sources"><SourceList items={sourcesFor(reqs)} /></RailCard>
+        <RailCard label="Sources"><SourceList items={sourcesFor(reqs, t)} /></RailCard>
         {state.enrolled.includes(slug) ? null : <RailCard label="Related programmes"><RelatedList items={relatedFor(slug)} /></RailCard>}
       </aside>
     </div>

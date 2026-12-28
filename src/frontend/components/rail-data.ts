@@ -1,10 +1,10 @@
-import { formatDate } from "@/lib/dates";
+import type { I18n } from "@/lib/i18n/store";
 import { getUniversity, LEVEL_LABEL, programs } from "@/lib/catalogue";
 import type { Requirement } from "@/lib/types";
 import type { RelatedItem, SourceItem } from "./rail";
 
 /** Distinct sources behind the requirements shown on a page. */
-export function sourcesFor(reqs: Requirement[]): SourceItem[] {
+export function sourcesFor(reqs: Requirement[], { m, f, date }: I18n): SourceItem[] {
   const seen = new Map<string, SourceItem>();
   for (const r of reqs) {
     if (!r.source || seen.has(r.source.url)) continue;
@@ -12,7 +12,7 @@ export function sourcesFor(reqs: Requirement[]): SourceItem[] {
     seen.set(r.source.url, {
       id: r.source.url,
       name: r.source.title,
-      detail: `${host} · Tier ${r.source.tier}${r.verifiedAt ? ` · ${formatDate(r.verifiedAt)}` : " · not verified"}`,
+      detail: `${host} · ${f(m.source.tier, { n: r.source.tier })} · ${r.verifiedAt ? date(r.verifiedAt) : m.source.notVerified}`,
       href: r.source.url,
     });
   }
