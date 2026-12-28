@@ -53,10 +53,12 @@ export function Callout({ tone = "info", title, children }: { tone?: "info" | "w
   );
 }
 
-export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+/** `level` 1 when the state replaces the whole page, so the page still has its heading. */
+export function EmptyState({ title, children, action, level }: { title: string; children?: ReactNode; action?: ReactNode; level?: 1 }) {
+  const Title = level === 1 ? "h1" : "p";
   return (
     <div className="rounded-[20px] border border-dashed border-line bg-surface px-6 py-10 text-center">
-      <p className="font-semibold">{title}</p>
+      <Title className="font-semibold">{title}</Title>
       {children ? <p className="mx-auto mt-1 max-w-md text-sm text-muted">{children}</p> : null}
       {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
     </div>

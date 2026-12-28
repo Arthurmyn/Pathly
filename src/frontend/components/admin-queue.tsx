@@ -38,13 +38,13 @@ export function AdminQueue() {
   return (
     <div>
       {header}
-      <PillTabs<QueueStatus> label="Queues" value={tab} onChange={setTab} tabs={QUEUE_ORDER.map((s) => ({ id: s, label: STATUS_LABEL[s], count: count(s) }))} />
+      <PillTabs<QueueStatus> controls={false} label="Queues" value={tab} onChange={setTab} tabs={QUEUE_ORDER.map((s) => ({ id: s, label: STATUS_LABEL[s], count: count(s) }))} />
       <div className="mt-5" />
 
       {rows.length === 0 ? (
         <EmptyState title={`No ${STATUS_LABEL[tab].toLowerCase()} records`}>Nothing waits in this queue today.</EmptyState>
       ) : (
-        <div className="relative overflow-x-auto rounded-[20px] border border-line bg-surface shadow-[var(--shadow)]">
+        <div tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens" className="relative overflow-x-auto rounded-[20px] border border-line bg-surface shadow-[var(--shadow)]">
           <table className="w-full min-w-[46rem] text-left text-sm">
             <thead className="border-b border-line text-muted">
               <tr>

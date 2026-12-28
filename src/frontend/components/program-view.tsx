@@ -29,17 +29,17 @@ type Tab = "requirements" | "deadlines" | "about";
 /** Loads the programme from the API and shows it, or says why it cannot. */
 export function ProgramView({ slug }: { slug: string }) {
   const [loaded, reload] = useProgramme(slug);
-  if (loaded.status === "loading") return <p className="text-sm text-muted" role="status" aria-busy="true">Loading the programme…</p>;
+  if (loaded.status === "loading") return <div><h1 className="sr-only">Programme</h1><p className="text-sm text-muted" role="status" aria-busy="true">Loading the programme…</p></div>;
   if (loaded.status === "error") {
     return (
-      <EmptyState title="The programme could not be loaded" action={<Button variant="secondary" onClick={reload}>Try again</Button>}>
+      <EmptyState level={1} title="The programme could not be loaded" action={<Button variant="secondary" onClick={reload}>Try again</Button>}>
         {loaded.error.message}
       </EmptyState>
     );
   }
   if (!loaded.data) {
     return (
-      <EmptyState title="Programme not found" action={<LinkButton href="/programs" variant="secondary">All programmes</LinkButton>}>
+      <EmptyState level={1} title="Programme not found" action={<LinkButton href="/programs" variant="secondary">All programmes</LinkButton>}>
         No programme in the catalogue has this address.
       </EmptyState>
     );

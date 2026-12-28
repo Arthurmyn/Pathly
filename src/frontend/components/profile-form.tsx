@@ -68,7 +68,7 @@ export function ProfileLoadGate({ children }: { children: ReactNode }) {
     );
   }
   if (!ready || load.status !== "loaded") {
-    return <div className="min-h-[60vh] text-sm text-muted" role="status" aria-busy="true">Loading your profile…</div>;
+    return <div className="min-h-[60vh] text-sm text-muted" role="status" aria-busy="true"><h1 className="sr-only">Profile</h1>Loading your profile…</div>;
   }
   return <>{children}</>;
 }

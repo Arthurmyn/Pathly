@@ -126,7 +126,7 @@ export function Select({
     <div ref={root} className={`relative ${variant === "field" ? "block" : "inline-block"} ${className}`} onKeyDown={key}>
       <button
         type="button"
-        aria-label={`${label}: ${current?.label ?? ""}`}
+        aria-label={`${label}: ${current?.label ?? placeholder ?? ""}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
@@ -330,7 +330,7 @@ export function MultiSelect({ label, value, options, placeholder = "Choose", onC
     <div ref={root}>
       <button
         type="button"
-        aria-label={`${label}: ${value.length ? `${value.length} selected` : "none selected"}`}
+        aria-label={`${label}: ${value.length ? `${value.length} selected` : placeholder}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
