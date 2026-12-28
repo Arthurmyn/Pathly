@@ -1,93 +1,67 @@
 "use client";
 
 import Link from "next/link";
-import { formatDate } from "@/lib/dates";
-import { getProgram } from "@/lib/catalogue";
-import { effectiveStatus } from "@/lib/status";
-import { buildQueue, QUEUE_ORDER } from "./admin-data";
-import { useAppState } from "./app-state";
+import { adminErrorText, QUEUE_ORDER } from "@/lib/admin-api";
+import { api } from "@/lib/api/client";
+import { useAuth } from "@/lib/auth/store";
+import { useLoad } from "@/lib/use-catalogue";
 import { StatusBadge } from "./badges";
-import { DemoControls } from "./demo-controls";
-import { Callout, Card, EmptyState, PageHeader } from "./ui";
-import { programs } from "@/lib/catalogue";
+import { Button, Callout, Card, EmptyState, LinkButton, PageHeader } from "./ui";
 
+/**
+ * Administrator overview from the API (DIP-64): how many records wait in each queue and how many
+ * requirements count as Verified today.
+ */
 export function AdminOverview() {
-  const state = useAppState();
-  const { today, audit, requests } = state;
-  const all = state.allRequirements();
-  const queue = buildQueue(all, today);
-  const verified = all.length - queue.length;
-  const deadlineIssues = programs.filter((p) => effectiveStatus(p.deadline, today) !== "verified");
+  const token = useAuth().session?.token ?? null;
+  const [data, reload] = useLoad(`admin-overview:${token}`, async (signal) => {
+    const [queue, programmes] = await Promise.all([
+      api.request("get", "/admin/queue", { token, query: { limit: 1 }, signal }),
+      api.request("get", "/programs", { query: { limit: 200 }, signal }),
+    ]);
+    const counts = queue.counts as Record<string, number>;
+    const total = programmes.items.reduce((n, p) => n + p.requirements_total, 0);
+    const verified = programmes.items.reduce((n, p) => n + p.requirements_verified, 0);
+    return { counts, total, verified, waiting: Object.values(counts).reduce((a, b) => a + b, 0), complete: programmes.total <= programmes.items.length };
+  });
+
+  const header = <PageHeader title="Overview" subtitle="Keep admission data verified. Conflicts come first because they block matching." actions={<LinkButton href="/admin/programmes" variant="secondary">Programmes</LinkButton>} />;
+  if (data.status === "loading") return <div>{header}<p className="text-sm text-muted" aria-busy="true">Loading…</p></div>;
+  if (data.status === "error") {
+    return (
+      <div>
+        {header}
+        <Callout tone="warn"><span role="alert">{adminErrorText(data.error, "load the overview")}</span></Callout>
+        <div className="mt-3"><Button variant="secondary" onClick={reload}>Try again</Button></div>
+      </div>
+    );
+  }
+  const { counts, total, verified, waiting, complete } = data.data;
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Overview" subtitle="Keep admission data verified. Conflicts come first because they block matching." />
-
+      {header}
       <section aria-label="Queues" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {QUEUE_ORDER.map((s) => (
-          <Link key={s} href="/admin/queue" className="rounded-[20px] border border-line bg-surface shadow-[var(--shadow)] p-4 hover:border-primary">
+          <Link key={s} href="/admin/queue" className="rounded-[20px] border border-line bg-surface p-4 shadow-[var(--shadow)] hover:border-primary">
             <StatusBadge status={s} />
-            <p className="mt-3 text-3xl font-semibold tabular-nums">{queue.filter((q) => q.status === s).length}</p>
-            <p className="text-sm text-muted">record{queue.filter((q) => q.status === s).length === 1 ? "" : "s"}</p>
+            <p className="mt-3 text-3xl font-semibold tabular-nums">{counts[s] ?? 0}</p>
+            <p className="text-sm text-muted">record{counts[s] === 1 ? "" : "s"}</p>
           </Link>
         ))}
       </section>
 
-      <Card>
-        <h2 className="font-semibold">Data health</h2>
-        <p className="mt-1 text-sm text-muted">{verified} of {all.length} requirements are Verified on {formatDate(today)}.</p>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2" role="img" aria-label={`${verified} of ${all.length} verified`}>
-          <div className="h-full" style={{ width: `${(verified / all.length) * 100}%`, background: "var(--text)" }} />
-        </div>
-      </Card>
-
-      {deadlineIssues.length > 0 ? (
-        <Callout tone="warn" title="Deadline records that are not Verified">
-          <ul className="mt-1 list-disc pl-5">
-            {deadlineIssues.map((p) => (
-              <li key={p.slug}>{p.name}: {effectiveStatus(p.deadline, today)}. {p.deadline.conflictNote ?? ""}</li>
-            ))}
-          </ul>
-        </Callout>
+      {total > 0 ? (
+        <Card>
+          <h2 className="font-semibold">Data health</h2>
+          <p className="mt-1 text-sm text-muted">{verified} of {total} requirements are Verified today{complete ? "" : " (first 200 programmes)"}.</p>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2" role="img" aria-label={`${verified} of ${total} verified`}>
+            <div className="h-full" style={{ width: `${(verified / total) * 100}%`, background: "var(--text)" }} />
+          </div>
+        </Card>
       ) : null}
 
-      <section className="grid gap-5 lg:grid-cols-2">
-        <Card>
-          <h2 className="font-semibold">Verification requests from applicants</h2>
-          {requests.length === 0 ? (
-            <p className="mt-2 text-sm text-muted">No requests yet. Applicants can request verification from a requirement.</p>
-          ) : (
-            <ul className="mt-3 space-y-2 text-sm">
-              {requests.map((id) => {
-                const r = all.find((x) => x.id === id);
-                if (!r) return null;
-                return (
-                  <li key={id} className="flex items-center justify-between gap-2">
-                    <span>{r.label} <span className="text-muted">· {getProgram(r.programSlug)?.name}</span></span>
-                    <Link href={`/admin/requirements/${id}`} className="text-primary hover:underline">Open</Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Card>
-        <Card>
-          <h2 className="font-semibold">Recent changes</h2>
-          {audit.length === 0 ? (
-            <p className="mt-2 text-sm text-muted">No changes yet. Verify or edit a record to see it here.</p>
-          ) : (
-            <ul className="mt-3 space-y-2 text-sm">
-              {audit.slice(0, 5).map((a) => (
-                <li key={a.id}>{all.find((r) => r.id === a.requirementId)?.label}: {a.from} → <strong>{a.to}</strong> <span className="text-muted">({formatDate(a.at)})</span></li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </section>
-
-      <DemoControls />
-
-      {queue.length === 0 ? <EmptyState title="Everything is verified">Nothing needs attention on this date.</EmptyState> : null}
+      {waiting === 0 ? <EmptyState title="Everything is verified">Nothing needs attention today.</EmptyState> : null}
     </div>
   );
 }
