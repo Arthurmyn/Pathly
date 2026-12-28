@@ -6,7 +6,7 @@
  * and is written to the verification log by the backend. Programmes, requirements and sources are
  * edited through the `/admin` catalogue endpoints.
  */
-import { ApiError, NETWORK_ERROR } from "./api/client";
+import { ApiError, NETWORK_ERROR, type Client } from "./api/client";
 import type { components } from "./api/schema";
 import { formatDate } from "./dates";
 
@@ -128,5 +128,16 @@ export function adminErrorText(error: unknown, doing: string): string {
       return `Please correct: ${validationText(error.detail) ?? error.message}`;
     default:
       return error.status >= 500 ? `Pathly could not ${doing} right now. Try again in a few minutes.` : error.message;
+  }
+}
+
+/** Every record in the queues today, read page by page; `counts` is per queue. */
+export async function fetchQueue(client: Client, token: string | null, signal?: AbortSignal): Promise<Queue> {
+  const limit = 500;
+  const items: QueueItem[] = [];
+  for (let offset = 0; ; offset += limit) {
+    const page = await client.request("get", "/admin/queue", { token, query: { limit, offset }, signal });
+    items.push(...page.items);
+    if (offset + limit >= page.total) return { counts: page.counts, total: page.total, items };
   }
 }
