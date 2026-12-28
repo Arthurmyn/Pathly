@@ -257,7 +257,8 @@ function Topbar({ role, email, onMenu, attention, notices }: { role: Role; email
         </nav>
       </div>
       <div className="flex items-center gap-2">
-        <LanguageSwitcher />
+        {/* On Settings the search box needs the room on small screens; the page has its own Language section. */}
+        <div className={onSettings ? "hidden lg:block" : undefined}><LanguageSwitcher /></div>
         {onSettings ? (
           <div role="search" className="flex w-32 min-w-0 shrink items-center gap-2 rounded-full bg-surface-2 px-3 py-2 sm:w-64 sm:px-4">
             <IconSearch size={16} />
