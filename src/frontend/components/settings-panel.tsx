@@ -91,7 +91,7 @@ export function SettingsPanel() {
   return (
     <div>
       <PageHeader title={t.title} subtitle={t.subtitle} />
-      <div className="grid gap-6 lg:grid-cols-[13rem_1fr] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start">
         <nav aria-label={t.sections} className="flex gap-1 overflow-x-auto lg:sticky lg:top-6 lg:flex-col">
           {NAV.filter((id) => visible(id)).map((id) => (
             <a key={id} href={`#${id}`} className="whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-ink hover:bg-surface-2">{t.nav[id]}</a>

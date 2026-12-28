@@ -68,7 +68,7 @@ export function AdminProgrammes() {
       {programmes.length === 0 ? (
         <EmptyState title="No programmes yet">Add the first programme from its official page.</EmptyState>
       ) : (
-        <div className="relative overflow-x-auto rounded-[20px] border border-line bg-surface shadow-[var(--shadow)]">
+        <div tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens" className="relative overflow-x-auto rounded-[20px] border border-line bg-surface shadow-[var(--shadow)]">
           <table className="w-full min-w-[40rem] text-left text-sm">
             <thead className="border-b border-line text-muted">
               <tr>

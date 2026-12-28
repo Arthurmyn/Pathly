@@ -31,17 +31,17 @@ export function ProgramView({ slug }: { slug: string }) {
   const [loaded, reload] = useProgramme(slug);
   const { m } = useI18n();
   const t = m.programme;
-  if (loaded.status === "loading") return <p className="text-sm text-muted" role="status" aria-busy="true">{t.loading}</p>;
+  if (loaded.status === "loading") return <div><h1 className="sr-only">{m.nav.programme}</h1><p className="text-sm text-muted" role="status" aria-busy="true">{t.loading}</p></div>;
   if (loaded.status === "error") {
     return (
-      <EmptyState title={t.loadError} action={<Button variant="secondary" onClick={reload}>{m.common.tryAgain}</Button>}>
+      <EmptyState level={1} title={t.loadError} action={<Button variant="secondary" onClick={reload}>{m.common.tryAgain}</Button>}>
         {loaded.error.message}
       </EmptyState>
     );
   }
   if (!loaded.data) {
     return (
-      <EmptyState title={t.notFound} action={<LinkButton href="/programs" variant="secondary">{t.all}</LinkButton>}>
+      <EmptyState level={1} title={t.notFound} action={<LinkButton href="/programs" variant="secondary">{t.all}</LinkButton>}>
         {t.notFoundText}
       </EmptyState>
     );

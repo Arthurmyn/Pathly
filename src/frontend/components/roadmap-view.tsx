@@ -156,7 +156,7 @@ export function RoadmapView() {
               </Callout>
             </div>
           ) : null}
-          <PillTabs label={r.filter} value={show} onChange={setShow} tabs={[{ id: "todo", label: r.todo, count: openTasks }, { id: "all", label: r.all, count: totalTasks + 1 }]} />
+          <PillTabs controls={false} label={r.filter} value={show} onChange={setShow} tabs={[{ id: "todo", label: r.todo, count: openTasks }, { id: "all", label: r.all, count: totalTasks + 1 }]} />
           <div className="mt-5 space-y-5">
             {showGeneral ? (
               <section aria-labelledby="rm-general" className="rounded-[20px] border border-line bg-surface p-5 shadow-[var(--shadow)]">
@@ -168,7 +168,7 @@ export function RoadmapView() {
                       <TaskCheck id="rm-profile" checked={profileDone} disabled label={r.completeProfile} onChange={() => {}} />
                       <div className="min-w-0 flex-1">
                         <p className={`font-medium ${profileDone ? "line-through" : ""}`}>{r.completeProfile}</p>
-                        <p className="mt-1 text-sm text-muted">{t.f(r.profileText, { filled: prof.filled, total: prof.total })} <Link href="/app/profile" className="text-primary hover:underline">{r.openProfile}</Link></p>
+                        <p className="mt-1 text-sm text-muted">{t.f(r.profileText, { filled: prof.filled, total: prof.total })} <Link href="/app/profile" className="text-primary underline underline-offset-2">{r.openProfile}</Link></p>
                       </div>
                     </div>
                   </li>

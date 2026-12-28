@@ -56,7 +56,7 @@ export function AdminUsers() {
       {rows.length === 0 ? (
         <EmptyState title="No users match">Try another name, email or status.</EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-[20px] border border-line bg-surface shadow-[var(--shadow)]">
+        <div tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens" className="overflow-x-auto rounded-[20px] border border-line bg-surface shadow-[var(--shadow)]">
           <table className="w-full min-w-[36rem] text-left text-sm">
             <thead className="border-b border-line text-muted">
               <tr><th className="px-4 py-3 font-medium">Name</th><th className="px-4 py-3 font-medium">Email</th><th className="px-4 py-3 font-medium">Registered</th><th className="px-4 py-3 font-medium">Status</th></tr>

@@ -63,7 +63,7 @@ export function OnboardingChat() {
     );
   }
   if (load.status === "loading" || !token) {
-    return <div className="min-h-[60vh] text-sm text-muted" role="status" aria-busy="true">{o.loading}</div>;
+    return <div className="min-h-[60vh] text-sm text-muted" role="status" aria-busy="true"><h1 className="sr-only">{t.m.nav.onboarding}</h1>{o.loading}</div>;
   }
   return <Conversation key={attempt} initial={load.draft} token={token} onRestart={restart} />;
 }

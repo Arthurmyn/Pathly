@@ -32,13 +32,14 @@ export function AdminProgramme({ id }: { id: string }) {
   const [saving, setSaving] = useState<"programme" | "requirement" | null>(null);
   const [formKey, setFormKey] = useState(0);
 
-  const notFound = <EmptyState title="Programme not found" action={<LinkButton href="/admin/programmes">All programmes</LinkButton>} />;
+  const notFound = <EmptyState level={1} title="Programme not found" action={<LinkButton href="/admin/programmes">All programmes</LinkButton>} />;
   if (numeric === null) return notFound;
-  if (data.status === "loading") return <p className="text-sm text-muted" aria-busy="true">Loading the programme…</p>;
+  if (data.status === "loading") return <div><h1 className="sr-only">Programme</h1><p className="text-sm text-muted" role="status" aria-busy="true">Loading the programme…</p></div>;
   if (data.status === "error") {
     if (data.error.status === 404) return notFound;
     return (
       <div>
+        <h1 className="sr-only">Programme</h1>
         <Callout tone="warn"><span role="alert">{adminErrorText(data.error, "load the programme")}</span></Callout>
         <div className="mt-3"><Button variant="secondary" onClick={reload}>Try again</Button></div>
       </div>
