@@ -6,6 +6,7 @@ import { api, type Client } from "./api/client";
 import type { components } from "./api/schema";
 import { fetchProgrammes } from "./catalogue-api";
 import type { Outcome } from "./types";
+import { i18nFor, type I18n } from "./i18n/store";
 
 export type Report = components["schemas"]["EligibilityReport"];
 type Result = components["schemas"]["RequirementResult"];
@@ -81,13 +82,14 @@ export function toReportView(report: Report): ReportView {
 }
 
 /** The sentence under the counts. Never a percentage or a score. */
-export function summarySentence(c: ReportView["counts"]): string {
-  if (c.total === 0) return "No requirements are stored for this programme yet.";
-  if (c.met === c.total) return `All ${c.total} requirements are met.`;
-  const parts = [`${c.met} of ${c.total} met`];
-  if (c.not_met) parts.push(`${c.not_met} not met`);
-  if (c.pending) parts.push(`${c.pending} pending`);
-  if (c.unknown) parts.push(`${c.unknown} unknown`);
+export function summarySentence(c: ReportView["counts"], { m, f }: I18n = i18nFor("en")): string {
+  const w = m.report.counts;
+  if (c.total === 0) return w.none;
+  if (c.met === c.total) return f(w.allMet, { n: c.total });
+  const parts = [f(w.metOf, { met: c.met, total: c.total })];
+  if (c.not_met) parts.push(f(w.notMet, { n: c.not_met }));
+  if (c.pending) parts.push(f(w.pending, { n: c.pending }));
+  if (c.unknown) parts.push(f(w.unknown, { n: c.unknown }));
   return parts.join(", ") + ".";
 }
 
