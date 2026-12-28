@@ -31,7 +31,7 @@ export function ApplicationView({ slug }: { slug: string }) {
 
   const tabs: { id: Tab; label: string; count?: number }[] = [
     { id: "eligibility", label: a.eligibility },
-    { id: "checklist", label: "Checklist" },
+    { id: "checklist", label: a.checklist },
     { id: "deadline", label: a.deadline },
   ];
 
@@ -88,7 +88,7 @@ export function ApplicationView({ slug }: { slug: string }) {
       </div>
 
       <aside className="space-y-4" aria-label={t.m.programme.summary}>
-        <RailCard label="Application status"><ApplicationTracker slug={slug} /></RailCard>
+        <RailCard label={a.statusCard}><ApplicationTracker slug={slug} /></RailCard>
         <RailCard label={a.progress}>
           {state.enrolled.includes(slug) ? (
             <p className="text-sm">{a.enrolledHere}</p>
