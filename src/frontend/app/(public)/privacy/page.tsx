@@ -23,7 +23,8 @@ export default function Privacy() {
         <h2 className="text-xl font-semibold">In this demo</h2>
         <p className="text-muted">
           Your account and your profile are stored on the Pathly server. The AI onboarding does not store your messages; it keeps the values it proposed, the values it could not use
-          and a record of each call to the language model (time, model, outcome and which fields it found). Your shortlist, roadmap progress and settings, and the profile fields the
+          and a record of each call to the language model (time, model, outcome and which fields it found). The advisor keeps your questions, with e-mail addresses, phone and
+          identity numbers and introduced names removed, and its answers as chat history on the server. Your shortlist, roadmap progress and settings, and the profile fields the
           server does not take (educational programme, speciality, work role and exam scores), live only in this browser (local storage). Deleting the account on the server is not
           connected to the Settings page yet.
         </p>
