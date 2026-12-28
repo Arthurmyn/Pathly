@@ -367,9 +367,10 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
   return inner;
 }
 
-/** Records waiting in the verification queues, from the API; 0 for other roles or on an error. */
+/** Records waiting in the verification queues, from the API, read again on every page; 0 for other roles or on an error. */
 function useQueueCount(admin: boolean): number {
   const token = useAuth().session?.token ?? null;
+  const pathname = usePathname();
   const [count, setCount] = useState<{ token: string | null; n: number } | null>(null);
   useEffect(() => {
     if (!admin || !token) return;
@@ -379,6 +380,6 @@ function useQueueCount(admin: boolean): number {
       () => undefined, // the badge is a hint; the queue page shows the error
     );
     return () => controller.abort();
-  }, [admin, token]);
+  }, [admin, token, pathname]);
   return admin && count && count.token === token ? count.n : 0;
 }
