@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { adminErrorText, nextStatuses, parseValue, queueReason, statusChangeProblem, valueText, type QueueItem, type RecordStatus } from "@/lib/admin-api";
+import { adminErrorText, allPages, nextStatuses, parseValue, queueReason, statusChangeProblem, valueText, type QueueItem, type RecordStatus } from "@/lib/admin-api";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/client";
 
 const BACKEND = path.resolve(__dirname, "../../src/backend/app/domain/verification.py");
@@ -84,5 +84,17 @@ describe("adminErrorText", () => {
     expect(adminErrorText(new ApiError(401, "unauthorized", "x"), "save")).toMatch(/Log in again/);
     expect(adminErrorText(new ApiError(403, "forbidden", "x"), "save")).toMatch(/Only administrators/);
     expect(adminErrorText(new ApiError(0, NETWORK_ERROR, "x"), "save")).toMatch(/Cannot reach Pathly/);
+  });
+});
+
+describe("allPages", () => {
+  it("reads until a page is not full", async () => {
+    const offsets: number[] = [];
+    const all = await allPages(async (limit, offset) => {
+      offsets.push(offset);
+      return offset === 0 ? [1, 2] : [3];
+    }, 2);
+    expect(all).toEqual([1, 2, 3]);
+    expect(offsets).toEqual([0, 2]);
   });
 });

@@ -141,3 +141,13 @@ export async function fetchQueue(client: Client, token: string | null, signal?: 
     if (offset + limit >= page.total) return { counts: page.counts, total: page.total, items };
   }
 }
+
+/** Every item of a list endpoint that pages with limit and offset but gives no total. */
+export async function allPages<T>(read: (limit: number, offset: number) => Promise<T[]>, limit = 500): Promise<T[]> {
+  const all: T[] = [];
+  for (let offset = 0; ; offset += limit) {
+    const page = await read(limit, offset);
+    all.push(...page);
+    if (page.length < limit) return all;
+  }
+}
