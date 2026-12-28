@@ -72,12 +72,17 @@ class ProgrammeCatalogue:
             + " LIMIT %(limit)s OFFSET %(offset)s",
             dict(params, limit=limit, offset=offset),
         ).fetchall()
-        counts = self._counts([row["id"] for row in rows], today)
+        ids = [row["id"] for row in rows]
+        counts = self._counts(ids, today)
+        deadlines = self._application_deadlines(ids, today)
         return ProgrammeList(
             total=total["n"],
             limit=limit,
             offset=offset,
-            items=[self._summary(row, *counts.get(row["id"], (0, 0))) for row in rows],
+            items=[
+                self._summary(row, *counts.get(row["id"], (0, 0)), deadlines.get(row["id"]))
+                for row in rows
+            ],
         )
 
     def get(self, programme_id: int, today: date) -> Optional[ProgrammeWithRequirements]:
@@ -107,7 +112,8 @@ class ProgrammeCatalogue:
             ).fetchall()
         ]
         verified = sum(1 for r in requirements if r.status == DataStatus.VERIFIED.value)
-        summary = self._summary(row, len(requirements), verified)
+        application = next((d for d in deadlines if d.kind == "application"), None)
+        summary = self._summary(row, len(requirements), verified, application)
         return ProgrammeWithRequirements(
             **summary.model_dump(), requirements=requirements, deadlines=deadlines
         )
@@ -131,8 +137,28 @@ class ProgrammeCatalogue:
                 verified[r["programme_id"]] += 1
         return {pid: (total[pid], verified[pid]) for pid in programme_ids}
 
+    def _application_deadlines(
+        self, programme_ids: List[int], today: date
+    ) -> Dict[int, DeadlineView]:
+        """The first application deadline of each programme, with its status today."""
+        if not programme_ids:
+            return {}
+        rows = self._conn.execute(
+            "SELECT d.*, " + _SOURCE + " FROM deadlines d "
+            "JOIN sources s ON s.id = d.source_id "
+            "WHERE d.programme_id = ANY(%s) AND d.kind = 'application' "
+            "ORDER BY d.programme_id, d.pathway, d.id",
+            (programme_ids,),
+        ).fetchall()
+        found: Dict[int, DeadlineView] = {}
+        for r in rows:
+            found.setdefault(r["programme_id"], self._deadline_view(r, today))
+        return found
+
     @staticmethod
-    def _summary(row: dict, total: int, verified: int) -> ProgrammeSummary:
+    def _summary(
+        row: dict, total: int, verified: int, deadline: Optional[DeadlineView] = None
+    ) -> ProgrammeSummary:
         return ProgrammeSummary(
             id=row["id"],
             slug=row["slug"],
@@ -150,6 +176,7 @@ class ProgrammeCatalogue:
             ),
             requirements_total=total,
             requirements_verified=verified,
+            application_deadline=deadline,
         )
 
     @staticmethod

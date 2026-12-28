@@ -2125,6 +2125,17 @@
       },
       "ProgrammeWithRequirements": {
         "properties": {
+          "application_deadline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeadlineView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The programme's application deadline with its status today, if it has one"
+          },
           "deadlines": {
             "items": {
               "$ref": "#/components/schemas/DeadlineView"
@@ -4143,6 +4154,17 @@
       },
       "app__schemas__programmes__ProgrammeSummary": {
         "properties": {
+          "application_deadline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeadlineView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The programme's application deadline with its status today, if it has one"
+          },
           "field": {
             "title": "Field",
             "type": "string"
