@@ -1,21 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { formatDate } from "@/lib/dates";
-import { evaluateProgram, summarize } from "@/lib/eligibility";
 import { getProgram, getUniversity, LEVEL_LABEL } from "@/lib/catalogue";
 import { effectiveStatus } from "@/lib/status";
 import { useAppState } from "./app-state";
 import { DeadlineLine } from "./deadline-line";
+import { EligibilityReport } from "./eligibility-report";
 import { IconChat } from "./icons";
-import { OutcomeBar } from "./outcome-bar";
 import { PillTabs } from "./pill-tabs";
 import { BookmarkButton, ShareButton, TitleRow, UniversityCard } from "./page-hero";
-import { hasProfileData } from "./profile-utils";
 import { RailCard, RelatedList, SourceList } from "./rail";
 import { relatedFor, sourcesFor } from "./rail-data";
-import { RequirementRow } from "./requirement-row";
-import { Callout, Card, EmptyState, LinkButton, Tag } from "./ui";
+import { Callout, Card, LinkButton, Tag } from "./ui";
 import { StatusBadge } from "./badges";
 
 type Tab = "eligibility" | "deadline";
@@ -25,17 +22,12 @@ export function ApplicationView({ slug }: { slug: string }) {
   const [tab, setTab] = useState<Tab>("eligibility");
   const program = getProgram(slug)!;
   const uni = getUniversity(program.universityId)!;
-  const { today, profile } = state;
+  const { today } = state;
   const reqs = state.requirementsFor(slug);
-  const hasProfile = hasProfileData(profile);
-
-  const results = useMemo(() => evaluateProgram(profile, reqs, today), [profile, reqs, today]);
-  const summary = summarize(results);
-  const byId = new Map(results.map((r) => [r.requirementId, r]));
   const dStatus = effectiveStatus(program.deadline, today);
 
   const tabs: { id: Tab; label: string; count?: number }[] = [
-    { id: "eligibility", label: "Eligibility", count: reqs.length },
+    { id: "eligibility", label: "Eligibility" },
     { id: "deadline", label: "Deadline" },
   ];
 
@@ -57,20 +49,10 @@ export function ApplicationView({ slug }: { slug: string }) {
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
               <span className="inline-flex items-center gap-2">Deadline <strong>{dStatus === "verified" ? formatDate(program.deadline.date) : "not verified"}</strong><StatusBadge status={dStatus} quiet /></span>
             </div>
-            <div className="mt-3"><OutcomeBar summary={summary} /></div>
-            <p className="mt-3 text-sm text-muted">{summary.sentence}</p>
           </Card>
         </div>
 
-        {!hasProfile ? (
-          <EmptyState
-            title="Add your profile to see your results"
-            action={<LinkButton href="/app/profile">Edit my profile</LinkButton>}
-          >
-            Without a profile every requirement is Unknown, so there is nothing to plan yet.
-          </EmptyState>
-        ) : (
-          <>
+        <>
             <PillTabs<Tab>
               label="Application sections"
               value={tab}
@@ -81,11 +63,7 @@ export function ApplicationView({ slug }: { slug: string }) {
             <div className="mt-5">
               {tab === "eligibility" ? (
                 <div role="tabpanel" id="panel-eligibility" aria-labelledby="tab-eligibility">
-                  <ul className="divide-y divide-line overflow-hidden rounded-[20px] border border-line bg-surface shadow-[var(--shadow)]">
-                    {reqs.map((r) => (
-                      <RequirementRow key={r.id} requirement={r} today={today} result={byId.get(r.id)} />
-                    ))}
-                  </ul>
+                  <EligibilityReport slug={slug} />
                 </div>
               ) : null}
 
@@ -96,8 +74,7 @@ export function ApplicationView({ slug }: { slug: string }) {
                 </div>
               ) : null}
             </div>
-          </>
-        )}
+        </>
       </div>
 
       <aside className="space-y-4" aria-label="Summary">
