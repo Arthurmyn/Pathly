@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/store";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { IconCheck, IconChevron } from "./icons";
@@ -49,7 +50,7 @@ export function Select({
   label,
   value,
   options,
-  placeholder = "Not set",
+  placeholder,
   onChange,
   icon,
   variant = "field",
@@ -65,13 +66,15 @@ export function Select({
   variant?: "field" | "pill" | "compact";
   className?: string;
 }) {
+  const { m } = useI18n();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const [box, setBox] = useState<{ left: number; top?: number; bottom?: number; minWidth: number } | null>(null);
   const listId = useId();
-  const all: SelectOption[] = placeholder != null ? [{ value: "", label: placeholder }, ...options] : options;
+  const empty = placeholder === undefined ? m.form.notSet : placeholder;
+  const all: SelectOption[] = empty != null ? [{ value: "", label: empty }, ...options] : options;
   const current = all.find((o) => o.value === (value ?? ""));
 
   useEffect(() => {
@@ -135,7 +138,7 @@ export function Select({
       >
         <span className="flex min-w-0 items-center gap-2.5">
           {icon ? <span className="text-muted">{icon}</span> : null}
-          <span className={`truncate ${value ? "font-medium" : "text-muted"} ${variant === "pill" ? "font-medium text-ink" : ""}`}>{current?.label ?? placeholder}</span>
+          <span className={`truncate ${value ? "font-medium" : "text-muted"} ${variant === "pill" ? "font-medium text-ink" : ""}`}>{current?.label ?? empty}</span>
         </span>
         <span className={`shrink-0 text-muted transition-transform duration-150 ${open ? "-rotate-90" : "rotate-90"}`}><IconChevron size={14} /></span>
       </button>
@@ -173,7 +176,7 @@ export function Select({
   );
 }
 
-export function SelectField({ label, value, options, placeholder = "Not set", help, onChange }: { label: string; value: string | null; options: SelectOption[]; placeholder?: string; help?: string; onChange: (v: string | null) => void }) {
+export function SelectField({ label, value, options, placeholder, help, onChange }: { label: string; value: string | null; options: SelectOption[]; placeholder?: string; help?: string; onChange: (v: string | null) => void }) {
   return (
     <div className="text-sm font-medium">
       <span>{label}</span>
@@ -185,6 +188,7 @@ export function SelectField({ label, value, options, placeholder = "Not set", he
 
 /** Number field: valid values commit immediately, out-of-range values show a message and are not committed. */
 export function NumberField({ label, value, min, max, step = 1, help, onCommit, compact = false }: { label: string; value: number | null; min: number; max: number; step?: number; help?: string; onCommit: (v: number | null) => void; compact?: boolean }) {
+  const { m, f } = useI18n();
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState<string | null>(null);
   const shown = text ?? (value == null ? "" : String(value));
@@ -203,7 +207,7 @@ export function NumberField({ label, value, min, max, step = 1, help, onCommit, 
           setText(raw);
           if (raw.trim() === "") { setError(null); return onCommit(null); }
           const n = Number(raw);
-          if (Number.isNaN(n) || n < min || n > max) return setError(`Enter a number from ${min} to ${max}.`);
+          if (Number.isNaN(n) || n < min || n > max) return setError(f(m.form.range, { min, max }));
           setError(null);
           onCommit(n);
         }}
@@ -276,16 +280,18 @@ export function Section({ title, badge, description, children }: { title: string
 }
 
 export function CompleteBadge({ filled, total }: { filled: number; total: number }) {
+  const { m, f } = useI18n();
   const done = filled === total;
   return (
     <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${done ? "bg-success-bg text-success" : "bg-surface-2 text-muted"}`}>
-      {done ? "Complete" : `${filled} of ${total}`}
+      {done ? m.profile.complete : f(m.profile.ofTotal, { filled, total })}
     </span>
   );
 }
 
 /** Multi-choice dropdown with a search box; chosen values appear as removable chips below. */
-export function MultiSelect({ label, value, options, placeholder = "Choose", onChange }: { label: string; value: string[]; options: string[]; placeholder?: string; onChange: (v: string[]) => void }) {
+export function MultiSelect({ label, value, options, placeholder, onChange }: { label: string; value: string[]; options: string[]; placeholder?: string; onChange: (v: string[]) => void }) {
+  const { m, f } = useI18n();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [box, setBox] = useState<{ left: number; top?: number; bottom?: number; width: number } | null>(null);
@@ -337,14 +343,14 @@ export function MultiSelect({ label, value, options, placeholder = "Choose", onC
         onClick={() => (open ? setOpen(false) : show())}
         className={`mt-1.5 flex w-full items-center justify-between gap-3 rounded-xl border bg-surface py-2 pl-3 pr-2.5 text-sm transition-colors ${open ? "border-primary" : "border-line hover:border-strong"}`}
       >
-        <span className={value.length ? "font-medium" : "text-muted"}>{value.length ? `${value.length} selected` : placeholder}</span>
+        <span className={value.length ? "font-medium" : "text-muted"}>{value.length ? f(m.form.selected, { n: value.length }) : placeholder ?? m.form.choose}</span>
         <span className={`shrink-0 text-muted transition-transform duration-150 ${open ? "-rotate-90" : "rotate-90"}`}><IconChevron size={14} /></span>
       </button>
       {value.length ? (
         <ul className="mt-2 flex flex-wrap gap-2" aria-label={`${label}, selected`}>
           {value.map((v) => (
             <li key={v}>
-              <button type="button" onClick={() => toggle(v)} aria-label={`Remove ${v}`} className="press inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary-soft px-3 py-1 text-sm font-medium text-primary">
+              <button type="button" onClick={() => toggle(v)} aria-label={f(m.form.remove, { value: v })} className="press inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary-soft px-3 py-1 text-sm font-medium text-primary">
                 {v} <span aria-hidden="true">×</span>
               </button>
             </li>
@@ -358,12 +364,12 @@ export function MultiSelect({ label, value, options, placeholder = "Choose", onC
                 autoFocus
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                aria-label={`Search ${label.toLowerCase()}`}
-                placeholder="Search"
+                aria-label={f(m.form.searchIn, { label: label.toLowerCase() })}
+                placeholder={m.form.search}
                 className="mb-1.5 w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm focus:border-primary focus:bg-surface"
               />
               <ul role="listbox" aria-multiselectable="true" aria-label={label} className="max-h-60 overflow-auto">
-                {shown.length === 0 ? <li className="px-3 py-2 text-sm text-muted">Nothing found</li> : null}
+                {shown.length === 0 ? <li className="px-3 py-2 text-sm text-muted">{m.form.nothing}</li> : null}
                 {shown.map((o) => {
                   const on = value.includes(o);
                   return (
