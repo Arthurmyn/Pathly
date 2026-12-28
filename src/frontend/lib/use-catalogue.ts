@@ -7,14 +7,14 @@ import { fetchProgramme, fetchProgrammes, type CatalogueEntry, type CataloguePro
 export type Loaded<T> = { status: "loading" } | { status: "error"; error: ApiError } | { status: "ready"; data: T };
 
 function asApiError(error: unknown): ApiError {
-  return error instanceof ApiError ? error : new ApiError(0, "unexpected_error", "Something went wrong while loading the catalogue.");
+  return error instanceof ApiError ? error : new ApiError(0, "unexpected_error", "Something went wrong while loading this page.");
 }
 
 /**
  * Runs `load` when `key` changes and again when `reload` is called; a newer run cancels the older one.
  * An answer belongs to the run that asked for it, so while a new run is under way the state is "loading".
  */
-function useLoad<T>(key: string, load: (signal: AbortSignal) => Promise<T>): [Loaded<T>, () => void] {
+export function useLoad<T>(key: string, load: (signal: AbortSignal) => Promise<T>): [Loaded<T>, () => void] {
   const [attempt, setAttempt] = useState(0);
   const token = `${key}#${attempt}`;
   const [answer, setAnswer] = useState<{ token: string; value: Loaded<T> } | null>(null);

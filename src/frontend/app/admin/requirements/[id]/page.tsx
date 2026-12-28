@@ -1,19 +1,15 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { RequirementEditor } from "@/components/requirement-editor";
-import { getRequirement, requirements } from "@/lib/catalogue";
 
+// Requirements come from the API when the page is opened, so the build knows none of them. Cache
+// Components needs at least one entry; the placeholder renders "Requirement not found".
 export function generateStaticParams() {
-  // Cache Components needs at least one entry; while the catalogue is empty the placeholder
-  // renders "not found".
-  const params = requirements.map((r) => ({ id: r.id }));
-  return params.length ? params : [{ id: "none" }];
+  return [{ id: "none" }];
 }
 
 export const metadata: Metadata = { title: "Requirement" };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!getRequirement(id)) notFound();
   return <RequirementEditor id={id} />;
 }

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { getInstitution } from "@/lib/institutions";
-import { getProgram, getRequirement } from "@/lib/catalogue";
+import { api } from "@/lib/api/client";
+import { useAuth } from "@/lib/auth/store";
+import { getProgram } from "@/lib/catalogue";
 import { effectiveStatus } from "@/lib/status";
 import { buildNotices, type Notice } from "@/lib/notifications";
-import { buildQueue } from "./admin-data";
 import { useAppState, useServerProfile, type Role } from "./app-state";
 import {
   IconBell,
@@ -57,6 +58,7 @@ function navFor(area: Area, role: Role, queueCount: number): NavGroup[] {
         items: [
           { href: "/admin", label: "Overview", icon: IconHome, exact: true },
           { href: "/admin/queue", label: "Verification queue", icon: IconDatabase, badge: queueCount },
+          { href: "/admin/programmes", label: "Programmes", icon: IconLayers },
           { href: "/admin/audit-log", label: "Audit log", icon: IconClock },
           { href: "/admin/users", label: "Users", icon: IconUser },
         ],
@@ -138,6 +140,7 @@ const STATIC_CRUMBS: { [path: string]: Crumb[] } = {
   "/admin": [{ label: "Admin", href: "/admin" }, { label: "Overview" }],
   "/admin/queue": [{ label: "Admin", href: "/admin" }, { label: "Verification queue" }],
   "/admin/audit-log": [{ label: "Admin", href: "/admin" }, { label: "Audit log" }],
+  "/admin/programmes": [{ label: "Admin", href: "/admin" }, { label: "Programmes" }],
   "/admin/users": [{ label: "Admin", href: "/admin" }, { label: "Users" }],
 };
 
@@ -155,7 +158,10 @@ function crumbsFor(pathname: string): Crumb[] {
     return [{ label: "Workspace", href: "/app" }, { label: "Applications", href: "/app/applications" }, { label: getProgram(parts[2])?.name ?? parts[2] }];
   }
   if (parts[0] === "admin" && parts[1] === "requirements" && parts[2]) {
-    return [{ label: "Admin", href: "/admin" }, { label: "Verification queue", href: "/admin/queue" }, { label: getRequirement(parts[2])?.label ?? parts[2] }];
+    return [{ label: "Admin", href: "/admin" }, { label: "Verification queue", href: "/admin/queue" }, { label: "Requirement" }];
+  }
+  if (parts[0] === "admin" && parts[1] === "programmes" && parts[2]) {
+    return [{ label: "Admin", href: "/admin" }, { label: "Programmes", href: "/admin/programmes" }, { label: "Programme" }];
   }
   return [{ label: "Home", href: "/" }, { label: parts[parts.length - 1] ?? "" }];
 }
@@ -290,7 +296,7 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
   const role = state.ready ? state.role : "guest";
   const collapsed = state.ready && state.collapsed;
 
-  const queueCount = area === "admin" || role === "admin" ? buildQueue(state.allRequirements(), state.today).length : 0;
+  const queueCount = useQueueCount(role === "admin");
   const attention =
     role === "admin"
       ? queueCount
@@ -359,4 +365,21 @@ export function Shell({ area, children }: { area: Area; children: ReactNode }) {
   if (area === "app") return <RequireRole role="applicant">{inner}</RequireRole>;
   if (area === "admin") return <RequireRole role="admin">{inner}</RequireRole>;
   return inner;
+}
+
+/** Records waiting in the verification queues, from the API, read again on every page; 0 for other roles or on an error. */
+function useQueueCount(admin: boolean): number {
+  const token = useAuth().session?.token ?? null;
+  const pathname = usePathname();
+  const [count, setCount] = useState<{ token: string | null; n: number } | null>(null);
+  useEffect(() => {
+    if (!admin || !token) return;
+    const controller = new AbortController();
+    api.request("get", "/admin/queue", { token, query: { limit: 1 }, signal: controller.signal }).then(
+      (q) => setCount({ token, n: Object.values(q.counts as Record<string, number>).reduce((a, b) => a + b, 0) }),
+      () => undefined, // the badge is a hint; the queue page shows the error
+    );
+    return () => controller.abort();
+  }, [admin, token, pathname]);
+  return admin && count && count.token === token ? count.n : 0;
 }
