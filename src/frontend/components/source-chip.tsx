@@ -1,11 +1,15 @@
-import { formatDate } from "@/lib/dates";
+"use client";
+
+import { useI18n } from "@/lib/i18n/store";
 import type { Source } from "@/lib/types";
 import { IconLink } from "./icons";
 
 /** Source link with its tier and an absolute verification date. */
-export function SourceChip({ source, date, dateLabel = "Verified", plain = false }: { source: Source | null; date: string | null; dateLabel?: string; plain?: boolean }) {
+export function SourceChip({ source, date, dateLabel, plain = false }: { source: Source | null; date: string | null; /** a text with a `{date}` placeholder */ dateLabel?: string; plain?: boolean }) {
+  const t = useI18n();
+  const { m, f } = t;
   if (!source) {
-    return <span className="text-xs text-muted">No source stored</span>;
+    return <span className="text-xs text-muted">{m.source.none}</span>;
   }
   const host = source.url.replace(/^https?:\/\//, "").split("/")[0];
   return (
@@ -20,9 +24,9 @@ export function SourceChip({ source, date, dateLabel = "Verified", plain = false
         {plain ? null : <IconLink size={12} />}
         {host}
       </a>
-      <span>Tier {source.tier}</span>
-      {date ? <span>{dateLabel} {formatDate(date)}</span> : <span>not verified</span>}
-      {source.retrievedAt ? <span>retrieved {formatDate(source.retrievedAt)}{source.snapshot ? ", page archived" : ", page not archived"}</span> : null}
+      <span>{f(m.source.tier, { n: source.tier })}</span>
+      {date ? <span>{f(dateLabel ?? m.source.verified, { date: t.date(date) })}</span> : <span>{m.source.notVerified}</span>}
+      {source.retrievedAt ? <span>{f(m.source.retrieved, { date: t.date(source.retrievedAt) })}{source.snapshot ? m.source.archived : m.source.notArchived}</span> : null}
     </span>
   );
 }

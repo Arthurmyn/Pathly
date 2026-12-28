@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { formatDate } from "@/lib/dates";
-import { LEVEL_LABEL } from "@/lib/catalogue";
+import { useI18n } from "@/lib/i18n/store";
 import { useProgrammes } from "@/lib/use-catalogue";
 import { matchesPreferences } from "@/lib/settings";
 import { effectiveStatus } from "@/lib/status";
@@ -67,6 +66,9 @@ const IconGrid = (p: { size?: number }) => (
 
 export function Catalogue() {
   const { today, settings, profile } = useAppState();
+  const t = useI18n();
+  const { m } = t;
+  const c = m.catalogue;
   const [f, setF] = useState<Filters>(EMPTY);
   const urlQuery = useSearchParams().get("q") ?? "";
   const [typed, setTyped] = useState<string | null>(null);
@@ -148,11 +150,11 @@ export function Catalogue() {
   }
 
   if (everything.status === "loading") {
-    return <p className="text-sm text-muted" role="status" aria-busy="true">Loading programmes…</p>;
+    return <p className="text-sm text-muted" role="status" aria-busy="true">{m.pages.programmes.loading}</p>;
   }
   if (everything.status === "error") {
     return (
-      <EmptyState title="Programmes could not be loaded" action={<Button variant="secondary" onClick={() => { reloadEverything(); reloadAnswer(); }}>Try again</Button>}>
+      <EmptyState title={c.loadError} action={<Button variant="secondary" onClick={() => { reloadEverything(); reloadAnswer(); }}>{m.common.tryAgain}</Button>}>
         {everything.error.message}
       </EmptyState>
     );
@@ -160,15 +162,15 @@ export function Catalogue() {
   if (everything.data.length === 0) {
     return (
       <EmptyState
-        title="No programmes yet"
+        title={c.emptyTitle}
         action={
           <div className="flex flex-wrap justify-center gap-2">
-            <Link href="/programs?tab=specialities" className="btn rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold hover:bg-surface-2">Bolashak specialities</Link>
-            <Link href="/institutions" className="btn rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold hover:bg-surface-2">Institutions</Link>
+            <Link href="/programs?tab=specialities" className="btn rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold hover:bg-surface-2">{c.bolashakShort}</Link>
+            <Link href="/institutions" className="btn rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold hover:bg-surface-2">{c.institutions}</Link>
           </div>
         }
       >
-        Programmes appear here once their requirements are verified against official sources.
+        {c.emptyText}
       </EmptyState>
     );
   }
@@ -177,64 +179,64 @@ export function Catalogue() {
     <div>
       <div className="flex flex-wrap items-center gap-3">
         <label className="relative block min-w-0 flex-1 basis-72">
-          <span className="sr-only">Search the catalogue</span>
+          <span className="sr-only">{c.search}</span>
           <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted"><IconSearch size={18} /></span>
           <input
             type="search"
             value={query}
             onChange={(e) => setTyped(e.target.value)}
-            placeholder="Search by programme, university or field"
+            placeholder={c.searchHint}
             className="w-full rounded-full border border-line bg-surface py-3 pl-11 pr-4 text-sm shadow-[var(--shadow)] transition-colors focus:border-primary"
           />
         </label>
         <Select
           variant="pill"
-          label="Sort by"
+          label={c.sortBy}
           icon={<IconFilter size={16} />}
           placeholder={null}
           value={sort}
-          options={[{ value: "name", label: "Sort: Name" }, { value: "deadline", label: "Sort: Deadline" }, { value: "verified", label: "Sort: Most verified" }]}
+          options={[{ value: "name", label: c.sortName }, { value: "deadline", label: c.sortDeadline }, { value: "verified", label: c.sortVerified }]}
           onChange={(v) => setSort((v ?? "name") as Sort)}
         />
         <button type="button" onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters} className="press inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-medium lg:hidden">
-          <IconFilter size={16} /> Filters{activeCount ? ` (${activeCount})` : ""}
+          <IconFilter size={16} /> {c.filters}{activeCount ? ` (${activeCount})` : ""}
         </button>
       </div>
 
       <div className="mt-5 grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
-        <aside aria-label="Filters" className={`${showFilters ? "block" : "hidden"} self-start rounded-[20px] lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:overscroll-contain border border-line bg-surface px-5 py-2 shadow-[var(--shadow)] lg:block`}>
+        <aside aria-label={c.filters} className={`${showFilters ? "block" : "hidden"} self-start rounded-[20px] lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:overscroll-contain border border-line bg-surface px-5 py-2 shadow-[var(--shadow)] lg:block`}>
           <div className="flex items-center justify-between py-3">
-            <h2 className="font-semibold">Filters</h2>
-            {activeCount ? <button type="button" onClick={clear} className="text-sm font-medium text-primary hover:underline">Clear filters</button> : null}
+            <h2 className="font-semibold">{c.filters}</h2>
+            {activeCount ? <button type="button" onClick={clear} className="text-sm font-medium text-primary hover:underline">{c.clear}</button> : null}
           </div>
-          <FilterGroup title="Degree level">
-            <Option type="radio" name="level" label="All levels" count={passing("level").length} checked={!active.level} onChange={() => setF((s) => ({ ...s, level: null }))} />
+          <FilterGroup title={c.levelGroup}>
+            <Option type="radio" name="level" label={c.allLevels} count={passing("level").length} checked={!active.level} onChange={() => setF((s) => ({ ...s, level: null }))} />
             {(["bachelor", "master", "phd"] as const).map((l) => (
-              <Option key={l} type="radio" name="level" label={LEVEL_LABEL[l]} count={count("level", l)} checked={active.level === l} onChange={() => setF((s) => ({ ...s, level: l }))} />
+              <Option key={l} type="radio" name="level" label={m.level[l]} count={count("level", l)} checked={active.level === l} onChange={() => setF((s) => ({ ...s, level: l }))} />
             ))}
           </FilterGroup>
-          {checkboxGroup("Study format", "format")}
-          <FilterGroup title="Country">
+          {checkboxGroup(c.format, "format")}
+          <FilterGroup title={c.country}>
             {distinct("country").map((v) => (
               <Option key={v} type="checkbox" name="country" label={v} count={count("country", v)} checked={countries.includes(v)} onChange={() => toggleCountry(v)} />
             ))}
-            {profileCountries.length && f.country === null ? <p className="pt-1 text-xs text-muted">Set from your profile.</p> : null}
+            {profileCountries.length && f.country === null ? <p className="pt-1 text-xs text-muted">{c.fromProfile}</p> : null}
           </FilterGroup>
-          {checkboxGroup("University", "university")}
-          {checkboxGroup("Field of study", "field")}
-          {checkboxGroup("Language of instruction", "language")}
-          <FilterGroup title="Verification status">
-            <Option type="radio" name="check" label="Any" checked={!active.check} onChange={() => setF((s) => ({ ...s, check: null }))} />
-            <Option type="radio" name="check" label="Fully verified" count={count("check", "full")} checked={active.check === "full"} onChange={() => setF((s) => ({ ...s, check: "full" }))} />
-            <Option type="radio" name="check" label="Needs review" count={count("check", "review")} checked={active.check === "review"} onChange={() => setF((s) => ({ ...s, check: "review" }))} />
+          {checkboxGroup(c.university, "university")}
+          {checkboxGroup(c.field, "field")}
+          {checkboxGroup(c.language, "language")}
+          <FilterGroup title={c.check}>
+            <Option type="radio" name="check" label={c.any} checked={!active.check} onChange={() => setF((s) => ({ ...s, check: null }))} />
+            <Option type="radio" name="check" label={c.fullyVerified} count={count("check", "full")} checked={active.check === "full"} onChange={() => setF((s) => ({ ...s, check: "full" }))} />
+            <Option type="radio" name="check" label={c.needsReview} count={count("check", "review")} checked={active.check === "review"} onChange={() => setF((s) => ({ ...s, check: "review" }))} />
           </FilterGroup>
         </aside>
 
-        <section aria-label="Programmes" className="min-w-0">
+        <section aria-label={c.programmes} className="min-w-0">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <p className="text-sm text-muted" aria-live="polite">{rows.length} programme{rows.length === 1 ? "" : "s"}</p>
-            <div role="group" aria-label="View" className="inline-flex rounded-full border border-line bg-surface p-0.5">
-              {([["list", "List view", <IconList key="l" size={16} />], ["grid", "Grid view", <IconGrid key="g" />]] as const).map(([v, name, icon]) => (
+            <p className="text-sm text-muted" aria-live="polite">{t.p(rows.length, c.count)}</p>
+            <div role="group" aria-label={c.view} className="inline-flex rounded-full border border-line bg-surface p-0.5">
+              {([["list", c.listView, <IconList key="l" size={16} />], ["grid", c.gridView, <IconGrid key="g" />]] as const).map(([v, name, icon]) => (
                 <button
                   key={v}
                   type="button"
@@ -248,10 +250,10 @@ export function Catalogue() {
               ))}
             </div>
           </div>
-          {answer.status === "error" ? <p className="mb-3 text-sm" style={{ color: "var(--st-conflict-fg)" }} role="alert">The API could not apply the filters ({answer.error.message}); showing the filters worked out in the browser.</p> : null}
+          {answer.status === "error" ? <p className="mb-3 text-sm" style={{ color: "var(--st-conflict-fg)" }} role="alert">{t.f(c.apiFilterError, { error: answer.error.message })}</p> : null}
           {rows.length === 0 ? (
-            <EmptyState title="No programmes match your filters" action={<button type="button" onClick={clear} className="btn rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold hover:bg-surface-2">Clear filters</button>}>
-              Try another degree level or country, or clear the search.
+            <EmptyState title={c.noMatch} action={<button type="button" onClick={clear} className="btn rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold hover:bg-surface-2">{c.clear}</button>}>
+              {c.noMatchText}
             </EmptyState>
           ) : (
             <div className="space-y-8">
@@ -260,7 +262,7 @@ export function Catalogue() {
               if (group.length === 0) return null;
               return (
             <section key={level} aria-labelledby={`level-${level}`}>
-            <h2 id={`level-${level}`} className="mb-3 text-lg font-semibold">{LEVEL_LABEL[level]} programmes <span className="text-sm font-normal text-muted">{group.length}</span></h2>
+            <h2 id={`level-${level}`} className="mb-3 text-lg font-semibold">{t.f(c.levelProgrammes, { level: m.level[level] })} <span className="text-sm font-normal text-muted">{group.length}</span></h2>
             <ul className={view === "grid" ? "stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3" : "stagger space-y-3"}>
               {group.map(({ p, uni, verified, total, dStatus, match }) => (
                 <li key={p.slug}>
@@ -270,16 +272,16 @@ export function Catalogue() {
                         <h3 className="text-lg font-semibold">{p.name}</h3>
                         <p className="text-sm text-muted">{uni.name} · {[uni.city, uni.country].filter(Boolean).join(", ")}</p>
                       </div>
-                      <div className="flex flex-wrap gap-2"><Tag>{LEVEL_LABEL[p.level]}</Tag><Tag>{p.field}</Tag><Tag>{p.format}</Tag>{match ? <Tag>Matches your preferences</Tag> : null}</div>
+                      <div className="flex flex-wrap gap-2"><Tag>{m.level[p.level]}</Tag><Tag>{p.field}</Tag><Tag>{p.format}</Tag>{match ? <Tag>{c.matches}</Tag> : null}</div>
                     </div>
                     <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4 text-sm">
                       <div className="flex items-center gap-2">
-                        <span className="text-muted">Deadline</span>
-                        <strong>{dStatus === "verified" ? formatDate(p.deadline.date) : "No verified deadline"}</strong>
+                        <span className="text-muted">{c.deadline}</span>
+                        <strong>{dStatus === "verified" ? t.date(p.deadline.date) : m.source.noVerifiedDeadline}</strong>
                         <StatusBadge status={dStatus} quiet />
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-muted">{verified} of {total} requirements verified</span>
+                        <span className="text-muted">{t.f(c.verifiedOf, { verified, total })}</span>
                         <span className="inline-block h-1.5 w-20 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
                           <span className="block h-full" style={{ width: `${(verified / Math.max(total, 1)) * 100}%`, background: "var(--text)" }} />
                         </span>

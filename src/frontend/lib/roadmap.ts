@@ -1,4 +1,5 @@
 import { addDays } from "./dates";
+import { i18nFor, type I18n } from "./i18n/store";
 import { effectiveStatus } from "./status";
 import type { EligibilityResult, Program, Requirement, RoadmapTask, TaskType } from "./types";
 
@@ -13,7 +14,9 @@ export function generateRoadmap(
   requirements: Requirement[],
   results: EligibilityResult[],
   today: string,
+  t: I18n = i18nFor("en"),
 ): RoadmapTask[] {
+  const k = t.m.tasks;
   const deadlineStatus = effectiveStatus(program.deadline, today);
   const verifiedDate = deadlineStatus === "verified" ? program.deadline.date : null;
   // A deadline that has already passed cannot date any task; the applicant must check the next intake.
@@ -48,8 +51,8 @@ export function generateRoadmap(
   if (passed) {
     add(
       "deadline-passed",
-      "Check the next intake on the official website",
-      `The verified deadline (${program.deadline.date}) has passed, so no task can be dated before it.`,
+      k.nextIntake,
+      t.f(k.passed, { date: program.deadline.date ?? "" }),
       "verify",
       null,
       365,
@@ -57,9 +60,9 @@ export function generateRoadmap(
   } else if (!deadline) {
     const why =
       deadlineStatus === "conflict"
-        ? program.deadline.conflictNote ?? "Two sources disagree about the deadline."
-        : `The deadline record is ${deadlineStatus}, so it cannot be used as a fact.`;
-    add("verify-deadline", "Verify the application deadline", why, "verify", null, 365);
+        ? program.deadline.conflictNote ?? k.deadlineConflict
+        : t.f(k.deadlineStatus, { status: t.m.status.label[deadlineStatus].toLowerCase() });
+    add("verify-deadline", k.verifyDeadline, why, "verify", null, 365);
   }
 
   for (const r of results) {
@@ -71,9 +74,9 @@ export function generateRoadmap(
 
     if (r.outcome === "unknown") {
       if (r.status === "verified") {
-        add(`profile-${gap}`, `Add to your profile: ${label}`, r.explanation, "action", gap, 120);
+        add(`profile-${gap}`, t.f(k.addProfile, { label }), r.explanation, "action", gap, 120);
       } else {
-        add(`verify-${gap}`, `Verify or confirm: ${label}`, r.explanation, "verify", gap, 60);
+        add(`verify-${gap}`, t.f(k.verify, { label }), r.explanation, "verify", gap, 60);
       }
       continue;
     }
@@ -82,46 +85,46 @@ export function generateRoadmap(
     switch (req.kind) {
       case "language_min": {
         if (r.outcome === "not_met") {
-          add(`${gap}-register`, `Register for ${test}`, r.explanation, "action", gap, 150);
-          add(`${gap}-take`, `Take ${test} (target ${req.value}+)`, r.explanation, "action", gap, 120, [`${gap}-register`]);
+          add(`${gap}-register`, t.f(k.register, { test }), r.explanation, "action", gap, 150);
+          add(`${gap}-take`, t.f(k.take, { test, value: String(req.value) }), r.explanation, "action", gap, 120, [`${gap}-register`]);
         } else {
-          add(`${gap}-take`, `Take ${test} (target ${req.value}+)`, r.explanation, "action", gap, 120);
+          add(`${gap}-take`, t.f(k.take, { test, value: String(req.value) }), r.explanation, "action", gap, 120);
         }
-        add(`${gap}-send`, `Send the official ${test} score report`, `Needed for: ${label}`, "action", gap, 60, [`${gap}-take`]);
+        add(`${gap}-send`, t.f(k.send, { test }), t.f(k.neededFor, { label }), "action", gap, 60, [`${gap}-take`]);
         break;
       }
       case "exam_required": {
         if (r.outcome === "not_met") {
-          add(`${gap}-register`, `Register for the ${req.value}`, r.explanation, "action", gap, 160);
-          add(`${gap}-take`, `Take the ${req.value}`, r.explanation, "action", gap, 110, [`${gap}-register`]);
+          add(`${gap}-register`, t.f(k.registerExam, { exam: String(req.value) }), r.explanation, "action", gap, 160);
+          add(`${gap}-take`, t.f(k.takeExam, { exam: String(req.value) }), r.explanation, "action", gap, 110, [`${gap}-register`]);
         } else {
-          add(`${gap}-take`, `Take the ${req.value}`, r.explanation, "action", gap, 110);
+          add(`${gap}-take`, t.f(k.takeExam, { exam: String(req.value) }), r.explanation, "action", gap, 110);
         }
         break;
       }
       case "gpa_min":
-        add(`${gap}-ask`, "Ask admissions whether other evidence can offset the GPA", r.explanation, "action", gap, 90);
+        add(`${gap}-ask`, k.gpa, r.explanation, "action", gap, 90);
         break;
       case "degree_required":
-        add(`${gap}-check`, "Check whether your degree is accepted", r.explanation, "action", gap, 90);
+        add(`${gap}-check`, k.degree, r.explanation, "action", gap, 90);
         break;
       case "work_experience_min":
-        add(`${gap}-gain`, "Gain and document the required experience", r.explanation, "action", gap, 90);
+        add(`${gap}-gain`, k.work, r.explanation, "action", gap, 90);
         break;
       case "documents_ready":
-        add(`${gap}-prepare`, "Prepare and check the application documents", r.explanation, "action", gap, 30);
+        add(`${gap}-prepare`, k.documents, r.explanation, "action", gap, 30);
         break;
     }
   }
 
   add(
     "submit",
-    "Submit the application on the official website",
-    "Pathly does not submit applications. Submit on the university's official channel.",
+    k.submit,
+    k.submitWhy,
     "submit",
     null,
     3,
-    tasks.map((t) => t.id),
+    tasks.map((x) => x.id),
   );
 
   // Earlier tasks first: larger offset means earlier. Dependencies always have a larger offset.

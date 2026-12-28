@@ -10,6 +10,7 @@ import { EXAMS, effectiveTarget, examsFor, type ExamMeta } from "@/lib/exams";
 import { intakeOptions } from "@/lib/intake";
 import { fromApiProfile, toApiProfile } from "@/lib/profile-api";
 import { completeness, GPA_SCALES, profileFields } from "@/lib/profile-fields";
+import { useI18n } from "@/lib/i18n/store";
 import { profileErrorText } from "@/lib/profile-messages";
 import type { ExamState, IeltsSections, LanguageTest, Profile, WorkField } from "@/lib/types";
 import { EMPTY_PROFILE, useAppState, useServerProfile } from "./app-state";
@@ -20,27 +21,19 @@ import { Button, Card, CardLabel, LinkButton, PageHeader } from "./ui";
 const COUNTRIES = allCountries();
 const OTHER = "__other";
 const SPECIALITY_OPTIONS = specialities.map((s) => ({ value: s.nameRu, label: `${s.code} ${s.nameRu}`, hint: s.examples.join(", ") }));
-const SCALE_OPTIONS = GPA_SCALES.map((s) => ({ value: String(s), label: `Out of ${s}` }));
 const SECTION_NAMES: (keyof IeltsSections)[] = ["listening", "reading", "writing", "speaking"];
 
-const DEGREES = [
-  { value: "high_school", label: "High school" },
-  { value: "bachelor", label: "Bachelor's degree" },
-  { value: "master", label: "Master's degree" },
-];
+const DEGREES = ["high_school", "bachelor", "master"] as const;
 
-const TARGETS_BY_DEGREE: { [k: string]: { value: string; label: string }[] } = {
-  high_school: [{ value: "bachelor", label: "Bachelor's" }],
-  bachelor: [{ value: "master", label: "Master's" }, { value: "phd", label: "Doctoral / PhD" }],
-  master: [{ value: "master", label: "Master's" }, { value: "phd", label: "Doctoral / PhD" }],
+type Level = "bachelor" | "master" | "phd";
+const TARGETS_BY_DEGREE: { [k: string]: Level[] } = {
+  high_school: ["bachelor"],
+  bachelor: ["master", "phd"],
+  master: ["master", "phd"],
 };
-const ALL_TARGETS = [{ value: "bachelor", label: "Bachelor's" }, ...TARGETS_BY_DEGREE.bachelor];
+const ALL_TARGETS: Level[] = ["bachelor", "master", "phd"];
 
-const WORK_FIELD = [
-  { value: "same", label: "Same field as my target programme" },
-  { value: "related", label: "A related field" },
-  { value: "other", label: "A different field" },
-];
+const WORK_FIELD = ["same", "related", "other"] as const;
 
 /** IELTS overall band: the mean of the four sections, rounded to the nearest half band. */
 function ieltsOverall(s: IeltsSections): number | null {
@@ -57,18 +50,19 @@ function sameProfile(a: Profile, b: Profile) {
 /** Shown while the profile is loading from the API, or when it could not be loaded. */
 export function ProfileLoadGate({ children }: { children: ReactNode }) {
   const { ready } = useAppState();
+  const tr = useI18n();
   const load = useServerProfile();
   if (load.status === "error") {
     return (
       <Card className="mx-auto max-w-lg">
-        <h1 className="text-lg font-semibold">Your profile could not be loaded</h1>
-        <p className="mt-2 text-sm text-muted" role="alert">{profileErrorText(load.error, "load your profile")}</p>
-        <div className="mt-4"><Button onClick={load.retry}>Try again</Button></div>
+        <h1 className="text-lg font-semibold">{tr.m.profile.loadError}</h1>
+        <p className="mt-2 text-sm text-muted" role="alert">{profileErrorText(load.error, "load", tr)}</p>
+        <div className="mt-4"><Button onClick={load.retry}>{tr.m.common.tryAgain}</Button></div>
       </Card>
     );
   }
   if (!ready || load.status !== "loaded") {
-    return <div className="min-h-[60vh] text-sm text-muted" role="status" aria-busy="true"><h1 className="sr-only">Profile</h1>Loading your profile…</div>;
+    return <div className="min-h-[60vh] text-sm text-muted" role="status" aria-busy="true"><h1 className="sr-only">{tr.m.nav.profile}</h1>{tr.m.profile.loading}</div>;
   }
   return <>{children}</>;
 }
@@ -85,6 +79,9 @@ export function ProfileForm() {
 
 function ProfileEditor({ saved }: { saved: Profile }) {
   const { setServerProfile, today } = useAppState();
+  const tr = useI18n();
+  const { m } = tr;
+  const pm = m.profile;
   const token = useAuth().session?.token ?? null;
   const [draft, setDraft] = useState<Profile>(saved);
   const [justSaved, setJustSaved] = useState(false);
@@ -121,7 +118,7 @@ function ProfileEditor({ saved }: { saved: Profile }) {
   function changeDegree(v: string | null) {
     const deg = v as Profile["currentDegree"];
     const allowed = deg ? TARGETS_BY_DEGREE[deg] : ALL_TARGETS;
-    const keep = draft.targetLevel && allowed.some((t) => t.value === draft.targetLevel);
+    const keep = draft.targetLevel && allowed.includes(draft.targetLevel);
     const only = deg === "high_school" ? ("bachelor" as const) : null;
     set({ currentDegree: deg, targetLevel: keep ? draft.targetLevel : only });
   }
@@ -173,7 +170,8 @@ function ProfileEditor({ saved }: { saved: Profile }) {
     setExam(name, "planned");
     setAdding(false); setPick(null); setCustom("");
   }
-  const targetLabel = ALL_TARGETS.find((t) => t.value === effectiveTarget(draft))?.label;
+  const target = effectiveTarget(draft);
+  const targetLabel = target ? m.level[target] : undefined;
 
   async function save() {
     if (saving) return;
@@ -187,64 +185,64 @@ function ProfileEditor({ saved }: { saved: Profile }) {
       setDraft(fromApiProfile(stored, draft));
       setJustSaved(true);
     } catch (e) {
-      setError(profileErrorText(e, "save your profile"));
+      setError(profileErrorText(e, "save", tr));
     } finally {
       setSaving(false);
     }
   }
 
   const checklist = [
-    { label: "Education", ...stat.education },
-    { label: "Target", ...stat.goals },
-    { label: "Language tests", ...stat.language },
-    ...(stat.exams.total ? [{ label: "Entrance exams", ...stat.exams }] : []),
-    { label: "Budget and funding", ...stat.budget },
-    ...(isSchool ? [] : [{ label: "Work experience", ...stat.work }]),
-    { label: "Documents", ...stat.docs },
+    { label: pm.groups.education, ...stat.education },
+    { label: pm.groups.target, ...stat.goals },
+    { label: pm.groups.language, ...stat.language },
+    ...(stat.exams.total ? [{ label: pm.groups.exams, ...stat.exams }] : []),
+    { label: pm.groups.budget, ...stat.budget },
+    ...(isSchool ? [] : [{ label: pm.groups.work, ...stat.work }]),
+    { label: pm.groups.documents, ...stat.docs },
   ];
 
   return (
     <div>
       <PageHeader
-        title="Profile"
-        subtitle="Only the fields needed to compare you with requirements. Save your changes to update your results and roadmaps."
+        title={pm.title}
+        subtitle={pm.subtitle}
         actions={
           <>
-            <Button variant="ghost" onClick={() => { setDraft(saved); setJustSaved(false); setError(null); }} disabled={!dirty || saving}>Discard</Button>
-            <Button onClick={save} disabled={!dirty || saving}>{saving ? "Saving…" : "Save Changes"}</Button>
+            <Button variant="ghost" onClick={() => { setDraft(saved); setJustSaved(false); setError(null); }} disabled={!dirty || saving}>{pm.discard}</Button>
+            <Button onClick={save} disabled={!dirty || saving}>{saving ? m.common.saving : pm.saveChanges}</Button>
           </>
         }
       />
       <p className="-mt-3 mb-5 min-h-5 text-sm" role="status" aria-live="polite">
-        {justSaved && !dirty ? <span className="text-success">Changes saved to your account.</span> : dirty && !error ? <span className="text-muted">You have unsaved changes.</span> : null}
+        {justSaved && !dirty ? <span className="text-success">{pm.saved}</span> : dirty && !error ? <span className="text-muted">{pm.unsaved}</span> : null}
       </p>
       {error ? <p className="-mt-3 mb-5 text-sm text-danger" role="alert">{error}</p> : null}
 
       <div className="grid gap-5 lg:grid-cols-[1fr_20rem] lg:items-start">
         <form className="stagger space-y-5" onSubmit={(e) => { e.preventDefault(); if (dirty) void save(); }}>
-          <Section title="Education" badge={<CompleteBadge {...stat.education} />}>
+          <Section title={pm.groups.education} badge={<CompleteBadge {...stat.education} />}>
             <div className="grid gap-4 sm:grid-cols-2">
-              <SelectField label="Current degree" value={draft.currentDegree} options={DEGREES} onChange={changeDegree} />
-              {isSchool ? null : <TextField label="Educational programme" value={draft.programme} placeholder="The programme you studied, for example Computer Science" onChange={(v) => set({ programme: v })} />}
-              <NumberField label={isSchool ? "School GPA" : "GPA"} value={draft.gpa} min={0} max={draft.gpaScale} step={draft.gpaScale <= 5 ? 0.01 : 0.1} help="As written on your transcript." onCommit={(v) => set({ gpa: v })} />
-              <SelectField label="GPA scale" value={String(draft.gpaScale)} placeholder="Choose a scale" options={SCALE_OPTIONS} help="The scale your transcript uses." onChange={changeScale} />
-              {isSchool ? null : <Combobox label="Speciality" value={draft.field} options={SPECIALITY_OPTIONS} placeholder="Choose from the list or type your own" help="The speciality of your degree." onChange={(v) => set({ field: v })} />}
+              <SelectField label={pm.fields.current_degree} value={draft.currentDegree} options={DEGREES.map((d) => ({ value: d, label: pm.degree[d] }))} onChange={changeDegree} />
+              {isSchool ? null : <TextField label={pm.programme} value={draft.programme} placeholder={pm.programmeHint} onChange={(v) => set({ programme: v })} />}
+              <NumberField label={isSchool ? pm.schoolGpa : pm.fields.gpa} value={draft.gpa} min={0} max={draft.gpaScale} step={draft.gpaScale <= 5 ? 0.01 : 0.1} help={pm.gpaHelp} onCommit={(v) => set({ gpa: v })} />
+              <SelectField label={pm.gpaScale} value={String(draft.gpaScale)} placeholder={pm.chooseScale} options={GPA_SCALES.map((s) => ({ value: String(s), label: tr.f(pm.outOf, { n: s }) }))} help={pm.scaleHelp} onChange={changeScale} />
+              {isSchool ? null : <Combobox label={pm.speciality} value={draft.field} options={SPECIALITY_OPTIONS} placeholder={pm.chooseOrType} help={pm.specialityHelp} onChange={(v) => set({ field: v })} />}
             </div>
           </Section>
 
-          <Section title="Target" badge={<CompleteBadge {...stat.goals} />}>
+          <Section title={pm.groups.target} badge={<CompleteBadge {...stat.goals} />}>
             <div className="grid gap-4 sm:grid-cols-2">
-              <SelectField label="Target degree" value={draft.targetLevel} options={draft.currentDegree ? TARGETS_BY_DEGREE[draft.currentDegree] : ALL_TARGETS} onChange={changeTarget} />
-              <Combobox label="Field of study" value={draft.targetField} options={SPECIALITY_OPTIONS} placeholder="Choose from the list or type your own" help="What you want to study next." onChange={(v) => set({ targetField: v })} />
-              <SelectField label="Intake" value={draft.intake} placeholder="Choose an intake" options={intakes.map((i) => ({ value: i, label: i }))} help="The next three years of Spring, Summer and Fall intakes." onChange={(v) => set({ intake: v })} />
+              <SelectField label={pm.fields.target_level} value={draft.targetLevel} options={(draft.currentDegree ? TARGETS_BY_DEGREE[draft.currentDegree] : ALL_TARGETS).map((l) => ({ value: l, label: m.level[l] }))} onChange={changeTarget} />
+              <Combobox label={pm.fields.field} value={draft.targetField} options={SPECIALITY_OPTIONS} placeholder={pm.chooseOrType} help={pm.fieldHelp} onChange={(v) => set({ targetField: v })} />
+              <SelectField label={pm.fields.intake} value={draft.intake} placeholder={pm.chooseIntake} options={intakes.map((i) => ({ value: i, label: i }))} help={pm.intakeHelp} onChange={(v) => set({ intake: v })} />
               <div className="text-sm font-medium">
-                <span>Target countries</span>
-                <MultiSelect label="Target countries" placeholder="Any country" value={draft.targetCountries} options={COUNTRIES} onChange={(v) => set({ targetCountries: v })} />
+                <span>{pm.fields.target_countries}</span>
+                <MultiSelect label={pm.fields.target_countries} placeholder={pm.anyCountry} value={draft.targetCountries} options={COUNTRIES} onChange={(v) => set({ targetCountries: v })} />
               </div>
             </div>
           </Section>
 
-          <Section title="Language tests" badge={<CompleteBadge {...stat.language} />} description="You can record both tests. A programme that asks for IELTS is compared with your IELTS score, and one that asks for TOEFL with your TOEFL score. Pathly does not convert between them.">
+          <Section title={pm.groups.language} badge={<CompleteBadge {...stat.language} />} description={pm.languageHelp}>
             <div className="divide-y divide-line">
               {(["ielts", "toefl"] as const).map((t) => {
                 const st = testState(t);
@@ -254,27 +252,27 @@ function ProfileEditor({ saved }: { saved: Profile }) {
                       <p className="font-medium">{t.toUpperCase()}</p>
                       <Select
                         variant="compact"
-                        label={`${t.toUpperCase()} status`}
+                        label={tr.f(pm.testStatus, { test: t.toUpperCase() })}
                         placeholder={null}
                         value={st}
-                        options={[{ value: "none", label: "Not taken" }, { value: "planned", label: "Planned" }, { value: "taken", label: "Taken" }]}
+                        options={[{ value: "none", label: pm.notTaken }, { value: "planned", label: pm.plannedOption }, { value: "taken", label: pm.taken }]}
                         onChange={(v) => setTest(t, (v ?? "none") as "none" | "planned" | "taken")}
                       />
                     </div>
                     {st === "taken" && t === "ielts" ? (
                       <div className="mt-3">
-                        <p className="text-xs text-muted">Some programmes ask for a minimum in every section, so enter all four.</p>
+                        <p className="text-xs text-muted">{pm.sectionsHelp}</p>
                         <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-5">
                           {SECTION_NAMES.map((n) => (
-                            <NumberField key={n} compact label={n[0].toUpperCase() + n.slice(1)} value={lang.ielts.sections[n]} min={0} max={9} step={0.5} onCommit={(v) => setSection(n, v)} />
+                            <NumberField key={n} compact label={pm.sections[n]} value={lang.ielts.sections[n]} min={0} max={9} step={0.5} onCommit={(v) => setSection(n, v)} />
                           ))}
-                          <NumberField compact label="Overall" value={lang.ielts.score} min={0} max={9} step={0.5} help={ieltsOverall(lang.ielts.sections) != null ? "Calculated" : undefined} onCommit={(v) => patchTest("ielts", { score: v })} />
+                          <NumberField compact label={pm.overall} value={lang.ielts.score} min={0} max={9} step={0.5} help={ieltsOverall(lang.ielts.sections) != null ? pm.calculated : undefined} onCommit={(v) => patchTest("ielts", { score: v })} />
                         </div>
                       </div>
                     ) : null}
                     {st === "taken" && t === "toefl" ? (
                       <div className="mt-3 max-w-40">
-                        <NumberField compact label="Total score" value={lang.toefl.score} min={0} max={120} onCommit={(v) => patchTest("toefl", { score: v })} />
+                        <NumberField compact label={pm.totalScore} value={lang.toefl.score} min={0} max={120} onCommit={(v) => patchTest("toefl", { score: v })} />
                       </div>
                     ) : null}
                   </div>
@@ -284,9 +282,9 @@ function ProfileEditor({ saved }: { saved: Profile }) {
           </Section>
 
           <Section
-            title="Entrance exams"
+            title={pm.groups.exams}
             badge={<CompleteBadge {...stat.exams} />}
-            description={targetLabel ? `Showing the exams that ${targetLabel} programmes ask for.` : "Showing all exams. Choose a current degree to see only the relevant ones."}
+            description={targetLabel ? tr.f(pm.examsFor, { level: targetLabel }) : pm.examsAll}
           >
             <div className="divide-y divide-line">
               {shownExams.map((meta) => {
@@ -298,16 +296,16 @@ function ProfileEditor({ saved }: { saved: Profile }) {
                       <p className="font-medium">{meta.name}</p>
                       <Select
                         variant="compact"
-                        label={`${meta.name} status`}
+                        label={tr.f(pm.testStatus, { test: meta.name })}
                         placeholder={null}
                         value={st}
-                        options={[{ value: "none", label: "Not taken" }, { value: "planned", label: "Planned" }, { value: "passed", label: "Taken" }]}
+                        options={[{ value: "none", label: pm.notTaken }, { value: "planned", label: pm.plannedOption }, { value: "passed", label: pm.taken }]}
                         onChange={(v) => setExam(meta.name, (v ?? "none") as ExamState | "none")}
                       />
                     </div>
                     {st === "passed" && meta.score ? (
                       <div className="mt-3 max-w-48">
-                        <NumberField compact label={meta.score.label} value={entry?.score ?? null} min={meta.score.min} max={meta.score.max} onCommit={(v) => setExam(meta.name, "passed", v)} />
+                        <NumberField compact label={tr.locale === "en" ? meta.score.label : tr.f(pm.testScore, { test: meta.name })} value={entry?.score ?? null} min={meta.score.min} max={meta.score.max} onCommit={(v) => setExam(meta.name, "passed", v)} />
                       </div>
                     ) : null}
                   </div>
@@ -318,39 +316,39 @@ function ProfileEditor({ saved }: { saved: Profile }) {
               <div className="slide-down mt-4 rounded-2xl bg-surface-2 p-4">
                 <div className="flex flex-wrap items-end gap-3">
                   <div className="text-sm font-medium">
-                    <span>Exam</span>
+                    <span>{pm.exam}</span>
                     <Select
-                      label="Exam to add"
-                      placeholder="Choose an exam"
+                      label={pm.examToAdd}
+                      placeholder={pm.chooseExam}
                       value={pick}
-                      options={[...addable.map((e) => ({ value: e.name, label: e.name })), { value: OTHER, label: "Other exam…" }]}
+                      options={[...addable.map((e) => ({ value: e.name, label: e.name })), { value: OTHER, label: pm.otherExam }]}
                       onChange={setPick}
                     />
                   </div>
                   {pick === OTHER ? (
                     <div className="min-w-48 flex-1">
-                      <TextField label="Exam name" value={custom || null} placeholder="For example TestAS" onChange={(v) => setCustom(v ?? "")} />
+                      <TextField label={pm.examName} value={custom || null} placeholder={pm.examHint} onChange={(v) => setCustom(v ?? "")} />
                     </div>
                   ) : null}
-                  <Button onClick={addExam} disabled={!pick || (pick === OTHER && !custom.trim())}>Add</Button>
-                  <Button variant="ghost" onClick={() => { setAdding(false); setPick(null); setCustom(""); }}>Cancel</Button>
+                  <Button onClick={addExam} disabled={!pick || (pick === OTHER && !custom.trim())}>{pm.add}</Button>
+                  <Button variant="ghost" onClick={() => { setAdding(false); setPick(null); setCustom(""); }}>{m.common.cancel}</Button>
                 </div>
               </div>
             ) : (
-              <div className="mt-4"><Button variant="secondary" onClick={() => setAdding(true)}>Add exam</Button></div>
+              <div className="mt-4"><Button variant="secondary" onClick={() => setAdding(true)}>{pm.addExam}</Button></div>
             )}
           </Section>
 
-          <Section title="Budget and funding" badge={<CompleteBadge {...stat.budget} />}>
+          <Section title={pm.groups.budget} badge={<CompleteBadge {...stat.budget} />}>
             <div className="grid gap-4 sm:grid-cols-2">
-              <NumberField label="Budget per year (USD)" value={draft.budgetUsd} min={0} max={1000000} step={500} onCommit={(v) => set({ budgetUsd: v })} />
+              <NumberField label={pm.budget} value={draft.budgetUsd} min={0} max={1000000} step={500} onCommit={(v) => set({ budgetUsd: v })} />
               <div>
-                <p className="text-sm font-medium">Funding preference</p>
+                <p className="text-sm font-medium">{pm.fundingPreference}</p>
                 <div className="mt-2.5">
                   <Pills
-                    label="Funding preference"
+                    label={pm.fundingPreference}
                     value={draft.funding}
-                    options={[{ value: "self", label: "Self-funded" }, { value: "scholarship", label: "Scholarship" }, { value: "unsure", label: "Not sure" }]}
+                    options={[{ value: "self", label: pm.funding.self }, { value: "scholarship", label: pm.funding.scholarship }, { value: "unsure", label: pm.funding.unsure }]}
                     onChange={(v) => set({ funding: v })}
                   />
                 </div>
@@ -359,26 +357,26 @@ function ProfileEditor({ saved }: { saved: Profile }) {
           </Section>
 
           {isSchool ? null : (
-            <Section title="Work experience" badge={<CompleteBadge {...stat.work} />} description="Some programmes count only experience that is close to the field, so say what kind of work it was.">
+            <Section title={pm.groups.work} badge={<CompleteBadge {...stat.work} />} description={pm.workHelp}>
               <div className="grid gap-4 sm:grid-cols-2">
-                <NumberField label="Years of work" value={draft.workYears} min={0} max={60} step={0.5} onCommit={(v) => set({ workYears: v })} />
-                <SelectField label="How close is it to your target programme?" value={draft.workField} placeholder="Not set" options={WORK_FIELD} onChange={(v) => set({ workField: v as WorkField | null })} />
-                <TextField label="Role or sector (optional)" value={draft.workRole} placeholder="For example Backend developer, retail, teaching" onChange={(v) => set({ workRole: v })} />
+                <NumberField label={pm.fields.work_years} value={draft.workYears} min={0} max={60} step={0.5} onCommit={(v) => set({ workYears: v })} />
+                <SelectField label={pm.workClose} value={draft.workField} placeholder={pm.notSet} options={WORK_FIELD.map((w) => ({ value: w, label: pm.workLong[w] }))} onChange={(v) => set({ workField: v as WorkField | null })} />
+                <TextField label={pm.role} value={draft.workRole} placeholder={pm.roleHint} onChange={(v) => set({ workRole: v })} />
               </div>
             </Section>
           )}
 
-          <Section title="Application documents" badge={<CompleteBadge {...stat.docs} />}>
-            <Field label="Are your application documents ready?">
+          <Section title={pm.documentsTitle} badge={<CompleteBadge {...stat.docs} />}>
+            <Field label={pm.documentsQuestion}>
               <div className="mt-2.5">
-                <Pills label="Documents ready" value={draft.documentsReady} options={[{ value: true, label: "Yes" }, { value: false, label: "No" }, { value: null, label: "Not sure" }]} onChange={(v) => set({ documentsReady: v })} />
+                <Pills label={pm.fields.documents_ready} value={draft.documentsReady} options={[{ value: true, label: pm.yes }, { value: false, label: pm.no }, { value: null, label: pm.notSure }]} onChange={(v) => set({ documentsReady: v })} />
               </div>
             </Field>
           </Section>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
-            <Button variant="ghost" onClick={() => { setDraft(saved); setJustSaved(false); setError(null); }} disabled={!dirty || saving}>Discard</Button>
-            <Button onClick={save} disabled={!dirty || saving}>{saving ? "Saving…" : "Save Changes"}</Button>
+            <Button variant="ghost" onClick={() => { setDraft(saved); setJustSaved(false); setError(null); }} disabled={!dirty || saving}>{pm.discard}</Button>
+            <Button onClick={save} disabled={!dirty || saving}>{saving ? m.common.saving : pm.saveChanges}</Button>
           </div>
         </form>
 
@@ -387,40 +385,40 @@ function ProfileEditor({ saved }: { saved: Profile }) {
             <div className="flex items-center gap-4">
               <ProgressRing percent={percent} size={64} />
               <div>
-                <CardLabel>Profile completeness</CardLabel>
-                <p className="mt-1 text-sm text-muted">{fields.filter((f) => f.value != null).length} of {fields.length} fields filled</p>
+                <CardLabel>{pm.completeness}</CardLabel>
+                <p className="mt-1 text-sm text-muted">{tr.f(pm.filled, { filled: fields.filter((f) => f.value != null).length, total: fields.length })}</p>
               </div>
             </div>
             <ul className="mt-4 divide-y divide-line text-sm">
               {checklist.map((c) => (
                 <li key={c.label} className="flex items-center justify-between gap-3 py-2">
                   <span>{c.label}</span>
-                  <span className={c.filled === c.total ? "font-medium text-success" : "text-muted"}>{c.filled === c.total ? "Complete" : `${c.filled} of ${c.total}`}</span>
+                  <span className={c.filled === c.total ? "font-medium text-success" : "text-muted"}>{c.filled === c.total ? pm.complete : tr.f(pm.ofTotal, { filled: c.filled, total: c.total })}</span>
                 </li>
               ))}
             </ul>
           </Card>
           {percent < 100 ? (
             <Card>
-              <h2 className="font-semibold">Speed it up with AI</h2>
-              <p className="mt-1 text-sm text-muted">Describe your background in your own words; the assistant proposes the fields and you check and confirm them.</p>
+              <h2 className="font-semibold">{pm.speedTitle}</h2>
+              <p className="mt-1 text-sm text-muted">{pm.speedText}</p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <LinkButton href="/app/onboarding">Edit with AI</LinkButton>
-                <LinkButton href="/programs" variant="secondary">Find matching programmes</LinkButton>
+                <LinkButton href="/app/onboarding">{pm.editAi}</LinkButton>
+                <LinkButton href="/programs" variant="secondary">{pm.findMatching}</LinkButton>
               </div>
             </Card>
           ) : (
             <Card>
-              <h2 className="font-semibold">Your profile is complete</h2>
-              <p className="mt-1 text-sm text-muted">See which programmes fit. You can still <Link href="/app/onboarding" className="underline">update it with AI</Link> when something changes.</p>
-              <div className="mt-4"><LinkButton href="/programs">Find matching programmes</LinkButton></div>
+              <h2 className="font-semibold">{pm.completeTitle}</h2>
+              <p className="mt-1 text-sm text-muted">{pm.completeText} <Link href="/app/onboarding" className="underline">{pm.updateAi}</Link> {pm.completeTextEnd}</p>
+              <div className="mt-4"><LinkButton href="/programs">{pm.findMatching}</LinkButton></div>
             </Card>
           )}
           <div className="flex flex-wrap gap-2">
-            <Button variant="ghost" onClick={() => { setDraft(EMPTY_PROFILE); setJustSaved(false); }}>Clear</Button>
+            <Button variant="ghost" onClick={() => { setDraft(EMPTY_PROFILE); setJustSaved(false); }}>{pm.clear}</Button>
           </div>
           <p className="px-1 text-xs text-muted">
-            Your profile is saved to your account. The educational programme, speciality, role and exam scores are kept in this browser only. <Link href="/privacy" className="underline">What we keep</Link>
+            {pm.keptNote} <Link href="/privacy" className="underline">{pm.whatWeKeep}</Link>
           </p>
         </aside>
       </div>

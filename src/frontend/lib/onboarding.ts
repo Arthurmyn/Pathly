@@ -7,8 +7,11 @@
  */
 import { ApiError, NETWORK_ERROR } from "./api/client";
 import type { components } from "./api/schema";
+import { i18nFor, type I18n } from "./i18n/store";
 import type { ApiProfile } from "./profile-api";
 import { labelOf, listText, profileErrorText } from "./profile-messages";
+
+const EN = i18nFor("en");
 
 export type Draft = components["schemas"]["DraftOut"];
 
@@ -39,67 +42,66 @@ export function keepEdits(before: ApiProfile, after: ApiProfile, edits: Partial<
   return kept;
 }
 
-const DEGREE: { [k: string]: string } = { high_school: "High school", bachelor: "Bachelor's degree", master: "Master's degree" };
-const LEVEL: { [k: string]: string } = { bachelor: "Bachelor's", master: "Master's", phd: "Doctoral / PhD" };
-const WORK: { [k: string]: string } = { same: "same field", related: "related field", other: "other field" };
-const FUNDING: { [k: string]: string } = { self: "Self-funded", scholarship: "Scholarship", unsure: "Not sure" };
-
 /** A short text for one field of the API's profile; null when it is empty. */
-export function valueText(field: Key, p: ApiProfile): string | null {
+export function valueText(field: Key, p: ApiProfile, t: I18n = EN): string | null {
   const v = p[field];
   if (empty(v)) return null;
+  const m = t.m.profile;
+  const pick = (map: Record<string, string>, key: string) => map[key] ?? String(v);
   switch (field) {
     case "current_degree":
-      return DEGREE[p.current_degree!] ?? String(v);
+      return pick(m.degree, p.current_degree!);
     case "target_level":
-      return LEVEL[p.target_level!] ?? String(v);
+      return pick(t.m.level, p.target_level!);
     case "target_countries":
       return p.target_countries!.join(", ");
     case "gpa":
       return `${p.gpa!.value} / ${p.gpa!.scale}`;
     case "language_tests":
       return p.language_tests!
-        .map((t) => {
-          const name = t.test.toUpperCase();
-          if (t.score == null) return `${name} planned`;
-          return t.planned ? `${name} ${t.score} (retake planned)` : `${name} ${t.score}`;
+        .map((x) => {
+          const name = x.test.toUpperCase();
+          if (x.score == null) return t.f(m.planned, { test: name });
+          return x.planned ? t.f(m.retake, { test: name, score: x.score }) : `${name} ${x.score}`;
         })
         .join(", ");
     case "exams":
-      return p.exams!.map((e) => `${e.name} ${e.state === "passed" ? "taken" : "planned"}`).join(", ");
+      return p.exams!.map((e) => t.f(e.state === "passed" ? m.examTaken : m.examPlanned, { name: e.name })).join(", ");
     case "work_years":
-      return `${p.work_years} year${p.work_years === 1 ? "" : "s"}`;
+      return t.p(p.work_years!, m.years);
     case "work_field":
-      return WORK[p.work_field!] ?? String(v);
+      return pick(m.work, p.work_field!);
     case "funding":
-      return FUNDING[p.funding!] ?? String(v);
+      return pick(m.funding, p.funding!);
     case "documents_ready":
-      return p.documents_ready ? "Ready" : "Not ready";
+      return p.documents_ready ? m.ready : m.notReady;
     case "budget_usd":
-      return `$${p.budget_usd!.toLocaleString("en-US")}`;
+      return `$${p.budget_usd!.toLocaleString(t.locale === "en" ? "en-US" : t.locale)}`;
     default:
       return String(v);
   }
 }
 
 /** The assistant's answer to one message: what it read, what it could not use, and what it asks next. */
-export function extractionReply(before: ApiProfile, draft: Draft): string {
-  const changed = (Object.keys(draft.proposal) as Key[]).filter((k) => !same(before[k], draft.proposal[k]) && valueText(k, draft.proposal) != null);
+export function extractionReply(before: ApiProfile, draft: Draft, t: I18n = EN): string {
+  const o = t.m.onboarding;
+  const changed = (Object.keys(draft.proposal) as Key[]).filter((k) => !same(before[k], draft.proposal[k]) && valueText(k, draft.proposal, t) != null);
   const parts: string[] = [];
-  if (changed.length) parts.push(`I added to your profile: ${changed.map((k) => `${labelOf(k)}: ${valueText(k, draft.proposal)}`).join("; ")}.`);
+  if (changed.length) parts.push(t.f(o.added, { items: changed.map((k) => `${labelOf(k, t)}: ${valueText(k, draft.proposal, t)}`).join("; ") }));
   if (draft.rejected.length) {
-    parts.push(`I could not use ${listText(draft.rejected.map((r) => `${labelOf(r.field)} (${r.reason})`))}.`);
+    // The reasons and the follow-up questions come from the API and stay in its language.
+    parts.push(t.f(o.couldNotUse, { items: listText(draft.rejected.map((r) => `${labelOf(r.field, t)} (${r.reason})`), t) }));
   }
-  if (!changed.length && !draft.rejected.length) parts.push("I could not find new profile details in that message.");
+  if (!changed.length && !draft.rejected.length) parts.push(o.nothingNew);
   if (draft.questions.length) parts.push(draft.questions.map((q) => q.question).join(" "));
-  else parts.push("Everything needed for matching is there. Check the profile on the right, correct anything that is wrong, and confirm it.");
+  else parts.push(o.ready);
   return parts.join(" ");
 }
 
 /** The first message of the chat: an opening, then the questions the draft still has. */
-export function openingMessage(draft: Draft): string {
-  const ask = draft.questions.length ? draft.questions.map((q) => q.question).join(" ") : "Your profile already has everything needed for matching; tell me if something changed.";
-  return `Hi! Tell me in your own words about your studies, your grades and test scores, and what and where you want to study next. ${ask}`;
+export function openingMessage(draft: Draft, t: I18n = EN): string {
+  const ask = draft.questions.length ? draft.questions.map((q) => q.question).join(" ") : t.m.onboarding.alreadyReady;
+  return t.f(t.m.onboarding.opening, { ask });
 }
 
 export interface ExtractionFailure {
@@ -109,24 +111,25 @@ export interface ExtractionFailure {
 }
 
 /** What the chat says when a message could not be read; a model failure leads to manual entry. */
-export function extractionFailure(error: unknown): ExtractionFailure {
+export function extractionFailure(error: unknown, t: I18n = EN): ExtractionFailure {
+  const o = t.m.onboarding;
   if (!(error instanceof ApiError) || error.code === NETWORK_ERROR || ![429, 502, 503].includes(error.status)) {
-    return { text: profileErrorText(error, "read your message"), manual: false };
+    return { text: profileErrorText(error, "read", t), manual: false };
   }
   // Our own hourly limit of extractions (the language model is not called).
   if (error.status === 429) {
-    return { text: "You have reached the limit of AI messages for this hour. Fill in your profile by hand, or try again later.", manual: true };
+    return { text: o.limit, manual: true };
   }
   switch (error.code) {
     case "invalid_output":
-      return { text: "I could not read that one. Try saying it differently, or fill in your profile by hand.", manual: true };
+      return { text: o.invalidOutput, manual: true };
     case "refused":
-      return { text: "The AI assistant could not process that message. Try saying it differently, or fill in your profile by hand.", manual: true };
+      return { text: o.refused, manual: true };
     case "timeout":
     case "unavailable":
     case "rate_limited":
-      return { text: "The AI assistant is not answering right now. Try again in a minute, or fill in your profile by hand.", manual: true };
+      return { text: o.busy, manual: true };
     default:
-      return { text: "The AI assistant is not available right now. You can fill in your profile by hand.", manual: true };
+      return { text: o.unavailable, manual: true };
   }
 }

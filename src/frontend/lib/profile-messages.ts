@@ -1,38 +1,33 @@
 /** What the profile and onboarding pages say when the API refuses (DIP-59). */
 import { ApiError, NETWORK_ERROR } from "./api/client";
+import type { Messages } from "./i18n/messages";
+import { i18nFor, type I18n } from "./i18n/store";
 
-/** Names of the API's profile fields, as the pages show them. */
-export const API_FIELD_LABELS: { [field: string]: string } = {
-  current_degree: "Current degree",
-  target_level: "Target degree",
-  field: "Field of study",
-  target_countries: "Target countries",
-  gpa: "GPA",
-  language_tests: "Language test",
-  exams: "Entrance exams",
-  work_years: "Years of work",
-  work_field: "Kind of work",
-  funding: "Funding",
-  documents_ready: "Documents ready",
-  intake: "Intake",
-  budget_usd: "Budget per year",
-};
+const EN = i18nFor("en");
 
-export const labelOf = (field: string) => API_FIELD_LABELS[field] ?? field.replace(/_/g, " ");
+/** What failed, for the error sentence: "save" reads "save your profile". */
+export type Doing = keyof Messages["profileErrors"]["doing"];
+
+/** Name of one of the API's profile fields, as the pages show it. */
+export function labelOf(field: string, t: I18n = EN): string {
+  const labels: Record<string, string> = t.m.profile.fields;
+  return labels[field] ?? field.replace(/_/g, " ");
+}
 
 /** "A, B and C". */
-export function listText(items: string[]): string {
-  return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+export function listText(items: string[], t: I18n = EN): string {
+  return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} ${t.m.profile.and} ${items.at(-1)}`;
 }
 
 /** FastAPI lists invalid values in `detail[]` with the field in `loc` (the value itself is never echoed). */
-function invalidValues(detail: unknown): string[] {
+function invalidValues(detail: unknown, t: I18n): string[] {
   if (!Array.isArray(detail)) return [];
   return detail.flatMap((d) => {
     const item = d as { loc?: unknown; msg?: unknown };
     const loc = Array.isArray(item.loc) ? item.loc.filter((x) => x !== "body" && x !== "profile") : [];
-    const field = typeof loc[0] === "string" ? labelOf(loc[0]) : "A value";
-    const msg = typeof item.msg === "string" ? item.msg.replace(/^Value error, /, "") : "is not valid";
+    const field = typeof loc[0] === "string" ? labelOf(loc[0], t) : t.m.profileErrors.aValue;
+    // The reason comes from the API and stays in its language.
+    const msg = typeof item.msg === "string" ? item.msg.replace(/^Value error, /, "") : t.m.profileErrors.notValid;
     return [`${field}: ${msg}`];
   });
 }
@@ -44,24 +39,31 @@ export function missingFrom(error: unknown): string[] {
   return Array.isArray(missing) ? missing.filter((m): m is string => typeof m === "string") : [];
 }
 
-/** A sentence for the person; `doing` is what failed, for example "save your profile". */
-export function profileErrorText(error: unknown, doing: string): string {
-  if (!(error instanceof ApiError)) return `Something went wrong on this page and we could not ${doing}. Reload the page and try again.`;
-  if (error.code === NETWORK_ERROR) return `Cannot reach Pathly, so we could not ${doing}. Check your connection and try again.`;
+/** "Still needed before you confirm: GPA and Intake." */
+export function stillNeededText(fields: string[], t: I18n = EN): string {
+  return t.f(t.m.profileErrors.stillNeeded, { fields: listText(fields.map((f) => labelOf(f, t)), t) });
+}
+
+/** A sentence for the person about what failed. */
+export function profileErrorText(error: unknown, doing: Doing, t: I18n = EN): string {
+  const e = t.m.profileErrors;
+  const vars = { doing: e.doing[doing] };
+  if (!(error instanceof ApiError)) return t.f(e.page, vars);
+  if (error.code === NETWORK_ERROR) return t.f(e.network, vars);
   switch (error.status) {
     case 401:
-      return "Your session has ended. Log in again to continue.";
+      return e.session;
     case 403:
-      return "Only applicant accounts have a profile.";
+      return e.applicantsOnly;
     case 422: {
       const missing = missingFrom(error);
-      if (missing.length) return `Still needed before you confirm: ${listText(missing.map(labelOf))}.`;
-      const invalid = invalidValues(error.detail);
-      return invalid.length ? `Please correct: ${invalid.join("; ")}.` : `We could not ${doing}: ${error.message}`;
+      if (missing.length) return stillNeededText(missing, t);
+      const invalid = invalidValues(error.detail, t);
+      return invalid.length ? t.f(e.correct, { items: invalid.join("; ") }) : t.f(e.could, { ...vars, message: error.message });
     }
     case 429:
-      return error.retryAfter ? `${error.message.replace(/\.?$/, ".")} Try again in ${error.retryAfter} seconds.` : error.message;
+      return error.retryAfter ? `${error.message.replace(/\.?$/, ".")} ${t.f(e.retryIn, { n: error.retryAfter })}` : error.message;
     default:
-      return error.status >= 500 ? `Pathly could not ${doing} right now. Try again in a few minutes.` : error.message;
+      return error.status >= 500 ? t.f(e.down, vars) : error.message;
   }
 }

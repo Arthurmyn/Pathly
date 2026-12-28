@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/store";
-import { daysBetween, formatDate } from "@/lib/dates";
+import { daysBetween } from "@/lib/dates";
+import { useI18n } from "@/lib/i18n/store";
 import { completeness } from "@/lib/profile-fields";
 import { fetchPlans, setTaskDone, type Plan, type PlanTask, type Recomputation } from "@/lib/roadmap-api";
 import { useAppState } from "./app-state";
@@ -33,6 +34,8 @@ function TaskCheck({ id, checked, disabled, label, onChange }: { id: string; che
 }
 
 function TaskRow({ task, slug, today, flash, leaving, busy, onToggle }: { task: PlanTask; slug: string; today: string; flash: boolean; leaving: boolean; busy: boolean; onToggle: () => void }) {
+  const { m, f, p, date } = useI18n();
+  const r = m.roadmap;
   const blocked = task.blockedBy.length > 0 && !task.done;
   const overdue = !task.done && task.dueDate !== null && task.dueDate < today;
   const id = `rm-${slug}-${task.id}`;
@@ -44,27 +47,30 @@ function TaskRow({ task, slug, today, flash, leaving, busy, onToggle }: { task: 
           <p className={`font-medium ${task.done ? "line-through" : ""}`}>{task.title}</p>
           <p className="mt-0.5 text-sm text-muted">{task.reason}</p>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-            <span>{task.dueDate ? `${formatDate(task.dueDate)}${task.asap ? " · as soon as possible" : ""}` : "Date after the deadline is verified"}</span>
-            {overdue ? <span className="font-medium text-danger">Overdue by {daysBetween(task.dueDate!, today)} day(s)</span> : null}
-            {task.kept ? <span>Done earlier; the current plan no longer asks for it</span> : null}
+            <span>{task.dueDate ? `${date(task.dueDate)}${task.asap ? r.asap : ""}` : r.noDate}</span>
+            {overdue ? <span className="font-medium text-danger">{p(daysBetween(task.dueDate!, today), r.overdue)}</span> : null}
+            {task.kept ? <span>{r.kept}</span> : null}
           </p>
-          {blocked ? <p className="mt-1 text-xs text-muted">Locked until: {task.blockedBy.join(", ")}</p> : null}
+          {blocked ? <p className="mt-1 text-xs text-muted">{f(r.locked, { tasks: task.blockedBy.join(", ") })}</p> : null}
         </div>
-        <Tag>{task.type === "verify" ? "Verify data" : task.type === "submit" ? "Submit officially" : "Action"}</Tag>
+        <Tag>{task.type === "verify" ? r.type.verify : task.type === "submit" ? r.type.submit : r.type.action}</Tag>
       </div>
     </li>
   );
 }
 
-type Load = { s: "loading" } | { s: "error"; message: string } | { s: "ready"; plans: Plan[] };
+type Load = { s: "loading" } | { s: "error"; message: string | null } | { s: "ready"; plans: Plan[] };
 
-function messageOf(e: unknown, fallback: string): string {
-  return e instanceof ApiError ? e.message : fallback;
+/** The API's own message, or null for a failure in the page (the caller shows its own text). */
+function messageOf(e: unknown): string | null {
+  return e instanceof ApiError ? e.message : null;
 }
 
 /** Roadmap tasks, one block per application, from the API, plus general tasks that belong to no programme. */
 export function RoadmapView() {
   const { today, profile } = useAppState();
+  const t = useI18n();
+  const r = t.m.roadmap;
   const auth = useAuth();
   const token = auth.session?.token ?? null;
   const [show, setShow] = useState<"todo" | "all">("todo");
@@ -83,7 +89,7 @@ export function RoadmapView() {
     const controller = new AbortController();
     fetchPlans(token, undefined, controller.signal).then(
       (plans) => !controller.signal.aborted && setAnswer({ key, load: { s: "ready", plans } }),
-      (e) => !controller.signal.aborted && setAnswer({ key, load: { s: "error", message: messageOf(e, "The roadmap could not be loaded.") } }),
+      (e) => !controller.signal.aborted && setAnswer({ key, load: { s: "error", message: messageOf(e) } }),
     );
     return () => controller.abort();
   }, [token, key]);
@@ -102,7 +108,7 @@ export function RoadmapView() {
       const { plan: next, change } = await setTaskDone(plan, task.id, !task.done, token);
       replace(next);
       setNotice(change ? { name: plan.name, change } : null);
-      timers.current.forEach((t) => window.clearTimeout(t));
+      timers.current.forEach((id) => window.clearTimeout(id));
       timers.current = [];
       if (!task.done) {
         const k = `${plan.applicationId}-${task.key ?? task.id}`;
@@ -110,7 +116,7 @@ export function RoadmapView() {
         timers.current.push(window.setTimeout(() => setJust({ key: k, leaving: true }), 700), window.setTimeout(() => setJust(null), 1000));
       } else setJust(null);
     } catch (e) {
-      setProblem(messageOf(e, "The task could not be saved."));
+      setProblem(messageOf(e) ?? r.saveError);
       // a newer version of the plan exists: read it again
       if (e instanceof ApiError && e.status === 409) setAttempt((n) => n + 1);
     } finally {
@@ -124,45 +130,45 @@ export function RoadmapView() {
   const openTasks = plans.reduce((n, p) => n + p.tasks.filter((t) => !t.done).length, 0) + (profileDone ? 0 : 1);
   const showGeneral = show === "all" || !profileDone;
 
-  if (auth.status === "loading") return <p className="text-sm text-muted" role="status">Loading…</p>;
-  if (!token) return <Callout>Sign in to see your roadmap.</Callout>;
+  if (auth.status === "loading") return <p className="text-sm text-muted" role="status">{t.m.common.loading}</p>;
+  if (!token) return <Callout>{r.signIn}</Callout>;
 
   return (
     <div>
-      <PageHeader title="Roadmap" subtitle="Your tasks by programme, in order. Dates are counted back from each verified deadline." actions={<LinkButton href="/app/applications" variant="secondary">Applications</LinkButton>} />
-      {load.s === "loading" ? <p className="text-sm text-muted" role="status" aria-busy="true">Loading your roadmap…</p> : null}
+      <PageHeader title={r.title} subtitle={r.subtitle} actions={<LinkButton href="/app/applications" variant="secondary">{r.applications}</LinkButton>} />
+      {load.s === "loading" ? <p className="text-sm text-muted" role="status" aria-busy="true">{r.loading}</p> : null}
       {load.s === "error" ? (
-        <EmptyState title="The roadmap could not be loaded" action={<Button variant="secondary" onClick={() => setAttempt((n) => n + 1)}>Try again</Button>}>{load.message}</EmptyState>
+        <EmptyState title={r.loadErrorTitle} action={<Button variant="secondary" onClick={() => setAttempt((n) => n + 1)}>{t.m.common.tryAgain}</Button>}>{load.message ?? r.loadError}</EmptyState>
       ) : null}
       {load.s === "ready" && plans.length === 0 && profileDone ? (
-        <EmptyState title="No roadmap yet" action={<LinkButton href="/programs">Browse programmes</LinkButton>}>Add a programme to your applications and its tasks appear here.</EmptyState>
+        <EmptyState title={r.empty} action={<LinkButton href="/programs">{r.browse}</LinkButton>}>{r.emptyText}</EmptyState>
       ) : null}
       {load.s === "ready" && !(plans.length === 0 && profileDone) ? (
         <>
-          {problem ? <div className="mb-4"><Callout tone="warn" title="Not saved">{problem}</Callout></div> : null}
+          {problem ? <div className="mb-4"><Callout tone="warn" title={r.notSaved}>{problem}</Callout></div> : null}
           {notice ? (
             <div className="mb-4" data-recomputed>
-              <Callout title={`Plan updated for ${notice.name}`}>
-                The roadmap was recomputed (version {notice.change.from} → {notice.change.to}). Tasks you finished stay done.
-                {notice.change.added.length ? ` New: ${notice.change.added.join("; ")}.` : ""}
-                {notice.change.removed.length ? ` No longer needed: ${notice.change.removed.join("; ")}.` : ""}
-                {!notice.change.added.length && !notice.change.removed.length ? " The tasks are the same; their dates or order changed." : ""}
+              <Callout title={t.f(r.updated, { name: notice.name })}>
+                {t.f(r.recomputed, { from: notice.change.from, to: notice.change.to })}
+                {notice.change.added.length ? t.f(r.newTasks, { tasks: notice.change.added.join("; ") }) : ""}
+                {notice.change.removed.length ? t.f(r.removed, { tasks: notice.change.removed.join("; ") }) : ""}
+                {!notice.change.added.length && !notice.change.removed.length ? r.same : ""}
               </Callout>
             </div>
           ) : null}
-          <PillTabs controls={false} label="Roadmap filter" value={show} onChange={setShow} tabs={[{ id: "todo", label: "To do", count: openTasks }, { id: "all", label: "All tasks", count: totalTasks + 1 }]} />
+          <PillTabs controls={false} label={r.filter} value={show} onChange={setShow} tabs={[{ id: "todo", label: r.todo, count: openTasks }, { id: "all", label: r.all, count: totalTasks + 1 }]} />
           <div className="mt-5 space-y-5">
             {showGeneral ? (
               <section aria-labelledby="rm-general" className="rounded-[20px] border border-line bg-surface p-5 shadow-[var(--shadow)]">
-                <h2 id="rm-general" className="font-semibold">General</h2>
-                <p className="text-sm text-muted">Tasks that do not belong to one programme.</p>
+                <h2 id="rm-general" className="font-semibold">{r.general}</h2>
+                <p className="text-sm text-muted">{r.generalText}</p>
                 <ul className="mt-3 space-y-2">
                   <li className="rounded-2xl border border-line p-4">
                     <div className="flex items-start gap-3">
-                      <TaskCheck id="rm-profile" checked={profileDone} disabled label="Complete your profile" onChange={() => {}} />
+                      <TaskCheck id="rm-profile" checked={profileDone} disabled label={r.completeProfile} onChange={() => {}} />
                       <div className="min-w-0 flex-1">
-                        <p className={`font-medium ${profileDone ? "line-through" : ""}`}>Complete your profile</p>
-                        <p className="mt-1 text-sm text-muted">{prof.filled} of {prof.total} fields filled. This task completes itself when the profile is full. <Link href="/app/profile" className="text-primary underline underline-offset-2">Open profile</Link></p>
+                        <p className={`font-medium ${profileDone ? "line-through" : ""}`}>{r.completeProfile}</p>
+                        <p className="mt-1 text-sm text-muted">{t.f(r.profileText, { filled: prof.filled, total: prof.total })} <Link href="/app/profile" className="text-primary underline underline-offset-2">{r.openProfile}</Link></p>
                       </div>
                     </div>
                   </li>
@@ -171,10 +177,10 @@ export function RoadmapView() {
             ) : null}
 
             {plans.map((p) => {
-              const doneN = p.tasks.filter((t) => t.done).length;
-              const flashKey = (t: PlanTask) => `${p.applicationId}-${t.key ?? t.id}`;
+              const doneN = p.tasks.filter((x) => x.done).length;
+              const flashKey = (x: PlanTask) => `${p.applicationId}-${x.key ?? x.id}`;
               // A task just ticked stays visible for the length of its animation before it leaves the "To do" list.
-              const rows = show === "todo" ? p.tasks.filter((t) => !t.done || just?.key === flashKey(t)) : p.tasks;
+              const rows = show === "todo" ? p.tasks.filter((x) => !x.done || just?.key === flashKey(x)) : p.tasks;
               if (show === "todo" && rows.length === 0) return null;
               const pct = p.tasks.length ? (doneN / p.tasks.length) * 100 : 0;
               return (
@@ -183,19 +189,19 @@ export function RoadmapView() {
                     <span className="text-muted transition-transform duration-150 group-open:rotate-90"><IconChevron size={16} /></span>
                     <div className="min-w-0 flex-1">
                       <h2 className="font-semibold">{p.name}</h2>
-                      <p className="text-sm text-muted">{p.deadline ? `Deadline ${formatDate(p.deadline)}` : "Deadline not verified"} · {doneN} of {p.tasks.length} tasks · plan version {p.version}</p>
+                      <p className="text-sm text-muted">{p.deadline ? t.f(r.deadline, { date: t.date(p.deadline) }) : r.deadlineNotVerified} · {t.f(r.tasksOf, { done: doneN, total: p.tasks.length })} · {t.f(r.version, { n: p.version })}</p>
                     </div>
-                    <div className="hidden w-32 sm:block" role="progressbar" aria-label={`${p.name} progress`} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+                    <div className="hidden w-32 sm:block" role="progressbar" aria-label={t.f(r.progress, { name: p.name })} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
                       <div className="h-2 overflow-hidden rounded-full bg-surface-2"><div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${pct}%` }} /></div>
                     </div>
                   </summary>
                   <ul className="space-y-2 px-5 pb-5">
-                    {rows.map((t) => (
-                      <TaskRow key={t.id} task={t} slug={p.slug} today={today} busy={busy !== null} flash={just?.key === flashKey(t)} leaving={just?.key === flashKey(t) && just.leaving && show === "todo"} onToggle={() => toggle(p, t)} />
+                    {rows.map((x) => (
+                      <TaskRow key={x.id} task={x} slug={p.slug} today={today} busy={busy !== null} flash={just?.key === flashKey(x)} leaving={just?.key === flashKey(x) && just.leaving && show === "todo"} onToggle={() => toggle(p, x)} />
                     ))}
-                    {rows.length === 0 ? <li className="text-sm text-muted">Everything is done here. Submit on the official website.</li> : null}
+                    {rows.length === 0 ? <li className="text-sm text-muted">{r.allDone}</li> : null}
                   </ul>
-                  <div className="border-t border-line px-5 py-3 text-sm"><Link href={`/app/applications/${p.slug}`} className="font-medium text-primary hover:underline">Open application</Link></div>
+                  <div className="border-t border-line px-5 py-3 text-sm"><Link href={`/app/applications/${p.slug}`} className="font-medium text-primary hover:underline">{r.openApplication}</Link></div>
                 </details>
               );
             })}

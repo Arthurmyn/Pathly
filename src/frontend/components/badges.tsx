@@ -1,4 +1,6 @@
-import { STATUS_HELP, STATUS_LABEL } from "@/lib/status";
+"use client";
+
+import { useI18n } from "@/lib/i18n/store";
 import type { DataStatus, Outcome } from "@/lib/types";
 
 /**
@@ -7,26 +9,21 @@ import type { DataStatus, Outcome } from "@/lib/types";
  * `quiet` leaves Verified and Unverified records without a badge where the source line next to them already says so.
  */
 export function StatusBadge({ status, quiet = false }: { status: DataStatus; quiet?: boolean }) {
+  const { m } = useI18n();
   if (quiet && (status === "verified" || status === "unverified")) return null;
   return (
-    <span title={STATUS_HELP[status]} data-status={status} className="badge-status" style={{ ["--dot" as string]: `var(--st-${status}-fg)` }}>
-      {STATUS_LABEL[status]}
+    <span title={m.status.help[status]} data-status={status} className="badge-status" style={{ ["--dot" as string]: `var(--st-${status}-fg)` }}>
+      {m.status.label[status]}
     </span>
   );
 }
 
-export const OUTCOME_LABEL: { [K in Outcome]: string } = {
-  met: "Met",
-  not_met: "Not met",
-  pending: "Pending",
-  unknown: "Unknown",
-};
-
 /** Describes the PERSON: the result for this applicant, in the same dot-and-label style. */
 export function OutcomeBadge({ outcome }: { outcome: Outcome }) {
+  const { m } = useI18n();
   return (
     <span data-outcome={outcome} className="badge-outcome" style={{ ["--dot" as string]: `var(--oc-${outcome}-fg)` }}>
-      {OUTCOME_LABEL[outcome]}
+      {m.outcome.label[outcome]}
     </span>
   );
 }

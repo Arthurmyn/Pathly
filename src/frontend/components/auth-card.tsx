@@ -9,16 +9,20 @@ import { safeNext } from "@/lib/auth/session";
 import { authStore, useAuth } from "@/lib/auth/store";
 import { IconEye, IconEyeOff } from "./icons";
 import { Logo } from "./logo";
-import { STATIONS } from "./route-stations";
+import { useI18n } from "@/lib/i18n/store";
+import { LanguageSwitcher } from "./language-switcher";
+import { useStations } from "./route-stations";
 
 const field =
   "w-full rounded-2xl border border-line bg-surface px-4 py-3.5 text-base text-ink outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted focus:border-primary focus:shadow-[0_0_0_4px_var(--primary-soft)]";
 
 /** Compact route for narrow screens: five dots with titles, the first ones light up as the form becomes valid. */
 function MiniRoute({ progress }: { progress: number }) {
+  const { m } = useI18n();
+  const stations = useStations();
   return (
-    <ol className="mb-6 flex items-start justify-between gap-1 lg:hidden" aria-label="Your admission route">
-      {STATIONS.map((st, i) => {
+    <ol className="mb-6 flex items-start justify-between gap-1 lg:hidden" aria-label={m.auth.yourRoute}>
+      {stations.map((st, i) => {
         const Icon = st.icon;
         const lit = i === 0 || (i === 1 && progress >= 1);
         return (
@@ -43,6 +47,9 @@ function destination(role: "applicant" | "admin"): string {
 /** Sign up and log in against the API (DIP-58): a short form beside the five stations of the applicant's admission route. */
 export function AuthCard({ mode }: { mode: "login" | "register" }) {
   const auth = useAuth();
+  const t = useI18n();
+  const { m } = t;
+  const stations = useStations();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   // Set while this form signs in, so the redirect below does not race the form's own.
@@ -67,8 +74,8 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (pending) return;
-    if (!emailOk) return setError({ field: "email", text: "Enter an email address like name@example.com." });
-    if (!passOk) return setError({ field: "password", text: isRegister ? "Use 8 to 128 characters." : "Enter your password." });
+    if (!emailOk) return setError({ field: "email", text: m.auth.errors.email });
+    if (!passOk) return setError({ field: "password", text: isRegister ? m.auth.errors.newPassword : m.auth.errors.enterPassword });
     setError(null);
     setPending(true);
     submitting.current = true;
@@ -78,7 +85,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
       router.replace(isRegister && session.user.role === "applicant" ? "/app/profile" : destination(session.user.role));
     } catch (err) {
       submitting.current = false;
-      setError(authMessage(err instanceof ApiError ? err : null, mode));
+      setError(authMessage(err instanceof ApiError ? err : null, mode, t));
       setPending(false);
     }
   }
@@ -86,36 +93,37 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
   return (
     <div className="grid min-h-screen bg-page lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <div className="flex flex-col px-6 py-8 sm:px-12 lg:px-16 lg:py-10 xl:px-24">
-        <Logo />
+        <div className="flex items-center justify-between gap-4">
+          <Logo />
+          <LanguageSwitcher />
+        </div>
         <div className="enter my-auto w-full max-w-[30rem] py-12">
-          <div className="mb-6 inline-flex rounded-full border border-line bg-surface p-1 text-sm font-medium" role="tablist" aria-label="Account">
+          <div className="mb-6 inline-flex rounded-full border border-line bg-surface p-1 text-sm font-medium" role="tablist" aria-label={m.auth.account}>
             <Link href="/register" role="tab" aria-selected={isRegister} className={`press rounded-full px-4 py-1.5 transition-colors duration-150 ${isRegister ? "bg-primary text-primary-fg" : "text-ink hover:bg-surface-2"}`}>
-              Sign up
+              {m.auth.signUp}
             </Link>
             <Link href="/login" role="tab" aria-selected={!isRegister} className={`press rounded-full px-4 py-1.5 transition-colors duration-150 ${!isRegister ? "bg-primary text-primary-fg" : "text-ink hover:bg-surface-2"}`}>
-              Log in
+              {m.auth.logIn}
             </Link>
           </div>
           <MiniRoute progress={progress} />
           <h1 className="mt-8 text-balance text-[clamp(2rem,4.2vw,2.9rem)] font-medium leading-[1.04] tracking-[-0.025em] text-heading">
-            {isRegister ? "Start your route to the right programme." : "Continue your route."}
+            {isRegister ? m.auth.registerTitle : m.auth.loginTitle}
           </h1>
           <p className="mt-4 max-w-[26rem] text-[17px] leading-relaxed text-muted">
-            {isRegister
-              ? "Create an account and Pathly builds the path from your profile to the official application."
-              : "Pick up where you left off: your profile, shortlist and roadmap are waiting."}
+            {isRegister ? m.auth.registerLead : m.auth.loginLead}
           </p>
 
           <form onSubmit={submit} className="mt-9 space-y-5" noValidate>
             <div>
-              <label htmlFor="email" className="mb-2 block text-sm font-medium">Email</label>
+              <label htmlFor="email" className="mb-2 block text-sm font-medium">{m.auth.email}</label>
               <input id="email" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" aria-invalid={error?.field === "email"} aria-describedby={error?.field === "email" ? "auth-error" : undefined} className={field} />
             </div>
             <div>
-              <label htmlFor="password" className="mb-2 block text-sm font-medium">Password</label>
+              <label htmlFor="password" className="mb-2 block text-sm font-medium">{m.auth.password}</label>
               <div className="relative">
-                <input id="password" type={show ? "text" : "password"} autoComplete={isRegister ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={isRegister ? "At least 8 characters" : "Your password"} aria-invalid={error?.field === "password"} aria-describedby={error?.field === "password" ? "auth-error" : undefined} className={`${field} pr-12`} />
-                <button type="button" onClick={() => setShow((v) => !v)} aria-pressed={show} aria-label={show ? "Hide password" : "Show password"} className="press absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-muted transition-colors hover:bg-surface-2 hover:text-ink">
+                <input id="password" type={show ? "text" : "password"} autoComplete={isRegister ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={isRegister ? m.auth.newPasswordHint : m.auth.passwordHint} aria-invalid={error?.field === "password"} aria-describedby={error?.field === "password" ? "auth-error" : undefined} className={`${field} pr-12`} />
+                <button type="button" onClick={() => setShow((v) => !v)} aria-pressed={show} aria-label={show ? m.auth.hidePassword : m.auth.showPassword} className="press absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-muted transition-colors hover:bg-surface-2 hover:text-ink">
                   {show ? <IconEyeOff size={18} /> : <IconEye size={18} />}
                 </button>
               </div>
@@ -124,24 +132,24 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
               <p id="auth-error" role="alert" className="slide-down text-sm font-medium" style={{ color: "var(--danger)" }}>{error.text}</p>
             ) : null}
             <button type="submit" disabled={pending} aria-busy={pending} className="btn w-full rounded-full bg-primary px-6 py-4 text-base font-semibold text-primary-fg hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70">
-              {pending ? (isRegister ? "Creating account…" : "Logging in…") : isRegister ? "Create account" : "Log in"}
+              {pending ? (isRegister ? m.auth.creating : m.auth.loggingIn) : isRegister ? m.auth.create : m.auth.logIn}
             </button>
           </form>
 
           <p className="mt-8 border-t border-line pt-6 text-sm text-muted">
             {isRegister ? (
-              <>Already have an account? <Link href="/login" className="font-semibold text-primary underline-offset-2 hover:underline">Log in</Link></>
+              <>{m.auth.haveAccount} <Link href="/login" className="font-semibold text-primary underline-offset-2 hover:underline">{m.auth.logIn}</Link></>
             ) : (
-              <>New to Pathly? <Link href="/register" className="font-semibold text-primary underline-offset-2 hover:underline">Create an account</Link></>
+              <>{m.auth.newHere} <Link href="/register" className="font-semibold text-primary underline-offset-2 hover:underline">{m.auth.createAccount}</Link></>
             )}
           </p>
         </div>
-        <p className="text-xs text-muted">Pathly · diploma project, Astana IT University. Pathly does not submit applications.</p>
+        <p className="text-xs text-muted">{m.auth.footer}</p>
       </div>
 
-      <aside aria-label="Your admission route" className="relative hidden p-4 lg:block">
+      <aside aria-label={m.auth.yourRoute} className="relative hidden p-4 lg:block">
         <div className="relative flex h-full flex-col rounded-[32px] border border-line bg-sheet px-14 py-16 shadow-[var(--shadow)] xl:px-20">
-          <h2 className="max-w-[18rem] text-[1.35rem] font-medium leading-snug text-heading">Your admission route, in five stations.</h2>
+          <h2 className="max-w-[18rem] text-[1.35rem] font-medium leading-snug text-heading">{m.auth.routeHeading}</h2>
           <ol className="relative mt-12 flex flex-1 flex-col justify-between pb-6 pl-0">
             <span className="absolute left-[23px] top-6 bottom-12 w-[3px] rounded-full bg-line" aria-hidden="true" />
             <span
@@ -149,7 +157,7 @@ export function AuthCard({ mode }: { mode: "login" | "register" }) {
               style={{ transform: `scaleY(${Math.min(progress, 1) * 0.25})` }}
               aria-hidden="true"
             />
-            {STATIONS.map((s, i) => {
+            {stations.map((s, i) => {
               const Icon = s.icon;
               const lit = i === 0 || (i === 1 && progress >= 1);
               return (

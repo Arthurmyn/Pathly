@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth/store";
+import { useI18n } from "@/lib/i18n/store";
 import { REMINDER_DAY_OPTIONS } from "@/lib/settings";
 import { getReminderSettings, saveReminderSettings, type ReminderSettings } from "@/lib/tracker-api";
 import { messageOf } from "@/lib/use-applications";
@@ -17,24 +18,26 @@ export function ReminderSettingsSection() {
   const [answer, setAnswer] = useState<{ key: string; value: ReminderSettings } | { key: string; error: string } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const { m, p } = useI18n();
+  const t = m.reminders;
 
   useEffect(() => {
     if (!token) return;
     const controller = new AbortController();
     getReminderSettings(token, undefined, controller.signal).then(
       (value) => !controller.signal.aborted && setAnswer({ key, value }),
-      (e) => !controller.signal.aborted && setAnswer({ key, error: messageOf(e, "Your reminder settings could not be loaded.") }),
+      (e) => !controller.signal.aborted && setAnswer({ key, error: messageOf(e, "") }),
     );
     return () => controller.abort();
   }, [token, key]);
 
-  if (!token) return <p className="text-sm text-muted">Sign in to set e-mail reminders.</p>;
-  if (answer?.key !== key) return <p className="text-sm text-muted" role="status">Loading reminder settings…</p>;
+  if (!token) return <p className="text-sm text-muted">{t.signIn}</p>;
+  if (answer?.key !== key) return <p className="text-sm text-muted" role="status">{t.loading}</p>;
   if ("error" in answer) {
     return (
       <div className="text-sm">
-        <p className="text-danger">{answer.error}</p>
-        <Button variant="secondary" onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
+        <p className="text-danger">{answer.error || t.loadError}</p>
+        <Button variant="secondary" onClick={() => setAttempt((n) => n + 1)}>{m.common.tryAgain}</Button>
       </div>
     );
   }
@@ -48,7 +51,7 @@ export function ReminderSettingsSection() {
       const saved = await saveReminderSettings(next, token);
       setAnswer({ key, value: saved });
     } catch (e) {
-      setProblem(messageOf(e, "The reminder settings could not be saved."));
+      setProblem(messageOf(e, t.saveError));
     } finally {
       setSaving(false);
     }
@@ -58,15 +61,15 @@ export function ReminderSettingsSection() {
   return (
     <div data-reminder-settings>
       <Toggle
-        label="Email reminders before a deadline"
-        description="Sent only for verified deadlines and task dates. Saved on your account."
+        label={m.settings.emailReminders}
+        description={t.text}
         checked={settings.email_enabled}
         onChange={(v) => save({ email_enabled: v, offsets_days: days })}
       />
       {settings.email_enabled ? (
         <div className="mb-3 rounded-2xl bg-surface-2 p-4">
-          <p className="text-sm font-medium">Remind me this many days before the date</p>
-          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Reminder days">
+          <p className="text-sm font-medium">{t.remindDays}</p>
+          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t.daysGroup}>
             {Array.from(new Set([...REMINDER_DAY_OPTIONS, ...days])).sort((a, b) => b - a).map((d) => {
               const on = days.includes(d);
               return (
@@ -78,12 +81,12 @@ export function ReminderSettingsSection() {
                   onClick={() => save({ email_enabled: true, offsets_days: on ? days.filter((x) => x !== d) : [...days, d] })}
                   className={`press min-h-9 rounded-full border px-4 text-sm font-medium disabled:opacity-60 ${on ? "border-primary bg-primary text-[var(--primary-fg)]" : "border-line bg-surface"}`}
                 >
-                  {d === 1 ? "1 day" : `${d} days`}
+                  {p(d, m.settings.days)}
                 </button>
               );
             })}
           </div>
-          {!settings.saved ? <p className="mt-2 text-xs text-muted">These are the defaults until you change them.</p> : null}
+          {!settings.saved ? <p className="mt-2 text-xs text-muted">{t.defaults}</p> : null}
         </div>
       ) : null}
       {problem ? <p role="alert" className="text-sm text-danger">{problem}</p> : null}

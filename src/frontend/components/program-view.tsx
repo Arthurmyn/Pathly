@@ -1,10 +1,10 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/store";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { evaluateProgram, summarize } from "@/lib/eligibility";
-import { LEVEL_LABEL } from "@/lib/catalogue";
 import type { CatalogueProgramme } from "@/lib/catalogue-api";
 import { useProgramme } from "@/lib/use-catalogue";
 import { addToShortlist, removeApplication } from "@/lib/tracker-api";
@@ -29,18 +29,20 @@ type Tab = "requirements" | "deadlines" | "about";
 /** Loads the programme from the API and shows it, or says why it cannot. */
 export function ProgramView({ slug }: { slug: string }) {
   const [loaded, reload] = useProgramme(slug);
-  if (loaded.status === "loading") return <div><h1 className="sr-only">Programme</h1><p className="text-sm text-muted" role="status" aria-busy="true">Loading the programme…</p></div>;
+  const { m } = useI18n();
+  const t = m.programme;
+  if (loaded.status === "loading") return <div><h1 className="sr-only">{m.nav.programme}</h1><p className="text-sm text-muted" role="status" aria-busy="true">{t.loading}</p></div>;
   if (loaded.status === "error") {
     return (
-      <EmptyState level={1} title="The programme could not be loaded" action={<Button variant="secondary" onClick={reload}>Try again</Button>}>
+      <EmptyState level={1} title={t.loadError} action={<Button variant="secondary" onClick={reload}>{m.common.tryAgain}</Button>}>
         {loaded.error.message}
       </EmptyState>
     );
   }
   if (!loaded.data) {
     return (
-      <EmptyState level={1} title="Programme not found" action={<LinkButton href="/programs" variant="secondary">All programmes</LinkButton>}>
-        No programme in the catalogue has this address.
+      <EmptyState level={1} title={t.notFound} action={<LinkButton href="/programs" variant="secondary">{t.all}</LinkButton>}>
+        {t.notFoundText}
       </EmptyState>
     );
   }
@@ -49,6 +51,9 @@ export function ProgramView({ slug }: { slug: string }) {
 
 function ProgramDetail({ entry }: { entry: CatalogueProgramme }) {
   const state = useAppState();
+  const t = useI18n();
+  const { m } = t;
+  const pv = m.programme;
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("requirements");
   const { program, university: uni, requirements: reqs } = entry;
@@ -83,7 +88,7 @@ function ProgramDetail({ entry }: { entry: CatalogueProgramme }) {
       tracker.reload();
       return true;
     } catch (e) {
-      setShortlistProblem(messageOf(e, "The shortlist could not be changed."));
+      setShortlistProblem(messageOf(e, m.tracker.shortlistError));
       return false;
     }
   }
@@ -100,33 +105,33 @@ function ProgramDetail({ entry }: { entry: CatalogueProgramme }) {
           {shortlistProblem ? <p role="alert" className="text-sm text-danger">{shortlistProblem}</p> : null}
         </TitleRow>
         <div className="mb-4 flex flex-wrap gap-2">
-          <Tag>{LEVEL_LABEL[program.level]}</Tag>
+          <Tag>{m.level[program.level]}</Tag>
           <Tag>{program.field}</Tag>
-          <Tag>Taught in {program.language}</Tag>
+          <Tag>{t.f(pv.taughtIn, { language: program.language })}</Tag>
         </div>
 
         <div className="mb-6 grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
           <UniversityCard uni={uni}>
-            <a href={program.officialUrl} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-10 items-center justify-center rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold hover:bg-surface-2">Official page</a>
+            <a href={program.officialUrl} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-10 items-center justify-center rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold hover:bg-surface-2">{pv.officialPage}</a>
           </UniversityCard>
           <StatsCard program={program} verified={verified} total={reqs.length} lastChecked={lastChecked} today={today} />
         </div>
 
         <PillTabs<Tab>
-          label="Programme sections"
+          label={pv.sections}
           value={tab}
           onChange={setTab}
           tabs={[
-            { id: "requirements", label: "Requirements", count: reqs.length },
-            { id: "deadlines", label: "Deadlines", count: 1 },
-            { id: "about", label: "About" },
+            { id: "requirements", label: pv.requirements, count: reqs.length },
+            { id: "deadlines", label: pv.deadlines, count: 1 },
+            { id: "about", label: pv.about },
           ]}
         />
 
         <div className="mt-5">
           {tab === "requirements" ? (
             <div role="tabpanel" id="panel-requirements" aria-labelledby="tab-requirements" className="space-y-6">
-              {groups.length === 0 ? <Callout>No requirements are stored for this programme yet.</Callout> : null}
+              {groups.length === 0 ? <Callout>{pv.noRequirements}</Callout> : null}
               {groups.map(([pathway, list]) => (
                 <section key={pathway} aria-label={pathway}>
                   <h2 className="mb-2 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">{pathway}</h2>
@@ -138,8 +143,8 @@ function ProgramDetail({ entry }: { entry: CatalogueProgramme }) {
                 </section>
               ))}
               {program.facts && program.facts.length > 0 ? (
-                <section aria-label="Fees, tuition and documents">
-                  <h2 className="mb-2 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Fees, tuition, documents and test policy</h2>
+                <section aria-label={pv.facts}>
+                  <h2 className="mb-2 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">{pv.factsTitle}</h2>
                   <ul className="divide-y divide-line overflow-hidden rounded-[20px] border border-line bg-surface shadow-[var(--shadow)]">
                     {program.facts.map((f) => (
                       <li key={f.key} className="px-4 py-3">
@@ -163,7 +168,7 @@ function ProgramDetail({ entry }: { entry: CatalogueProgramme }) {
           {tab === "deadlines" ? (
             <div role="tabpanel" id="panel-deadlines" aria-labelledby="tab-deadlines" className="space-y-4">
               <Card><DeadlineLine deadline={program.deadline} today={today} /></Card>
-              <Callout>Deadlines are valid until the end of their admission cycle. A deadline that is not Verified is never used to date roadmap tasks.</Callout>
+              <Callout>{pv.deadlineNote}</Callout>
             </div>
           ) : null}
 
@@ -171,44 +176,44 @@ function ProgramDetail({ entry }: { entry: CatalogueProgramme }) {
             <div role="tabpanel" id="panel-about" aria-labelledby="tab-about" className="space-y-3">
               <Card>
                 <p>{program.summary}</p>
-                <p className="mt-3 text-sm text-muted">Pathly does not replace the official application system. Submit your application on the university&apos;s official website.</p>
+                <p className="mt-3 text-sm text-muted">{pv.notReplace}</p>
               </Card>
             </div>
           ) : null}
         </div>
       </div>
 
-      <aside className="space-y-4" aria-label="Summary">
+      <aside className="space-y-4" aria-label={pv.summary}>
         {showResults ? (
           <>
-            <RailCard label="Your eligibility">
+            <RailCard label={pv.eligibility}>
               <p className="text-sm text-muted">{summary.sentence}</p>
               <div className="mt-3"><OutcomeBar summary={summary} /></div>
               <div className="mt-4 flex flex-col gap-2">
-                <Button onClick={startRoadmap}>{inShortlist ? "Open my roadmap" : "Create my roadmap"}</Button>
+                <Button onClick={startRoadmap}>{inShortlist ? pv.openRoadmap : pv.createRoadmap}</Button>
               </div>
             </RailCard>
           </>
         ) : role === "applicant" ? (
-          <RailCard label="Your eligibility">
-            <p className="text-sm text-muted">Add your background to see Met, Not met, Pending or Unknown for each requirement.</p>
+          <RailCard label={pv.eligibility}>
+            <p className="text-sm text-muted">{pv.addBackground}</p>
             <div className="mt-3 flex flex-col gap-2">
-              <LinkButton href="/app/profile">Fill in my profile</LinkButton>
-              <Link href="/app/onboarding" className="text-center text-sm font-medium text-primary hover:underline">or answer a few questions with AI</Link>
+              <LinkButton href="/app/profile">{pv.fillProfile}</LinkButton>
+              <Link href="/app/onboarding" className="text-center text-sm font-medium text-primary hover:underline">{pv.orAi}</Link>
             </div>
           </RailCard>
         ) : (
-          <RailCard label="Your eligibility">
-            <p className="text-sm text-muted">Sign in and add your profile to see your result for every requirement.</p>
-            <div className="mt-3"><LinkButton href="/register">Build my profile</LinkButton></div>
+          <RailCard label={pv.eligibility}>
+            <p className="text-sm text-muted">{pv.signInFirst}</p>
+            <div className="mt-3"><LinkButton href="/register">{pv.build}</LinkButton></div>
           </RailCard>
         )}
 
         {effectiveStatus(program.deadline, today) !== "verified" ? (
-          <Callout tone="warn" title="Deadline not verified">We cannot show a reliable deadline for this programme yet. Check the official page.</Callout>
+          <Callout tone="warn" title={pv.deadlineNotVerified}>{pv.deadlineNotVerifiedText}</Callout>
         ) : null}
 
-        <RailCard label="Sources"><SourceList items={sourcesFor(reqs)} /></RailCard>
+        <RailCard label={pv.sources}><SourceList items={sourcesFor(reqs, t)} /></RailCard>
       </aside>
     </div>
   );

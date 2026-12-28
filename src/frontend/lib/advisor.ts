@@ -7,6 +7,7 @@
  */
 import { ApiError, NETWORK_ERROR, type Client } from "./api/client";
 import type { components } from "./api/schema";
+import { i18nFor, type I18n } from "./i18n/store";
 import type { Requirement } from "./types";
 
 export type AdvisorReply = components["schemas"]["AdvisorReply"];
@@ -37,19 +38,6 @@ export function answerParts(reply: Pick<AdvisorReply, "answer" | "sources">): An
   return parts;
 }
 
-/** A short title for each refusal reason, shown above the advisor's fixed text. */
-export const REFUSAL_TITLE: Record<Exclude<AdvisorStatus, "answered">, string> = {
-  off_topic: "Not an admission question",
-  programme_not_in_catalogue: "Programme not in the catalogue",
-  no_verified_sources: "No verified source",
-  record_stale: "The record is out of date",
-  record_conflict: "Sources disagree",
-  not_answerable: "Not in the verified records",
-  invalid_citation: "Answer could not be checked",
-  unsupported_figure: "Answer could not be checked",
-  incomplete_answer: "Answer could not be checked",
-};
-
 /** Refusals caused by missing, outdated or conflicting data: an administrator can fix those. */
 const DATA_GAPS: ReadonlySet<AdvisorStatus> = new Set(["no_verified_sources", "record_stale", "record_conflict", "not_answerable"]);
 
@@ -72,25 +60,24 @@ export function verificationTargets(reply: Pick<AdvisorReply, "status" | "notice
 }
 
 /** What the chat says when a question got no reply at all (nothing was stored). */
-export function advisorFailureText(error: unknown): string {
-  if (!(error instanceof ApiError)) return "Something went wrong on this page. Reload it and ask again.";
-  if (error.code === NETWORK_ERROR) return "Cannot reach Pathly. Check your connection and ask again.";
+export function advisorFailureText(error: unknown, t: I18n = i18nFor("en")): string {
+  const e = t.m.advisor.errors;
+  if (!(error instanceof ApiError)) return e.page;
+  if (error.code === NETWORK_ERROR) return e.network;
   switch (error.status) {
     case 401:
-      return "Your session has ended. Log in again to ask the advisor.";
+      return e.session;
     case 403:
-      return "Only applicant accounts can ask the advisor.";
+      return e.applicantsOnly;
     case 404:
-      return "This programme is not in the Pathly catalogue yet, so the advisor cannot answer about it. Check its official page.";
+      return e.notFound;
     case 429:
-      return error.retryAfter
-        ? `You have asked many questions in a short time. Try again in ${error.retryAfter} seconds.`
-        : "You have asked many questions in a short time. Try again in a minute.";
+      return error.retryAfter ? t.f(e.tooManyIn, { n: error.retryAfter }) : e.tooMany;
     case 502:
     case 503:
-      return "The advisor is not available right now. Try again in a few minutes, or read the requirements on the programme page.";
+      return e.unavailable;
     default:
-      return error.status >= 500 ? "The advisor could not answer right now. Try again in a few minutes." : error.message;
+      return error.status >= 500 ? e.down : error.message;
   }
 }
 

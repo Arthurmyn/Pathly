@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/client";
 import { listText, missingFrom, profileErrorText } from "@/lib/profile-messages";
 
-const SAVE = "save your profile";
+const SAVE = "save";
 
 describe("profileErrorText", () => {
   it("names the invalid fields of a 422 without echoing values", () => {
@@ -18,7 +18,7 @@ describe("profileErrorText", () => {
   it("lists the required fields a confirmation lacks", () => {
     const error = new ApiError(422, "validation_error", "Required fields are missing", null, null, { message: "…", missing: ["gpa", "intake"] });
     expect(missingFrom(error)).toEqual(["gpa", "intake"]);
-    expect(profileErrorText(error, "confirm your profile")).toBe("Still needed before you confirm: GPA and Intake.");
+    expect(profileErrorText(error, "confirm")).toBe("Still needed before you confirm: GPA and Intake.");
   });
 
   it("explains a lost connection, an ended session and a server failure", () => {

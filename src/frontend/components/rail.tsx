@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { IconFile, IconLink } from "./icons";
+import { useI18n } from "@/lib/i18n/store";
 import { CardLabel } from "./ui";
 
 /** Card of the right rail: small uppercase label and content. */
@@ -18,11 +21,12 @@ export function RailCard({ label, right, children }: { label: string; right?: Re
 
 /** Circular progress with the percentage in the middle. */
 export function ProgressRing({ percent, size = 44 }: { percent: number; size?: number }) {
+  const { m, f } = useI18n();
   const r = 17;
   const c = 2 * Math.PI * r;
   const p = Math.max(0, Math.min(100, percent));
   return (
-    <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={`${Math.round(p)} percent`}>
+    <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={f(m.rail.percent, { n: Math.round(p) })}>
       <svg viewBox="0 0 44 44" width={size} height={size} className="-rotate-90" aria-hidden="true">
         <circle cx="22" cy="22" r={r} fill="none" stroke="var(--border)" strokeWidth="4" />
         <circle className="ring-arc" cx="22" cy="22" r={r} fill="none" stroke="var(--primary)" strokeWidth="4" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - p / 100)} style={{ ["--ring-from" as string]: c }} />
@@ -41,7 +45,8 @@ export interface SourceItem {
 
 /** Sources of the data shown on the page, each with an Open button (the reference "lesson materials"). */
 export function SourceList({ items }: { items: SourceItem[] }) {
-  if (items.length === 0) return <p className="text-sm text-muted">No sources are stored yet.</p>;
+  const { m } = useI18n();
+  if (items.length === 0) return <p className="text-sm text-muted">{m.rail.noSources}</p>;
   return (
     <ul className="stagger space-y-3">
       {items.map((it) => (
@@ -54,7 +59,7 @@ export function SourceList({ items }: { items: SourceItem[] }) {
             <p className="truncate text-xs text-muted">{it.detail}</p>
           </div>
           <a href={it.href} target="_blank" rel="noreferrer noopener" className="press inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-surface-2">
-            <IconLink size={12} /> Open
+            <IconLink size={12} /> {m.common.open}
           </a>
         </li>
       ))}
@@ -79,7 +84,8 @@ const TILES = [
 
 /** Related programmes (the reference "related content"). Initials on decorative colours replace thumbnails. */
 export function RelatedList({ items }: { items: RelatedItem[] }) {
-  if (items.length === 0) return <p className="text-sm text-muted">No related programmes.</p>;
+  const { m } = useI18n();
+  if (items.length === 0) return <p className="text-sm text-muted">{m.rail.noRelated}</p>;
   return (
     <ul className="space-y-4">
       {items.map((it) => (
@@ -96,7 +102,7 @@ export function RelatedList({ items }: { items: RelatedItem[] }) {
             <p className="mt-0.5 line-clamp-2 text-xs text-muted">{it.description}</p>
             <p className="mt-1 text-[11px] text-muted">{it.meta}</p>
             <Link href={`/programs/${it.slug}`} className="press mt-1.5 inline-flex rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold transition-colors hover:bg-surface-2">
-              View programme
+              {m.rail.viewProgramme}
             </Link>
           </div>
         </li>
