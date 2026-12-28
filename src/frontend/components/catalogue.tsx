@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { formatDate } from "@/lib/dates";
-import { LEVEL_LABEL, programs, universities } from "@/lib/catalogue";
+import { LEVEL_LABEL } from "@/lib/catalogue";
+import { useProgrammes } from "@/lib/use-catalogue";
 import { matchesPreferences } from "@/lib/settings";
 import { effectiveStatus } from "@/lib/status";
 import type { Program, University } from "@/lib/types";
@@ -13,7 +14,7 @@ import { StatusBadge } from "./badges";
 import { Select } from "./form-controls";
 import { IconChevron, IconFilter, IconList, IconSearch } from "./icons";
 import { FilterGroup, Option } from "./filter-ui";
-import { EmptyState, Tag } from "./ui";
+import { Button, EmptyState, Tag } from "./ui";
 
 type Sort = "name" | "deadline" | "verified";
 type View = "list" | "grid";
@@ -65,7 +66,7 @@ const IconGrid = (p: { size?: number }) => (
 );
 
 export function Catalogue() {
-  const { today, requirementsFor, settings, profile } = useAppState();
+  const { today, settings, profile } = useAppState();
   const [f, setF] = useState<Filters>(EMPTY);
   const urlQuery = useSearchParams().get("q") ?? "";
   const [typed, setTyped] = useState<string | null>(null);
@@ -74,22 +75,24 @@ export function Catalogue() {
   const [view, setView] = useState<View>("list");
   const [showFilters, setShowFilters] = useState(false);
 
+  // Every programme, for the filter options and their counts; then the programmes the API returns for
+  // the filters it supports (level, country, field). The other filters work on that answer.
+  const [everything, reloadEverything] = useProgrammes({});
+  const known = useMemo(() => new Set(everything.status === "ready" ? everything.data.map((e) => e.university.country) : []), [everything]);
   // Profile countries that the catalogue does not cover would hide every programme, so they are ignored.
-  const known = new Set(universities.map((u) => u.country));
   const profileCountries = profile.targetCountries.filter((c) => known.has(c));
   const countries = f.country ?? profileCountries;
   const active: Filters = { ...f, country: countries };
+  const [answer, reloadAnswer] = useProgrammes({ level: f.level ? [f.level as "bachelor" | "master" | "phd"] : [], country: countries, field: f.field });
+  const fromApi = answer.status === "ready" ? new Set(answer.data.map((e) => e.program.slug)) : null;
 
   const all = useMemo<Row[]>(
     () =>
-      programs.map((p) => {
-        const uni = universities.find((u) => u.id === p.universityId)!;
-        const reqs = requirementsFor(p.slug);
-        const verified = reqs.filter((r) => effectiveStatus(r, today) === "verified").length;
+      (everything.status === "ready" ? everything.data : []).map(({ program: p, university: uni, verified, total }) => {
         const dStatus = effectiveStatus(p.deadline, today);
-        return { p, uni, verified, total: reqs.length, dStatus, full: verified === reqs.length && dStatus === "verified", match: matchesPreferences(settings.study, profile.targetCountries, p, uni.country) };
+        return { p, uni, verified, total, dStatus, full: total > 0 && verified === total && dStatus === "verified", match: matchesPreferences(settings.study, profile.targetCountries, p, uni.country) };
       }),
-    [requirementsFor, today, settings.study, profile.targetCountries],
+    [everything, today, settings.study, profile.targetCountries],
   );
 
   const q = query.trim().toLowerCase();
@@ -105,6 +108,7 @@ export function Catalogue() {
         ok("field", active.field) &&
         ok("language", active.language) &&
         ok("check", active.check ? [active.check] : []) &&
+        (skip !== undefined || fromApi === null || fromApi.has(r.p.slug)) &&
         `${r.p.name} ${r.uni.name} ${r.p.field}`.toLowerCase().includes(q)
       );
     });
@@ -114,12 +118,12 @@ export function Catalogue() {
   const rows = useMemo(
     () =>
       [...passing()].sort((a, b) => {
-        if (sort === "verified") return b.verified / b.total - a.verified / a.total;
+        if (sort === "verified") return b.verified / Math.max(b.total, 1) - a.verified / Math.max(a.total, 1);
         if (sort === "deadline") return (a.p.deadline.date ?? "9999").localeCompare(b.p.deadline.date ?? "9999");
         return a.p.name.localeCompare(b.p.name);
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [all, f, countries, q, sort],
+    [all, f, countries, q, sort, answer],
   );
 
   const distinct = (g: Group) => Array.from(new Set(all.map((r) => valueOf(r, g)))).sort((a, b) => a.localeCompare(b));
@@ -143,7 +147,17 @@ export function Catalogue() {
     );
   }
 
-  if (programs.length === 0) {
+  if (everything.status === "loading") {
+    return <p className="text-sm text-muted" role="status" aria-busy="true">Loading programmes…</p>;
+  }
+  if (everything.status === "error") {
+    return (
+      <EmptyState title="Programmes could not be loaded" action={<Button variant="secondary" onClick={() => { reloadEverything(); reloadAnswer(); }}>Try again</Button>}>
+        {everything.error.message}
+      </EmptyState>
+    );
+  }
+  if (everything.data.length === 0) {
     return (
       <EmptyState
         title="No programmes yet"
@@ -234,6 +248,7 @@ export function Catalogue() {
               ))}
             </div>
           </div>
+          {answer.status === "error" ? <p className="mb-3 text-sm" style={{ color: "var(--st-conflict-fg)" }} role="alert">The API could not apply the filters ({answer.error.message}); showing the filters worked out in the browser.</p> : null}
           {rows.length === 0 ? (
             <EmptyState title="No programmes match your filters" action={<button type="button" onClick={clear} className="btn rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold hover:bg-surface-2">Clear filters</button>}>
               Try another degree level or country, or clear the search.
@@ -266,7 +281,7 @@ export function Catalogue() {
                       <div className="flex items-center gap-2">
                         <span className="text-muted">{verified} of {total} requirements verified</span>
                         <span className="inline-block h-1.5 w-20 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-                          <span className="block h-full" style={{ width: `${(verified / total) * 100}%`, background: "var(--text)" }} />
+                          <span className="block h-full" style={{ width: `${(verified / Math.max(total, 1)) * 100}%`, background: "var(--text)" }} />
                         </span>
                         <IconChevron size={16} />
                       </div>

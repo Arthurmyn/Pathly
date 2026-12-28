@@ -355,6 +355,32 @@ def test_deadlines_are_returned_with_status_source_and_date(client, conn, data):
     ) == (None, "missing")
 
 
+def test_the_list_carries_the_application_deadline_with_its_status_today(client, conn, data):
+    pid = data["programmes"]["ex-msc-ds"]
+    conn.execute(
+        "INSERT INTO deadlines (programme_id, source_id, kind, label, operator, due_date, "
+        "pathway, status, verified_at, valid_until) VALUES "
+        "(%s, %s, 'scholarship', 'Scholarship deadline', 'lte', '2027-02-01', 'Standard entry', "
+        "'unverified', NULL, NULL), "
+        "(%s, %s, 'application', 'Application deadline', 'lte', '2027-01-15', 'Standard entry', "
+        "'verified', %s, %s)",
+        (pid, data["tier1"], pid, data["tier1"], TODAY - timedelta(days=10),
+         TODAY - timedelta(days=1)),
+    )  # fmt: skip
+    items = {i["slug"]: i for i in client.get("/programs").json()["items"]}
+    deadline = items["ex-msc-ds"]["application_deadline"]
+    # only the application deadline, and its status is the one that holds today (expired = stale)
+    assert (deadline["label"], deadline["due_date"], deadline["status"]) == (
+        "Application deadline",
+        "2027-01-15",
+        "stale",
+    )
+    assert deadline["source"]["tier"] == 1
+    assert items["ex-bsc-cs"]["application_deadline"] is None
+    detail = client.get("/programs/%d" % pid).json()
+    assert detail["application_deadline"]["due_date"] == "2027-01-15"
+
+
 def test_a_programme_without_records_has_empty_lists(client, data):
     body = client.get("/programs/%d" % data["programmes"]["ex-bsc-cs"]).json()
     assert (body["requirements"], body["deadlines"], body["requirements_total"]) == ([], [], 0)
