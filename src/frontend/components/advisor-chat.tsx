@@ -139,7 +139,7 @@ export function AdvisorChat() {
                 <Composer label="Question" placeholder="Ask about a requirement" button="Ask" onSend={ask} disabled={asking} maxLength={MAX_QUESTION} />
               </>
             )}
-            <p className="text-xs text-muted">Answers use verified records only. Check the official page before you apply.</p>
+            <p className="text-xs text-muted">Questions go to an AI language model after e-mails, phone and identity numbers are removed; they are kept as your chat history. Answers use verified records only. Check the official page before you apply.</p>
           </div>
         </Card>
         <Card className="text-sm">
