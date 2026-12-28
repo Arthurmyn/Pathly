@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { formatDate } from "@/lib/dates";
+import { useI18n } from "@/lib/i18n/store";
 import { describeRequired } from "@/lib/eligibility";
-import { effectiveStatus, STATUS_HELP } from "@/lib/status";
+import { effectiveStatus } from "@/lib/status";
 import type { EligibilityResult, Requirement } from "@/lib/types";
 import { useAppState } from "./app-state";
 import { OutcomeBadge, StatusBadge } from "./badges";
@@ -16,6 +16,8 @@ import { SourceChip } from "./source-chip";
  */
 export function RequirementRow({ requirement, today, result }: { requirement: Requirement; today: string; result?: EligibilityResult }) {
   const [open, setOpen] = useState(false);
+  const { m, f, date } = useI18n();
+  const t = m.requirement;
   const { requests, requestVerification } = useAppState();
   const status = effectiveStatus(requirement, today);
   const needsHelp = status !== "verified";
@@ -28,16 +30,16 @@ export function RequirementRow({ requirement, today, result }: { requirement: Re
         <div className="min-w-0 flex-1">
           <p className="font-medium">{requirement.label}</p>
           <p className="mt-0.5 text-sm text-muted">
-            Required: <span className="text-ink">{result ? result.requiredText : describeRequired(requirement)}</span>
+            {t.required} <span className="text-ink">{result ? result.requiredText : describeRequired(requirement)}</span>
             {result ? (
               <>
-                {" "}· You: <span className="text-ink">{result.applicantText}</span>
+                {" "}· {t.you} <span className="text-ink">{result.applicantText}</span>
               </>
             ) : null}
           </p>
           {requirement.note ? <p className="mt-0.5 text-sm">{requirement.note}</p> : null}
           <div className="mt-1.5">
-            <SourceChip source={requirement.source} date={requirement.verifiedAt} dateLabel={status === "verified" ? "Verified" : "Last verified"} />
+            <SourceChip source={requirement.source} date={requirement.verifiedAt} dateLabel={status === "verified" ? m.source.verified : t.lastVerified} />
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -48,10 +50,10 @@ export function RequirementRow({ requirement, today, result }: { requirement: Re
 
       {needsHelp ? (
         <p className="mt-2 text-sm" style={{ color: `var(--st-${status}-fg)` }}>
-          {status === "stale" ? `Source expired on ${formatDate(requirement.validUntil)}. ` : null}
-          {status === "missing" ? (requirement.note ? "Nothing to verify until a value is entered from an official page. " : "No value is stored yet. ") : null}
-          {status === "conflict" ? `${requirement.conflictNote ?? "Two sources disagree."} ` : null}
-          {status === "unverified" ? "Not verified by an administrator yet. " : null}
+          {status === "stale" ? `${f(m.source.expired, { date: date(requirement.validUntil) })} ` : null}
+          {status === "missing" ? `${requirement.note ? t.missingNote : t.missing} ` : null}
+          {status === "conflict" ? `${requirement.conflictNote ?? t.conflict} ` : null}
+          {status === "unverified" ? `${t.unverified} ` : null}
           {requirement.note && status === "missing" ? null : (
           <button
             type="button"
@@ -59,7 +61,7 @@ export function RequirementRow({ requirement, today, result }: { requirement: Re
             onClick={() => requestVerification(requirement.id)}
             disabled={asked}
           >
-            {asked ? "Verification requested" : "Request verification"}
+            {asked ? t.requested : t.request}
           </button>)}
         </p>
       ) : null}
@@ -74,32 +76,32 @@ export function RequirementRow({ requirement, today, result }: { requirement: Re
             onClick={() => setOpen((v) => !v)}
           >
             <IconChevron size={14} className={`transition-transform duration-200 ease-[var(--ease-out)] ${open ? "rotate-90" : ""}`} />
-            {open ? "Hide details" : "Why? Show the rule and source"}
+            {open ? t.hide : t.why}
           </button>
           {open ? (
             <div id={panelId} className="slide-down mt-2 rounded-lg border border-line bg-bg p-3 text-sm">
               <dl className="grid gap-x-4 gap-y-1.5 sm:grid-cols-[9rem_1fr]">
-                <dt className="text-muted">Rule</dt>
-                <dd>{result ? result.rule : "Shown after you add your profile."}</dd>
+                <dt className="text-muted">{t.rule}</dt>
+                <dd>{result.rule}</dd>
                 {result ? (
                   <>
-                    <dt className="text-muted">Your value</dt>
+                    <dt className="text-muted">{t.yourValue}</dt>
                     <dd>{result.applicantText}</dd>
-                    <dt className="text-muted">Result</dt>
+                    <dt className="text-muted">{t.result}</dt>
                     <dd>{result.explanation}</dd>
                   </>
                 ) : null}
-                <dt className="text-muted">Data status</dt>
+                <dt className="text-muted">{t.dataStatus}</dt>
                 <dd>
-                  <StatusBadge status={status} /> <span className="text-muted">{STATUS_HELP[status]}</span>
+                  <StatusBadge status={status} /> <span className="text-muted">{m.status.help[status]}</span>
                 </dd>
-                <dt className="text-muted">Source</dt>
-                <dd>{requirement.source ? `${requirement.source.title} (Tier ${requirement.source.tier})` : "No source stored"}</dd>
-                {requirement.quote ? <><dt className="text-muted">Quoted from source</dt><dd>“{requirement.quote}”</dd></> : null}
-                <dt className="text-muted">Verified on</dt>
-                <dd>{formatDate(requirement.verifiedAt)}</dd>
-                <dt className="text-muted">Valid until</dt>
-                <dd>{formatDate(requirement.validUntil)}</dd>
+                <dt className="text-muted">{t.source}</dt>
+                <dd>{requirement.source ? f(t.sourceTier, { title: requirement.source.title, n: requirement.source.tier }) : m.source.none}</dd>
+                {requirement.quote ? <><dt className="text-muted">{t.quoted}</dt><dd>“{requirement.quote}”</dd></> : null}
+                <dt className="text-muted">{t.verifiedOn}</dt>
+                <dd>{date(requirement.verifiedAt)}</dd>
+                <dt className="text-muted">{t.validUntil}</dt>
+                <dd>{date(requirement.validUntil)}</dd>
               </dl>
             </div>
           ) : null}
