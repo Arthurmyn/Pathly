@@ -151,3 +151,15 @@ export async function allPages<T>(read: (limit: number, offset: number) => Promi
     if (page.length < limit) return all;
   }
 }
+
+/** A slug the API accepts: lower-case words joined by single hyphens. */
+export function slugOf(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 120)
+    .replace(/-+$/g, "");
+}

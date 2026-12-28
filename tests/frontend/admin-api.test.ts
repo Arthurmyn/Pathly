@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { adminErrorText, allPages, nextStatuses, parseValue, queueReason, statusChangeProblem, valueText, type QueueItem, type RecordStatus } from "@/lib/admin-api";
+import { adminErrorText, allPages, nextStatuses, slugOf, parseValue, queueReason, statusChangeProblem, valueText, type QueueItem, type RecordStatus } from "@/lib/admin-api";
 import { ApiError, NETWORK_ERROR } from "@/lib/api/client";
 
 const BACKEND = path.resolve(__dirname, "../../src/backend/app/domain/verification.py");
@@ -96,5 +96,14 @@ describe("allPages", () => {
     }, 2);
     expect(all).toEqual([1, 2, 3]);
     expect(offsets).toEqual([0, 2]);
+  });
+});
+
+describe("slugOf", () => {
+  it("makes a slug the API accepts", () => {
+    expect(slugOf("MSc Data Science (Part-time)")).toBe("msc-data-science-part-time");
+    expect(slugOf("  Ångström  Lab ")).toBe("angstrom-lab");
+    expect(slugOf("a".repeat(130) + " b")).toMatch(/^a{120}$/);
+    expect(slugOf("---")).toBe("");
   });
 });
