@@ -753,6 +753,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reminder-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The applicant's reminder settings
+         * @description The saved settings, or the defaults (`saved` false): on, with the job's intervals.
+         */
+        get: operations["get_settings_reminder_settings_get"];
+        /**
+         * Save the reminder settings
+         * @description Replaces the settings. Intervals are de-duplicated and sorted, largest first.
+         */
+        put: operations["put_settings_reminder_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/roadmap/tasks/{task_id}": {
         parameters: {
             query?: never;
@@ -1654,6 +1678,36 @@ export interface components {
             reason: string;
             /** Value */
             value?: unknown;
+        };
+        /** ReminderSettingsIn */
+        ReminderSettingsIn: {
+            /**
+             * Email Enabled
+             * @description Send e-mail reminders at all
+             */
+            email_enabled: boolean;
+            /**
+             * Offsets Days
+             * @description Days before a verified date to remind on; at least one, 0 to 365
+             */
+            offsets_days: number[];
+        };
+        /** ReminderSettingsOut */
+        ReminderSettingsOut: {
+            /** Email Enabled */
+            email_enabled: boolean;
+            /**
+             * Offsets Days
+             * @description Largest first
+             */
+            offsets_days: number[];
+            /**
+             * Saved
+             * @description False while the applicant has not saved settings: defaults
+             */
+            saved: boolean;
+            /** Updated At */
+            updated_at?: string | null;
         };
         /**
          * RequirementFields
@@ -4103,6 +4157,59 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_settings_reminder_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderSettingsOut"];
+                };
+            };
+        };
+    };
+    put_settings_reminder_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReminderSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderSettingsOut"];
+                };
             };
             /** @description Validation Error */
             422: {

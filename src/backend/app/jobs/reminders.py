@@ -14,7 +14,8 @@ app/domain/reminders.py. This module finds the items and sends one e-mail per ap
   validity is not) and whose operator is lte (by this date) or eq (on this date).
 - Tasks of the current roadmap that are not done and have a date, when the roadmap's deadline is
   Verified today. A task without a date is "to verify" and is never reminded about.
-- Only for applications still open (shortlisted or preparing) of applicant accounts.
+- Only for applications still open (shortlisted or preparing) of applicant accounts that have not
+  switched e-mail reminders off; their saved intervals (`reminder_settings`) replace the job's.
 
 Each reminder is recorded in `reminders` in the same transaction as its send, so running the job
 twice on one day sends nothing the second time, and a failed send is retried by the next run.
@@ -52,9 +53,12 @@ class ReminderReport:
 
 def _applications(conn: psycopg.Connection) -> List[dict]:
     return conn.execute(
-        "SELECT a.id, a.programme_id, p.name AS programme, u.email FROM applications a "
-        "JOIN users u ON u.id = a.user_id JOIN programmes p ON p.id = a.programme_id "
-        "WHERE a.status = ANY(%s) AND u.role = 'applicant' ORDER BY a.id",
+        "SELECT a.id, a.programme_id, p.name AS programme, u.email, rs.offsets_days "
+        "FROM applications a JOIN users u ON u.id = a.user_id "
+        "JOIN programmes p ON p.id = a.programme_id "
+        "LEFT JOIN reminder_settings rs ON rs.user_id = u.id "
+        "WHERE a.status = ANY(%s) AND u.role = 'applicant' "
+        "AND COALESCE(rs.email_enabled, true) ORDER BY a.id",
         (list(OPEN_STATUSES),),
     ).fetchall()
 
@@ -120,7 +124,9 @@ def run(
         items = _deadline_items(conn, app["programme_id"], today) + _task_items(
             conn, app["id"], today
         )
-        reminders = due_reminders(items, today, offsets, _sent(conn, app["id"]))
+        # the applicant's own intervals (reminder settings) win over the job's
+        mine = tuple(sorted(app["offsets_days"])) if app["offsets_days"] else offsets
+        reminders = due_reminders(items, today, mine, _sent(conn, app["id"]))
         if not reminders:
             continue
         if dry_run:
