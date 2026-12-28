@@ -906,4 +906,13 @@ export const en = {
     back: "Back to {date}",
     reset: "Reset demo data",
   },
+  guard: {
+    redirecting: "Redirecting to log in…",
+    title: "This area is not available for your role",
+    text: "You are signed in as {who} ({mine}). The {area} area is only for {area}s.",
+    someone: "an {mine}",
+    administrator: "administrator",
+    applicant: "applicant",
+    home: "Go to your area",
+  },
 };
