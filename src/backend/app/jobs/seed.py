@@ -35,7 +35,9 @@ from app.domain.freshness import snapshot_hash
 
 log = logging.getLogger("pathly.jobs.seed")
 
-REPO = Path(__file__).resolve().parents[4]
+# The Docker image has no repository around the app: there the environment names the files.
+_PARENTS = Path(__file__).resolve().parents
+REPO = _PARENTS[min(4, len(_PARENTS) - 1)]
 DEFAULT_DATA = REPO / "src" / "frontend" / "lib" / "data"
 DEFAULT_SNAPSHOTS = REPO / "docs" / "snapshots"
 

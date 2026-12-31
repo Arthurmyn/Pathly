@@ -34,7 +34,9 @@ from app.domain.freshness import snapshot_hash
 
 log = logging.getLogger("pathly.jobs.seed_edge_cases")
 
-REPO = Path(__file__).resolve().parents[4]
+# The Docker image has no repository around the app: there the environment names the files.
+_PARENTS = Path(__file__).resolve().parents
+REPO = _PARENTS[min(4, len(_PARENTS) - 1)]
 DEFAULT_FILE = REPO / "evaluation" / "datasets" / "edge-cases.json"
 SLUG_PREFIX = "eval-"
 SYNTHETIC_MARK = "(synthetic)"
