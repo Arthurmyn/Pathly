@@ -1,5 +1,7 @@
 # Pathly: a digital platform to support admission to higher education programmes
 
+[![CI](https://github.com/Arthurmyn/Pathly/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Arthurmyn/Pathly/actions/workflows/ci.yml?query=branch%3Amain)
+
 Diploma project, Astana IT University (AITU), Software Engineering. Working title of the project: *Development of a Digital Platform to Support Admission to Higher Education Programs*.
 
 Pathly turns an applicant's profile and goals into a verified, explainable and actionable admission pathway. Every requirement and deadline carries its source and an absolute verification date, eligibility is computed by deterministic rules, and the AI advisor (planned) answers only from verified records. Pathly does not submit applications: the applicant submits on the official website of the university or scholarship.
@@ -73,7 +75,7 @@ The 20 pilot programmes, their sources and gaps are described in [docs/dataset.m
 | `config/` | Configuration templates |
 | `.env.example` | Configuration example with placeholder values |
 | `docker-compose.yml` | Local PostgreSQL, migrations and backend |
-| `.github/` | Pull request template and code owners |
+| `.github/` | CI workflow, pull request template and code owners |
 
 Dependency definitions: `src/backend/pyproject.toml` and `src/frontend/package.json` (with `package-lock.json`).
 
@@ -106,14 +108,19 @@ npm test && npm run lint && npm run typecheck && npm run build
 # backend: needs PostgreSQL, for example `docker compose up -d db migrate`
 pip install -e "src/backend[dev]"
 export DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/DBNAME
-pytest tests/backend
+pytest tests/backend tests/scripts
+ruff check --config src/backend/pyproject.toml src/backend tests src/frontend/scripts
+(cd src/backend && mypy app)
 ```
 Without a database the backend health and migration-file tests still run and the database tests are skipped.
+
+GitHub Actions runs these checks, except the production build, on every pull request and on `main` ([ci.yml](.github/workflows/ci.yml)): the jobs `Backend` (with a PostgreSQL 16 service) and `Frontend`.
 
 ## Contributing
 - Branches: `DIP-<n>-short-description`, for example `DIP-12-er-diagram`. Commits: `DIP-<n>: Imperative summary`.
 - Every change goes through a pull request that names the YouTrack task; the pull request template lists what to fill in.
 - At least one review by the other team member is required before merge. No direct pushes to `main`, no force pushes, no history rewriting.
+- The `Backend` and `Frontend` checks must be green before merge.
 - Each member commits from their own GitHub account. Tags such as `prob-period-1` are never moved or deleted.
 - No secrets, real applicant data or real documents in the repository; use `.env.example` for placeholders.
 - Language: English; Russian translations, if any, go under `docs/ru/`.
