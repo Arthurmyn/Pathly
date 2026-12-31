@@ -64,9 +64,11 @@ def verify() -> int:
         items = ([("deadline", prog["deadline"])] if prog["deadline"] else []) + list(prog["requirements"].items()) + [(f["key"], f) for f in prog["facts"]]
         for key, rec in items:
             if text is None:
-                print(f"{pid} {key}: no snapshot"); bad += 1
+                print(f"{pid} {key}: no snapshot")
+                bad += 1
             elif re.sub(r"\s+", " ", rec["quote"]).strip() not in text:
-                print(f"{pid} {key}: quote not in snapshot"); bad += 1
+                print(f"{pid} {key}: quote not in snapshot")
+                bad += 1
     print("ok" if not bad else f"{bad} problem(s)")
     return 1 if bad else 0
 
