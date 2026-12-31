@@ -75,6 +75,7 @@ The 20 pilot programmes, their sources and gaps are described in [docs/dataset.m
 | `config/` | Configuration templates |
 | `.env.example` | Configuration example with placeholder values |
 | `docker-compose.yml` | Local PostgreSQL, migrations and backend |
+| `deploy/` | Production stack for one server ([deploy/README.md](deploy/README.md)) |
 | `.github/` | CI workflow, pull request template and code owners |
 
 Dependency definitions: `src/backend/pyproject.toml` and `src/frontend/package.json` (with `package-lock.json`).
