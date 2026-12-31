@@ -457,6 +457,13 @@ Without a database the health and migration-file tests still run and the databas
 
 The tests create their own temporary schema inside the database, apply every migration to it, roll back everything each test writes, and drop the schema at the end, so they leave no data behind and do not touch your real tables.
 
+## Lint and type check (DIP-69)
+```
+ruff check --config src/backend/pyproject.toml src/backend tests src/frontend/scripts   # from the repository root
+cd src/backend && mypy app                                                               # Python 3.10 or newer
+```
+CI runs both on every pull request. `mypy.ini` lists, by module, the error codes that existed when the check was added; new modules and all other codes are checked in full. Remove entries as modules are fixed, do not add them.
+
 ## Adding a migration
 Create `db/migrations/<timestamp>_<name>.sql` with both parts:
 ```
