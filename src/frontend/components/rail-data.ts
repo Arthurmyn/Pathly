@@ -1,5 +1,5 @@
 import type { I18n } from "@/lib/i18n/store";
-import { getUniversity, programs } from "@/lib/catalogue";
+import type { CatalogueEntry } from "@/lib/catalogue-api";
 import type { Requirement } from "@/lib/types";
 import type { RelatedItem, SourceItem } from "./rail";
 
@@ -30,15 +30,12 @@ export function initials(name: string): string {
     .join("");
 }
 
-/** Other programmes: same level first, then the rest. */
-export function relatedFor(slug: string, { m }: I18n, limit = 2): RelatedItem[] {
-  const current = programs.find((p) => p.slug === slug);
-  return programs
-    .filter((p) => p.slug !== slug)
-    .sort((a, b) => Number(b.level === current?.level) - Number(a.level === current?.level))
+/** Other programmes of the API's list: same level first, then the rest. */
+export function relatedFor(slug: string, entries: CatalogueEntry[], { m }: I18n, limit = 2): RelatedItem[] {
+  const current = entries.find((e) => e.program.slug === slug)?.program;
+  return entries
+    .filter((e) => e.program.slug !== slug)
+    .sort((a, b) => Number(b.program.level === current?.level) - Number(a.program.level === current?.level))
     .slice(0, limit)
-    .map((p) => {
-      const uni = getUniversity(p.universityId)!;
-      return { slug: p.slug, title: `${p.name}, ${uni.name}`, description: p.summary, meta: `${m.level[p.level]} · ${uni.country}`, initials: initials(uni.name) };
-    });
+    .map(({ program: p, university: uni }) => ({ slug: p.slug, title: `${p.name}, ${uni.name}`, description: p.summary, meta: `${m.level[p.level]} · ${uni.country}`, initials: initials(uni.name) }));
 }

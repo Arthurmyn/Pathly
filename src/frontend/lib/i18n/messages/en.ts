@@ -71,6 +71,8 @@ export const en = {
     administrator: "Administrator",
     footer: "Pathly is a support tool only. It does not guarantee admission; always confirm requirements and submit on the official website.",
     skip: "Skip to main content",
+    provenance: "Data on this site comes from the Pathly pilot dataset, entered from official sources. Every requirement and deadline shows its source and the date it was verified; a record without a verification date is marked as not verified.",
+    provenanceCounts: "Pilot dataset today: {programmes} programmes at {universities} universities; {verified} of {total} stored records are verified.",
   },
   outcome: {
     label: { met: "Met", not_met: "Not met", pending: "Pending", unknown: "Unknown" },
@@ -181,7 +183,6 @@ export const en = {
     tier3: "a third-party aggregator or a forum. Useful as a hint, never as a fact.",
     staleTitle: "Why a Verified record can become Stale",
     staleText: "Deadlines are valid until the end of their admission cycle. Other requirements are valid for 180 days after verification. When the date passes, or the source changes, the record becomes Stale, your result for it turns into Unknown and the roadmap adds a task to verify it.",
-    staleTry: "Try it: sign in, open Settings, move \"Today in the demo\" to a later date and open a programme. Records whose validity ended switch from Verified to Stale.",
     outcomesTitle: "Four results for you",
     outcomesLead: "The result describes you against one requirement. It is separate from the data status.",
     outcome: {
@@ -197,15 +198,15 @@ export const en = {
   },
   privacy: {
     title: "Privacy",
-    lead: "This page describes the intended behaviour of the platform. What the demo already does is under \"In this demo\" below.",
+    lead: "This page describes the intended behaviour of the platform. What already works is under \"What works today\" below.",
     storedTitle: "What is stored",
     stored: "Only the profile fields needed to compare you with requirements: degree, field, target level and country, GPA, language score, exams, work experience, intake and budget. No documents are uploaded.",
     aiTitle: "What is sent to the AI provider",
     ai: "Only the text of your message needed to extract the profile or answer a question, and the verified records that support an answer. Eligibility is never decided by the language model.",
     deleteTitle: "Delete your data",
     delete: "You can delete your account and all of your data in Settings. This removes your profile and chat history.",
-    demoTitle: "In this demo",
-    demo: "Your account and your profile are stored on the Pathly server. The AI onboarding does not store your messages; it keeps the values it proposed, the values it could not use and a record of each call to the language model (time, model, outcome and which fields it found). The advisor keeps your questions, with e-mail addresses, phone and identity numbers and introduced names removed, and its answers as chat history on the server. Your shortlist, roadmap progress and settings, and the profile fields the server does not take (educational programme, speciality, work role and exam scores), live only in this browser (local storage). Deleting the account on the server is not connected to the Settings page yet.",
+    demoTitle: "What works today",
+    demo: "Your account and your profile are stored on the Pathly server. The AI onboarding does not store your messages; it keeps the values it proposed, the values it could not use and a record of each call to the language model (time, model, outcome and which fields it found). The advisor keeps your questions, with e-mail addresses, phone and identity numbers and introduced names removed, and its answers as chat history on the server. Your settings and the profile fields the server does not take (educational programme, speciality, work role and exam scores), live only in this browser (local storage). Deleting the account on the server is not connected to the Settings page yet.",
     language: "The interface language is kept in this browser only.",
   },
   pages: {
@@ -758,6 +759,8 @@ export const en = {
     profile: "Profile",
     filled: "{filled} of {total} fields filled",
     editProfile: "Edit profile",
+    loading: "Loading your dashboard…",
+    loadError: "Your dashboard could not be loaded",
   },
   applications: {
     title: "Applications",
@@ -904,15 +907,6 @@ export const en = {
     deleteShortlist: "Shortlist and roadmap progress",
     typeDelete: "Type DELETE to confirm",
     yesDelete: "Yes, delete",
-  },
-  demo: {
-    title: "Developer tools · demo mode",
-    status: "Demo status: on. Only visible in the demo build.",
-    text: "Move the date forward to see Verified records turn Stale once their validity ends. Nothing is sent anywhere.",
-    today: "Today in the demo",
-    date: "Demo date",
-    back: "Back to {date}",
-    reset: "Reset demo data",
   },
   guard: {
     redirecting: "Redirecting to log in…",

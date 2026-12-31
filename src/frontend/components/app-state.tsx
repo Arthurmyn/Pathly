@@ -1,10 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
-import { DEMO_TODAY, addDays } from "@/lib/dates";
-import { getRequirements, requirements as allRequirements } from "@/lib/catalogue";
+import { todayIso } from "@/lib/dates";
 import { DEFAULT_SETTINGS, normalizeSettings, type Settings } from "@/lib/settings";
-import type { DataStatus, Profile, Requirement, Source } from "@/lib/types";
+import type { Profile } from "@/lib/types";
 import { api } from "@/lib/api/client";
 import { authStore, useAuth } from "@/lib/auth/store";
 import { fromApiProfile, type ApiProfile } from "@/lib/profile-api";
@@ -13,16 +12,6 @@ import type { SessionUser } from "@/lib/auth/session";
 
 /** "guest" until the API confirms a session (DIP-58); then the role of the signed-in account. */
 export type Role = "guest" | "applicant" | "admin";
-
-interface AuditEntry {
-  id: number;
-  at: string;
-  requirementId: string;
-  from: DataStatus;
-  to: DataStatus;
-  by: string;
-  note: string;
-}
 
 const EMPTY_TEST: Profile["language"]["ielts"] = { score: null, planned: false, taken: false, sections: { listening: null, reading: null, writing: null, speaking: null } };
 
@@ -46,24 +35,16 @@ export const EMPTY_PROFILE: Profile = {
   documentsReady: null,
 };
 
-interface DemoState {
-  today: string;
+/** What this browser keeps for the visitor: preferences and the browser-only copy of the profile. Data about programmes is never kept here. */
+interface BrowserState {
   /** The browser's copy of the profile of account `profileOwner` (DIP-59); the API holds the profile. */
   profile: Profile;
   profileOwner: number | null;
-  shortlist: string[];
-  done: { [programSlug: string]: string[] };
-  overrides: { [requirementId: string]: Partial<Requirement> };
-  audit: AuditEntry[];
-  /** Requirement ids for which an applicant asked an administrator to re-verify. */
-  requests: string[];
   settings: Settings;
   /** Ids of notifications the applicant has read. */
   seen: string[];
   /** Sidebar is collapsed to icons. */
   collapsed: boolean;
-  /** Programmes the applicant reports as enrolled in. */
-  enrolled: string[];
   registeredAt: string | null;
 }
 
@@ -76,25 +57,20 @@ function migrateLanguage(saved: unknown): Profile["language"] {
   return { ielts: fill(l.test === "ielts" ? old : undefined), toefl: fill(l.test === "toefl" ? old : undefined) };
 }
 
-const INITIAL: DemoState = {
-  today: DEMO_TODAY,
+const INITIAL: BrowserState = {
   profile: EMPTY_PROFILE,
   profileOwner: null,
-  shortlist: [],
-  done: {},
-  overrides: {},
-  audit: [],
-  requests: [],
   settings: DEFAULT_SETTINGS,
   seen: [],
   collapsed: false,
-  enrolled: [],
   registeredAt: null,
 };
 
 const STORAGE_KEY = "pathly-demo-v1";
 
-interface Api extends DemoState {
+interface Api extends BrowserState {
+  /** Today in the visitor's time zone. */
+  today: string;
   /** False on the server, during hydration and while the stored session is being checked. */
   ready: boolean;
   role: Role;
@@ -104,26 +80,16 @@ interface Api extends DemoState {
   /** Keep the profile the API returned (PUT /profile or a confirmed onboarding draft); the browser-only
    * fields come from `local` (the edited profile) or else from the browser's copy. */
   setServerProfile: (profile: ApiProfile, local?: Profile) => void;
-  setToday: (iso: string) => void;
-  toggleShortlist: (slug: string) => void;
-  toggleTask: (slug: string, taskId: string) => void;
-  requirementsFor: (slug: string) => Requirement[];
-  allRequirements: () => Requirement[];
-  getRequirementById: (id: string) => Requirement | undefined;
-  /** Administrator actions. They return an error message when the change is not allowed. */
-  saveRequirement: (id: string, patch: { value: Requirement["value"]; source: Source | null; note: string }) => string | null;
-  setRequirementStatus: (id: string, next: DataStatus, note: string) => string | null;
-  requestVerification: (id: string) => void;
-  resetDemo: () => void;
+  /** Forget everything this browser keeps (preferences, profile copy, read notifications). */
+  clearBrowser: () => void;
   markSeen: (ids: string[]) => void;
   setCollapsed: (v: boolean) => void;
-  toggleEnrolled: (slug: string) => void;
   updateSettings: <K extends keyof Settings>(section: K, patch: Partial<Settings[K]>) => void;
 }
 
 // A small external store backed by localStorage. useSyncExternalStore keeps server and first client render
 // identical (INITIAL) and switches to the saved state after hydration, without setState inside an effect.
-let current: DemoState = INITIAL;
+let current: BrowserState = INITIAL;
 let loaded = false;
 const listeners = new Set<() => void>();
 
@@ -134,21 +100,29 @@ function loadOnce() {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       // `role` of older saves is dropped: the role now comes from the API session only.
-      const { role: _role, ...saved } = JSON.parse(raw) as Partial<DemoState> & { role?: unknown };
-      void _role;
+      const saved = JSON.parse(raw) as Partial<BrowserState>;
       // Older saved states miss newer profile fields; fill them from the empty profile.
       const old = saved.profile as (Partial<Profile> & { targetCountry?: string | null }) | undefined;
       const migrated = old && !old.targetCountries && old.targetCountry ? { targetCountries: [old.targetCountry] } : {};
       const lang = migrateLanguage(saved.profile?.language);
       const profile = { ...EMPTY_PROFILE, ...saved.profile, ...migrated, language: lang };
-      current = { ...INITIAL, ...saved, profile, settings: normalizeSettings(saved.settings) };
+      // Only what the browser still keeps is read back; anything older (shortlist, edits, a demo date) is dropped.
+      current = {
+        ...INITIAL,
+        profile,
+        profileOwner: saved.profileOwner ?? null,
+        settings: normalizeSettings(saved.settings),
+        seen: saved.seen ?? [],
+        collapsed: saved.collapsed ?? false,
+        registeredAt: saved.registeredAt ?? null,
+      };
     }
   } catch {
     /* storage can be blocked or corrupt; the demo still works without it */
   }
 }
 
-function update(fn: (s: DemoState) => DemoState) {
+function update(fn: (s: BrowserState) => BrowserState) {
   loadOnce();
   current = fn(current);
   try {
@@ -170,24 +144,6 @@ const getSnapshot = () => {
 const getServerSnapshot = () => INITIAL;
 const noopSubscribe = () => () => {};
 
-function writeStatus(s: DemoState, id: string, next: DataStatus, patch: Partial<Requirement>, note: string): DemoState {
-  const current = { ...allRequirements.find((r) => r.id === id)!, ...s.overrides[id] };
-  const entry: AuditEntry = {
-    id: s.audit.length + 1,
-    at: s.today,
-    requirementId: id,
-    from: current.status,
-    to: next,
-    by: "Administrator",
-    note,
-  };
-  return {
-    ...s,
-    overrides: { ...s.overrides, [id]: { ...s.overrides[id], ...patch, status: next } },
-    audit: [entry, ...s.audit],
-  };
-}
-
 /** The API's profile over the browser's copy; browser-only fields are kept for the same account only. */
 function applyServerProfile(profile: ApiProfile, accountId: number, local?: Profile) {
   update((s) => {
@@ -198,73 +154,32 @@ function applyServerProfile(profile: ApiProfile, accountId: number, local?: Prof
 
 export const profileLoader = createProfileLoader({ client: api, apply: applyServerProfile });
 
-const merge = (overrides: DemoState["overrides"]) => (r: Requirement): Requirement => ({ ...r, ...overrides[r.id] });
-
 /** Kept as a component so the layout does not change; the state lives in the external store above. */
 export function AppStateProvider({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-function buildApi(state: DemoState, ready: boolean, account: SessionUser | null): Api {
-  const merged = merge(state.overrides);
+function buildApi(state: BrowserState, ready: boolean, account: SessionUser | null): Api {
+  const today = todayIso();
   return {
     ...state,
+    today,
     // Another account's copy (or one from before sign-in existed) is never shown.
     profile: account && state.profileOwner === account.id ? state.profile : EMPTY_PROFILE,
-    registeredAt: state.registeredAt ?? (account ? state.today : null),
+    registeredAt: state.registeredAt ?? (account ? today : null),
     ready,
     role: account?.role ?? "guest",
     account,
     signOut: () => {
-      update((s) => ({ ...s, profile: EMPTY_PROFILE, profileOwner: null, done: {} }));
+      update((s) => ({ ...s, profile: EMPTY_PROFILE, profileOwner: null }));
       profileLoader.reset();
       authStore.signOut();
     },
     setServerProfile: (profile, local) => {
       if (account) applyServerProfile(profile, account.id, local);
     },
-    setToday: (iso) => update((s) => ({ ...s, today: iso })),
-    toggleShortlist: (slug) =>
-      update((s) => ({
-        ...s,
-        shortlist: s.shortlist.includes(slug) ? s.shortlist.filter((x) => x !== slug) : [...s.shortlist, slug],
-      })),
-    toggleTask: (slug, taskId) =>
-      update((s) => {
-        const list = s.done[slug] ?? [];
-        return { ...s, done: { ...s.done, [slug]: list.includes(taskId) ? list.filter((x) => x !== taskId) : [...list, taskId] } };
-      }),
-    requirementsFor: (slug) => getRequirements(slug).map(merged),
-    allRequirements: () => allRequirements.map(merged),
-    getRequirementById: (id) => {
-      const r = allRequirements.find((x) => x.id === id);
-      return r ? merged(r) : undefined;
-    },
-    saveRequirement: (id, patch) => {
-      if (patch.source && !/^https?:\/\//.test(patch.source.url)) return "The source URL must start with http:// or https://.";
-      update((s) => writeStatus(s, id, "unverified", { value: patch.value, source: patch.source, verifiedAt: null, validUntil: null }, patch.note || "Value or source edited"));
-      return null;
-    },
-    setRequirementStatus: (id, next, note) => {
-      const r = allRequirements.find((x) => x.id === id);
-      if (!r) return "Unknown requirement.";
-      const cur = merged(r);
-      if (next === "verified") {
-        if (!cur.source) return "Add a source before verifying.";
-        if (cur.source.tier !== 1) return "Only a Tier 1 source (official page or document) can produce Verified.";
-        if (cur.value == null) return "Enter a value before verifying.";
-        update((s) =>
-          writeStatus(s, id, "verified", { verifiedAt: s.today, validUntil: addDays(s.today, 180), conflictNote: undefined }, note || "Verified against the official source"),
-        );
-        return null;
-      }
-      update((s) => writeStatus(s, id, next, next === "stale" ? { validUntil: addDays(s.today, -1) } : {}, note || `Marked ${next}`));
-      return null;
-    },
-    requestVerification: (id) => update((s) => (s.requests.includes(id) ? s : { ...s, requests: [...s.requests, id] })),
-    resetDemo: () => update(() => INITIAL),
+    clearBrowser: () => update(() => INITIAL),
     setCollapsed: (v) => update((s) => ({ ...s, collapsed: v })),
-    toggleEnrolled: (slug) => update((s) => ({ ...s, enrolled: s.enrolled.includes(slug) ? s.enrolled.filter((x) => x !== slug) : [...s.enrolled, slug] })),
     markSeen: (ids) => update((s) => ({ ...s, seen: Array.from(new Set([...s.seen, ...ids])) })),
     updateSettings: (section, patch) => update((s) => ({ ...s, settings: { ...s.settings, [section]: { ...s.settings[section], ...patch } } })),
   };

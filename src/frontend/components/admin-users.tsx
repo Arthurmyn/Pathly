@@ -32,7 +32,7 @@ export function AdminUsers() {
     <div>
       <PageHeader title="Users" subtitle="Registered accounts: name, email, registration date and status." />
       {USERS.length === 0 ? (
-        <EmptyState title="No registered users yet">Accounts will appear here once sign-up is connected to the backend. The demo has no user database.</EmptyState>
+        <EmptyState title="No registered users yet">Accounts will appear here once sign-up is connected to the backend. No endpoint lists accounts yet.</EmptyState>
       ) : null}
 
       {USERS.length > 0 ? (

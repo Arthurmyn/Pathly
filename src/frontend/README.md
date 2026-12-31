@@ -6,7 +6,7 @@ Next.js (App Router, TypeScript, Tailwind CSS) frontend of Pathly.
 
 **Eligibility view (DIP-61):** the Eligibility tab of `/app/applications/[slug]` (`components/eligibility-report.tsx`, `lib/eligibility-api.ts`) finds the applicant's application with `GET /applications`, loads `GET /applications/{id}/eligibility` and shows the counts of Met, Not met, Pending and Unknown and, for every requirement, the rule, the applicant's value, the source, the verification date and, for Unknown, the reason. A programme that is not shortlisted offers "Add to my shortlist" (`POST /applications`). The report is computed by the backend from the saved profile; the local demo evaluation is no longer used on this tab.
 
-**Current state: no invented data.** The catalogue (`lib/catalogue.ts`, data in `lib/data/catalogue.json`) holds the 20 pilot programmes (see `docs/pilot-programmes.md`). Their requirements and deadlines are stored as Missing (or Conflict) until the team confirms a value from an official source. The invented records used by the tests are in `tests/frontend/fixtures.ts` and never reach the website. Sign-up, log-in and roles go through the backend API (DIP-58), and so do the profile and the AI onboarding (DIP-59) and the advisor chat (DIP-63, see below). The rest of the app (shortlist, roadmap progress, the administrator's edits) still keeps its state in the browser (`localStorage`) and does not call the backend yet. The eligibility rules, the status life cycle and the roadmap generation are real, tested code in `lib/`, so the demo behaves like the final product will; they still run in the browser on a copy of the profile. The institutions are the universities of the pilot programmes (`scripts/import_pilot_programmes.py`); the priority specialities come from the official Bolashak PDF.
+**Data provenance (DIP-68).** No page shows data that is not in the database. Programmes, universities, requirements, deadlines, applications, eligibility reports and roadmaps all come from the API (`lib/catalogue-api.ts`, `lib/use-catalogue.ts`, `lib/workspace.ts`); the website bundles no data file, and the browser keeps only preferences and its copy of the profile fields the API does not take (`components/app-state.tsx`). The date is the real date (`todayIso` in `lib/dates.ts`); there is no demo date, demo reset or local administrator edit. The footer of every page says the data comes from the Pathly pilot dataset, that each requirement and deadline shows its source and verification date, and how many programmes, universities and verified records the API holds now. The Bolashak specialities pages were removed because the API has no such data yet. `lib/data/*.json` (the collected pilot sheet, the template and the official records) stay as input of the import and verification scripts; the site does not read them. The invented records used by the tests are in `tests/frontend/fixtures.ts` and never reach the website. Sign-up, log-in and roles go through the backend API (DIP-58), and so do the profile and the AI onboarding (DIP-59) and the advisor chat (DIP-63). The eligibility rules and the status life cycle are real, tested code in `lib/`.
 
 ## Run
 Requires Node.js 22.12 or newer (Vitest 5 does not support older versions).
@@ -21,17 +21,17 @@ Production build: `npm run build && npm start`. Checks: `npm test` (unit tests),
 
 Deployment: Vercel with the root directory set to `src/frontend` (framework preset Next.js).
 
-## Try the demo
+## Try it
 1. Open `/register` and create an account (an applicant), then fill in **Profile** or use **AI onboarding**.
 2. Open a programme: every requirement shows its status, source and absolute verification date, and your result (Met, Not met, Pending, Unknown) with the rule behind it. A requirement that is not Verified is always Unknown.
 3. **Create my roadmap** and open **Roadmap**: tasks are grouped by programme, ordered by dependencies and dated back from the verified deadline.
-4. In **Settings**, under Developer tools, move **Today in the demo** to a later date and watch Verified records become Stale.
+4. Records whose validity has ended show as Stale from that day on: the API computes the status for today, and the site shows it.
 5. Log in as an administrator (registration always creates an applicant; to make one locally, register and then run `UPDATE users SET role = 'administrator' WHERE email = '...';` in the database): open the verification queue, open a record, enter its value as Unverified, choose a Tier 1 source and mark it Verified with a note; the record's verification log shows both changes. Add a programme and its requirements under Programmes.
 
 ## Structure
 | Path | Content |
 |---|---|
-| `app/(public)/` | Home, how it works, programmes and specialities, institutions, privacy |
+| `app/(public)/` | Home, how it works, programmes, institutions, privacy |
 | `app/(auth)/` | Sign-up and log-in |
 | `app/app/` | Applicant workspace: dashboard, roadmap, applications, profile, onboarding, advisor, settings |
 | `app/admin/` | Administrator area: overview, verification queue, requirement editor with its log, programmes, audit log, users |
@@ -40,9 +40,9 @@ Deployment: Vercel with the root directory set to `src/frontend` (framework pres
 | `lib/auth/` | Session (`session.ts`), sign-in state backed by the API (`store.ts`), form messages (`messages.ts`) |
 | `lib/` (profile, DIP-59) | `profile-api.ts` (profile between the browser and the API), `profile-sync.ts` (loads `GET /profile`), `onboarding.ts` (onboarding chat without React), `profile-messages.ts` (error messages) |
 | `lib/i18n/` (DIP-67) | Interface languages: `index.ts` (locales, formatting, plurals, dates), `store.ts` (chosen language and `useI18n`), `messages/en.ts`, `ru.ts`, `kk.ts` |
-| `lib/advisor.ts` (DIP-63) | Advisor chat without React: citation marks, refusal titles, records to request verification for, error messages |
-| `lib/` | Domain logic: `status.ts`, `eligibility.ts`, `roadmap.ts`, `profile-fields.ts`, `notifications.ts`, `settings.ts`; `catalogue.ts` (the programme catalogue); `data/` (pilot programmes, programme template, Bolashak specialities, `catalogue.json`) |
-| `scripts/` | `import_pilot_programmes.py` (pilot sheet to `catalogue.json`, no dependencies) and `import_bolashak_specialities.py` (priority specialities from the PDF; needs `pip install pymupdf`) |
+| `lib/advisor.ts` (DIP-63) | Advisor chat without React: citation marks, refusal titles, error messages |
+| `lib/` | Domain logic: `status.ts`, `eligibility.ts`, `profile-fields.ts`, `notifications.ts`, `settings.ts`, `workspace.ts` (applications with their reports and plans); `data/` (collected pilot data for the import scripts, not read by the site) |
+| `scripts/` | `import_pilot_programmes.py` (pilot sheet to `catalogue.json`, no dependencies) |
 
 ## Design rules
 The palette (blue accent over warm grays) and the Onest typeface are fixed by the team; colours are tokens in `app/globals.css` and the interface is light only. A status describes the data and an outcome describes the applicant; both are a dot and a label, and the dots differ by shape, so meaning never rests on colour alone. Unknown, Stale, Missing and Conflict are never styled as success. Dates are absolute.
@@ -85,7 +85,7 @@ An administrator verifies a record and sees its log on the API (`lib/admin-api.t
 
 ## Interface languages (DIP-67)
 The interface is in English, Russian and Kazakh. The EN · RU · KZ switcher is in the top bar, on the sign-up and log-in pages and in Settings → Language; the choice is kept in this browser (`localStorage`, key `pathly.locale`), and the first visit takes the browser's language when it is Russian or Kazakh.
-- **How it works.** Components read texts with `useI18n()` (`m` texts, `f` fills `{placeholders}`, `p` plurals, `date` dates in the chosen language). Code without React (`eligibility.ts`, `roadmap.ts`, `notifications.ts`, `onboarding.ts`, `profile-messages.ts`, `advisor.ts`) takes the texts as its last argument, English by default. `messages/en.ts` is the source; `ru.ts` and `kk.ts` must have the same keys (checked by the compiler and by `tests/frontend/i18n.test.ts`, which also checks placeholders and that no text is left in English).
+- **How it works.** Components read texts with `useI18n()` (`m` texts, `f` fills `{placeholders}`, `p` plurals, `date` dates in the chosen language). Code without React (`eligibility.ts`, `notifications.ts`, `onboarding.ts`, `profile-messages.ts`, `advisor.ts`) takes the texts as its last argument, English by default. `messages/en.ts` is the source; `ru.ts` and `kk.ts` must have the same keys (checked by the compiler and by `tests/frontend/i18n.test.ts`, which also checks placeholders and that no text is left in English).
 - **What stays as it comes.** Data from the API is not translated: programme and university names, requirement values, sources, backend messages and AI answers. The page titles in the browser tab and the first paint are English, because the server does not know the chosen language.
 - **Not yet.** The administrator pages are in English (their menu is translated). The AI advisor and onboarding read English questions: the backend's topic check only knows English words, so the suggested questions stay in English and RU/KZ users see a note. The Russian and Kazakh texts need a review by native speakers.
 - **Adding a text.** Add the key to `en.ts`, then to `ru.ts` and `kk.ts`; the compiler shows what is missing.

@@ -1,7 +1,11 @@
 /** Date helpers. Dates are ISO strings (YYYY-MM-DD) and compare correctly as text. */
 
-/** The demo date; the demo can move it to show how records become Stale. */
-export const DEMO_TODAY = "2026-10-19";
+/** Today in the visitor's time zone as an ISO date. */
+export function todayIso(now: Date = new Date()): string {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
 
 export function addDays(iso: string, days: number): string {
   const d = new Date(iso + "T00:00:00Z");

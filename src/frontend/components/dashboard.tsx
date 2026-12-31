@@ -1,47 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
 import { useI18n } from "@/lib/i18n/store";
-import { evaluateProgram, summarize } from "@/lib/eligibility";
-import { getProgram } from "@/lib/catalogue";
 import { completeness } from "@/lib/profile-fields";
-import { generateRoadmap } from "@/lib/roadmap";
-import { effectiveStatus } from "@/lib/status";
+import { useAuth } from "@/lib/auth/store";
+import { attentionCount, loadWorkspace } from "@/lib/workspace";
+import { useLoad } from "@/lib/use-catalogue";
 import { useAppState } from "./app-state";
 import { OutcomeBar } from "./outcome-bar";
 import { ProgressRing } from "./rail";
 import { hasProfileData } from "./profile-utils";
-import { Callout, Card, EmptyState, LinkButton, PageHeader } from "./ui";
+import { Button, Callout, Card, EmptyState, LinkButton, PageHeader } from "./ui";
 
 export function Dashboard() {
-  const state = useAppState();
-  const { profile, today, shortlist } = state;
+  const { profile } = useAppState();
+  const { session } = useAuth();
+  const token = session?.token ?? "";
   const t = useI18n();
   const d = t.m.dashboard;
   const hasProfile = hasProfileData(profile);
   const { filled, total, percent } = completeness(profile);
 
-  const cards = useMemo(
-    () =>
-      shortlist.flatMap((slug) => {
-        const program = getProgram(slug);
-        if (!program) return [];
-        const reqs = state.requirementsFor(slug);
-        const results = evaluateProgram(profile, reqs, today, t);
-        const tasks = generateRoadmap(program, reqs, results, today, t);
-        const done = state.done[slug] ?? [];
-        const attention = reqs.filter((r) => ["stale", "conflict", "missing"].includes(effectiveStatus(r, today))).length;
-        return [{ slug, program, summary: summarize(results, t), next: tasks.filter((x) => !done.includes(x.id) && x.dependsOn.every((dep) => done.includes(dep))), attention }];
-      }),
-    [shortlist, profile, today, state, t],
-  );
+  // Everything below is read from the API: the shortlist, the eligibility report and the plan of each application.
+  const [loaded, reload] = useLoad(token, (signal) => loadWorkspace(token, signal));
+  const cards = loaded.status === "ready" ? loaded.data : [];
 
   const nextActions = cards
-    .flatMap((c) => c.next.map((x) => ({ ...x, program: c.program.name, slug: c.slug })))
+    .flatMap((c) => (c.plan?.tasks ?? []).filter((x) => !x.done && x.blockedBy.length === 0).map((x) => ({ ...x, program: c.name, slug: c.slug })))
     .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"))
     .slice(0, 3);
-  const attention = cards.filter((c) => c.attention > 0);
+  const attention = cards
+    .map((c) => ({ ...c, attention: attentionCount(c) }))
+    .filter((c) => c.attention > 0);
 
   if (!hasProfile) {
     return (
@@ -58,6 +48,18 @@ export function Dashboard() {
         >
           {d.unknownUntil}
         </EmptyState>
+      </div>
+    );
+  }
+
+  if (loaded.status === "loading") {
+    return <div><PageHeader title={d.title} subtitle={d.subtitle} /><p className="text-sm text-muted" role="status" aria-busy="true">{d.loading}</p></div>;
+  }
+  if (loaded.status === "error") {
+    return (
+      <div>
+        <PageHeader title={d.title} subtitle={d.subtitle} />
+        <EmptyState title={d.loadError} action={<Button variant="secondary" onClick={reload}>{t.m.common.tryAgain}</Button>}>{loaded.error.message}</EmptyState>
       </div>
     );
   }
@@ -88,7 +90,7 @@ export function Dashboard() {
           {d.attentionText}
           <ul className="mt-1 list-disc pl-5">
             {attention.map((c) => (
-              <li key={c.slug}><Link href={`/programs/${c.slug}`} className="underline">{c.program.name}</Link>: {t.p(c.attention, d.items)}</li>
+              <li key={c.slug}><Link href={`/programs/${c.slug}`} className="underline">{c.name}</Link>: {t.p(c.attention, d.items)}</li>
             ))}
           </ul>
         </Callout>
@@ -103,8 +105,8 @@ export function Dashboard() {
             <ul className="space-y-3">
               {cards.map((c) => (
                 <li key={c.slug} className="rounded-[20px] border border-line bg-surface shadow-[var(--shadow)] p-4">
-                  <Link href={`/app/applications/${c.slug}`} className="font-semibold hover:underline">{c.program.name}</Link>
-                  <div className="mt-3"><OutcomeBar summary={c.summary} /></div>
+                  <Link href={`/app/applications/${c.slug}`} className="font-semibold hover:underline">{c.name}</Link>
+                  <div className="mt-3"><OutcomeBar summary={c.report.counts} /></div>
                 </li>
               ))}
             </ul>

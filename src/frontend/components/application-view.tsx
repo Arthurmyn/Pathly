@@ -2,7 +2,8 @@
 
 import { useI18n } from "@/lib/i18n/store";
 import { useState } from "react";
-import { getProgram, getUniversity } from "@/lib/catalogue";
+import type { CatalogueProgramme } from "@/lib/catalogue-api";
+import { useAllProgrammes, useProgramme } from "@/lib/use-catalogue";
 import { effectiveStatus } from "@/lib/status";
 import { useAppState } from "./app-state";
 import { ApplicationChecklist, ApplicationTracker } from "./application-checklist";
@@ -10,23 +11,35 @@ import { DeadlineLine } from "./deadline-line";
 import { EligibilityReport } from "./eligibility-report";
 import { IconChat } from "./icons";
 import { PillTabs } from "./pill-tabs";
-import { BookmarkButton, ShareButton, TitleRow, UniversityCard } from "./page-hero";
+import { ShareButton, TitleRow, UniversityCard } from "./page-hero";
 import { RailCard, RelatedList, SourceList } from "./rail";
 import { relatedFor, sourcesFor } from "./rail-data";
-import { Callout, Card, LinkButton, Tag } from "./ui";
+import { Button, Callout, Card, EmptyState, LinkButton, Tag } from "./ui";
 import { StatusBadge } from "./badges";
 
 type Tab = "eligibility" | "checklist" | "deadline";
 
+/** The application page: the programme comes from the API, and says so when it cannot be loaded. */
 export function ApplicationView({ slug }: { slug: string }) {
-  const state = useAppState();
+  const [loaded, reload] = useProgramme(slug);
+  const { m } = useI18n();
+  if (loaded.status === "loading") return <div><h1 className="sr-only">{m.nav.programme}</h1><p className="text-sm text-muted" role="status" aria-busy="true">{m.programme.loading}</p></div>;
+  if (loaded.status === "error") {
+    return <EmptyState level={1} title={m.programme.loadError} action={<Button variant="secondary" onClick={reload}>{m.common.tryAgain}</Button>}>{loaded.error.message}</EmptyState>;
+  }
+  if (!loaded.data) {
+    return <EmptyState level={1} title={m.programme.notFound} action={<LinkButton href="/programs" variant="secondary">{m.programme.all}</LinkButton>}>{m.programme.notFoundText}</EmptyState>;
+  }
+  return <ApplicationDetail slug={slug} entry={loaded.data} />;
+}
+
+function ApplicationDetail({ slug, entry }: { slug: string; entry: CatalogueProgramme }) {
+  const { today } = useAppState();
   const t = useI18n();
   const a = t.m.applications;
   const [tab, setTab] = useState<Tab>("eligibility");
-  const program = getProgram(slug)!;
-  const uni = getUniversity(program.universityId)!;
-  const { today } = state;
-  const reqs = state.requirementsFor(slug);
+  const [all] = useAllProgrammes();
+  const { program, university: uni, requirements: reqs } = entry;
   const dStatus = effectiveStatus(program.deadline, today);
 
   const tabs: { id: Tab; label: string; count?: number }[] = [
@@ -39,7 +52,6 @@ export function ApplicationView({ slug }: { slug: string }) {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
       <div className="min-w-0">
         <TitleRow title={program.name}>
-          <BookmarkButton saved={state.shortlist.includes(slug)} onToggle={() => state.toggleShortlist(slug)} />
           <ShareButton />
         </TitleRow>
         <div className="mb-4 flex flex-wrap gap-2"><Tag>{t.m.level[program.level]}</Tag><Tag>{program.field}</Tag></div>
@@ -90,20 +102,11 @@ export function ApplicationView({ slug }: { slug: string }) {
       <aside className="space-y-4" aria-label={t.m.programme.summary}>
         <RailCard label={a.statusCard}><ApplicationTracker slug={slug} /></RailCard>
         <RailCard label={a.progress}>
-          {state.enrolled.includes(slug) ? (
-            <p className="text-sm">{a.enrolledHere}</p>
-          ) : (
-            <p className="text-sm text-muted">{a.tasksIn}</p>
-          )}
-          <div className="mt-3 flex flex-wrap gap-2">
-            <LinkButton href="/app/roadmap" variant="secondary">{a.openRoadmap}</LinkButton>
-            <button type="button" onClick={() => state.toggleEnrolled(slug)} className="press inline-flex min-h-10 items-center rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold hover:bg-surface-2">
-              {state.enrolled.includes(slug) ? a.undoEnrolled : a.iAmEnrolled}
-            </button>
-          </div>
+          <p className="text-sm text-muted">{a.tasksIn}</p>
+          <div className="mt-3"><LinkButton href="/app/roadmap" variant="secondary">{a.openRoadmap}</LinkButton></div>
         </RailCard>
         <RailCard label={t.m.programme.sources}><SourceList items={sourcesFor(reqs, t)} /></RailCard>
-        {state.enrolled.includes(slug) ? null : <RailCard label={a.related}><RelatedList items={relatedFor(slug, t)} /></RailCard>}
+        <RailCard label={a.related}><RelatedList items={relatedFor(slug, all.status === "ready" ? all.data : [], t)} /></RailCard>
       </aside>
     </div>
   );

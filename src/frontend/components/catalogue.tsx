@@ -165,7 +165,6 @@ export function Catalogue() {
         title={c.emptyTitle}
         action={
           <div className="flex flex-wrap justify-center gap-2">
-            <Link href="/programs?tab=specialities" className="btn rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold hover:bg-surface-2">{c.bolashakShort}</Link>
             <Link href="/institutions" className="btn rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold hover:bg-surface-2">{c.institutions}</Link>
           </div>
         }

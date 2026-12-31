@@ -8,7 +8,6 @@
 import { ApiError, NETWORK_ERROR, type Client } from "./api/client";
 import type { components } from "./api/schema";
 import { i18nFor, type I18n } from "./i18n/store";
-import type { Requirement } from "./types";
 
 export type AdvisorReply = components["schemas"]["AdvisorReply"];
 export type AdvisorSource = components["schemas"]["Source"];
@@ -43,20 +42,6 @@ const DATA_GAPS: ReadonlySet<AdvisorStatus> = new Set(["no_verified_sources", "r
 
 export function isDataGap(status: AdvisorStatus): boolean {
   return DATA_GAPS.has(status);
-}
-
-/**
- * The programme's requirements a refusal is about, for "Request verification": the kinds named by
- * the Stale or Conflict notices, else the kinds the question was mapped to. Records that are not
- * Verified come first; deadlines have no requirement to request.
- */
-export function verificationTargets(reply: Pick<AdvisorReply, "status" | "notices" | "scope">, requirements: Requirement[]): string[] {
-  if (!isDataGap(reply.status)) return [];
-  const fromNotices = reply.notices.filter((n) => n.kind === "requirement").map((n) => n.record_kind);
-  const kinds = new Set<string>(fromNotices.length ? fromNotices : reply.scope.requirement_types);
-  const matching = requirements.filter((r) => kinds.has(r.kind));
-  const open = matching.filter((r) => r.status !== "verified");
-  return (open.length ? open : matching).map((r) => r.id);
 }
 
 /** What the chat says when a question got no reply at all (nothing was stored). */

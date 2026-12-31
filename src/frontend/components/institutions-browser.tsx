@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useI18n } from "@/lib/i18n/store";
-import { institutions, institutionCountries, programsOf, type Institution } from "@/lib/institutions";
+import { institutionsOf, institutionCountries, programsOf, type Institution } from "@/lib/institutions";
+import { useAllProgrammes } from "@/lib/use-catalogue";
+import type { CatalogueEntry } from "@/lib/catalogue-api";
 import { FilterGroup, Option } from "./filter-ui";
 import { IconChevron, IconFilter, IconSearch } from "./icons";
 import { initials } from "./rail-data";
-import { EmptyState, Tag } from "./ui";
+import { Button, EmptyState, Tag } from "./ui";
 
 const PAGE_SIZE = 30;
 const TILES = [
@@ -27,9 +29,9 @@ export function InstitutionTile({ name, size = 56 }: { name: string; size?: numb
   );
 }
 
-function InstitutionRow({ i }: { i: Institution }) {
+function InstitutionRow({ i, entries }: { i: Institution; entries: CatalogueEntry[] }) {
   const { m } = useI18n();
-  const progs = programsOf(i.id);
+  const progs = programsOf(entries, i.id);
   const byLevel = (["bachelor", "master", "phd"] as const).map((l) => [l, progs.filter((p) => p.level === l).length] as const).filter(([, c]) => c > 0);
   return (
     <li>
@@ -37,7 +39,7 @@ function InstitutionRow({ i }: { i: Institution }) {
         <InstitutionTile name={i.name} size={48} />
         <div className="min-w-0 flex-1 basis-56">
           <h2 className="text-lg font-semibold leading-snug">{i.name}</h2>
-          <p className="text-sm text-muted">{i.city ? `${i.city}, ` : ""}{i.country}{i.nameRu ? ` · ${i.nameRu}` : ""}</p>
+          <p className="text-sm text-muted">{i.city ? `${i.city}, ` : ""}{i.country}</p>
         </div>
         <div className="flex items-center gap-3 text-sm">
           {byLevel.map(([l, c]) => <Tag key={l}>{`${c} ${m.level[l]}`}</Tag>)}
@@ -49,6 +51,16 @@ function InstitutionRow({ i }: { i: Institution }) {
 }
 
 export function InstitutionsBrowser() {
+  const [loaded, reload] = useAllProgrammes();
+  const { m } = useI18n();
+  if (loaded.status === "loading") return <p className="text-sm text-muted" role="status" aria-busy="true">{m.pages.programmes.loading}</p>;
+  if (loaded.status === "error") {
+    return <EmptyState title={m.catalogue.loadError} action={<Button variant="secondary" onClick={reload}>{m.common.tryAgain}</Button>}>{loaded.error.message}</EmptyState>;
+  }
+  return <InstitutionList entries={loaded.data} />;
+}
+
+function InstitutionList({ entries }: { entries: CatalogueEntry[] }) {
   const t = useI18n();
   const { m } = t;
   const c = m.catalogue;
@@ -58,13 +70,14 @@ export function InstitutionsBrowser() {
   const [origin, setOrigin] = useState<"all" | "withPrograms">("all");
   const [page, setPage] = useState(1);
   const [showFilters, setShowFilters] = useState(false);
-  const allCountries = useMemo(() => institutionCountries(), []);
+  const institutions = useMemo(() => institutionsOf(entries), [entries]);
+  const allCountries = useMemo(() => institutionCountries(institutions), [institutions]);
 
   const q = query.trim().toLowerCase();
   const match = (i: Institution, skip?: "country" | "origin") =>
     (skip === "country" || countries.length === 0 || countries.includes(i.country)) &&
-    (skip === "origin" || origin === "all" || programsOf(i.id).length > 0) &&
-    (!q || `${i.name} ${i.nameRu ?? ""} ${i.country}`.toLowerCase().includes(q));
+    (skip === "origin" || origin === "all" || programsOf(entries, i.id).length > 0) &&
+    (!q || `${i.name} ${i.country}`.toLowerCase().includes(q));
 
   const rows = useMemo(
     () => institutions.filter((i) => match(i)).sort((a, b) => a.name.localeCompare(b.name)),
@@ -117,7 +130,7 @@ export function InstitutionsBrowser() {
             <EmptyState title={n.noMatch} action={<button type="button" onClick={reset} className="btn rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold hover:bg-surface-2">{c.clear}</button>}>{n.noMatchText}</EmptyState>
           ) : (
             <ul className="space-y-3">
-              {shown.map((i) => <InstitutionRow key={i.id} i={i} />)}
+              {shown.map((i) => <InstitutionRow key={i.id} i={i} entries={entries} />)}
             </ul>
           )}
           {pages > 1 ? (

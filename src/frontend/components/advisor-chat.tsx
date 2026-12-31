@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { advisorFailureText, answerParts, isDataGap, loadProgrammeIds, MAX_QUESTION, verificationTargets, type AdvisorReply, type AdvisorSource } from "@/lib/advisor";
+import { advisorFailureText, answerParts, loadProgrammeIds, MAX_QUESTION, type AdvisorReply, type AdvisorSource } from "@/lib/advisor";
 import { api } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/store";
-import { programs } from "@/lib/catalogue";
+import { useApplications } from "@/lib/use-applications";
 import { useI18n } from "@/lib/i18n/store";
 import type { Source, SourceTier } from "@/lib/types";
 import { useAppState } from "./app-state";
@@ -31,7 +31,8 @@ const chipSource = (s: Pick<AdvisorSource, "source_url" | "source_title" | "sour
  * offers to request verification of the record.
  */
 export function AdvisorChat() {
-  const { shortlist, requirementsFor, ready } = useAppState();
+  const { ready } = useAppState();
+  const { state: apps, reload } = useApplications();
   const t = useI18n();
   const a = t.m.advisor;
   const token = useAuth().session?.token ?? null;
@@ -56,7 +57,18 @@ export function AdvisorChat() {
 
   if (!ready) return <div className="min-h-[60vh]" aria-busy="true" />;
 
-  const applications = shortlist.map((s) => programs.find((p) => p.slug === s)).filter((p): p is (typeof programs)[number] => !!p);
+  if (apps.status === "loading" || apps.status === "signed-out") {
+    return <div><PageHeader title={a.title} subtitle={a.subtitle} /><p className="text-sm text-muted" role="status" aria-busy="true">{a.connecting}</p></div>;
+  }
+  if (apps.status === "error") {
+    return (
+      <div>
+        <PageHeader title={a.title} subtitle={a.subtitle} />
+        <EmptyState title={t.m.applications.loadError} action={<Button variant="secondary" onClick={reload}>{t.m.common.tryAgain}</Button>}>{apps.message}</EmptyState>
+      </div>
+    );
+  }
+  const applications = apps.items.filter((x) => ["shortlisted", "preparing", "submitted"].includes(x.status)).map((x) => x.programme);
   if (applications.length === 0) {
     return (
       <div>
@@ -67,7 +79,7 @@ export function AdvisorChat() {
       </div>
     );
   }
-  const current = slug && shortlist.includes(slug) ? slug : applications[0].slug;
+  const current = slug && applications.some((p) => p.slug === slug) ? slug : applications[0].slug;
   const program = applications.find((p) => p.slug === current)!;
   const messages = threads[current] ?? [];
   const programmeId = ids.status === "ready" ? ids.ids.get(current) : undefined;
@@ -84,7 +96,7 @@ export function AdvisorChat() {
         body: { question: text, programme_id: programmeId, conversation_id: conversations[to] ?? null },
       });
       setConversations((c) => ({ ...c, [to]: reply.conversation_id }));
-      addMessage(to, toMessage(reply, to));
+      addMessage(to, toMessage(reply));
     } catch (error) {
       addMessage(to, { from: "assistant", text: advisorFailureText(error, t), time: nowTime() });
     } finally {
@@ -92,12 +104,12 @@ export function AdvisorChat() {
     }
   }
 
-  function toMessage(reply: AdvisorReply, to: string): Omit<ChatMessage, "id"> {
+  function toMessage(reply: AdvisorReply): Omit<ChatMessage, "id"> {
     const time = nowTime();
     if (reply.status === "answered") {
       return { from: "assistant", text: answerText(reply), time, extra: <Answer reply={reply} /> };
     }
-    return { from: "assistant", text: reply.answer, time, extra: <Refusal reply={reply} targets={verificationTargets(reply, requirementsFor(to))} /> };
+    return { from: "assistant", text: reply.answer, time, extra: <Refusal reply={reply} /> };
   }
 
   const unavailable =
@@ -115,7 +127,7 @@ export function AdvisorChat() {
   return (
     <div>
       <PageHeader title={a.title} subtitle={a.subtitleLong} />
-      <div className="grid gap-5 lg:grid-cols-[1fr_20rem] lg:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <Card className={CHAT_FRAME}>
           <div className="mb-4 flex flex-wrap items-center gap-3 text-sm font-medium">
             <span>{a.context}</span>
@@ -210,11 +222,9 @@ function Notices({ reply }: { reply: AdvisorReply }) {
   );
 }
 
-function Refusal({ reply, targets }: { reply: AdvisorReply; targets: string[] }) {
-  const { requests, requestVerification } = useAppState();
+function Refusal({ reply }: { reply: AdvisorReply }) {
   const { m } = useI18n();
   const title = reply.status === "answered" ? null : m.advisor.refusal[reply.status];
-  const sent = targets.length > 0 && targets.every((id) => requests.includes(id));
   return (
     <div className="space-y-2 rounded-xl border border-line bg-surface p-3 text-sm" data-refusal={reply.status}>
       <p className="flex items-center gap-1.5 font-medium">
@@ -226,11 +236,6 @@ function Refusal({ reply, targets }: { reply: AdvisorReply; targets: string[] })
           <a href={reply.official_url} target="_blank" rel="noreferrer noopener" className="text-primary underline-offset-2 hover:underline">
             {m.advisor.official}
           </a>
-        ) : null}
-        {isDataGap(reply.status) && targets.length > 0 ? (
-          <Button variant="secondary" disabled={sent} onClick={() => targets.forEach(requestVerification)}>
-            {sent ? m.requirement.requested : m.requirement.request}
-          </Button>
         ) : null}
       </div>
     </div>

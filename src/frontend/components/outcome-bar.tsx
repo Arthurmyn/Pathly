@@ -7,7 +7,7 @@ import type { Outcome } from "@/lib/types";
 const ORDER: Outcome[] = ["met", "not_met", "pending", "unknown"];
 
 /** Segmented bar of result counts. Shows counts, never a percentage or a "match score". */
-export function OutcomeBar({ summary }: { summary: Summary }) {
+export function OutcomeBar({ summary }: { summary: Pick<Summary, Outcome | "total"> }) {
   const { m } = useI18n();
   return (
     <div>

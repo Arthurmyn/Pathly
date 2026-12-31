@@ -1,42 +1,27 @@
-import pilot from "./data/pilot-programmes.json";
-import { programs, universities } from "./catalogue";
+import type { CatalogueEntry } from "./catalogue-api";
 import type { Program } from "./types";
 
 export interface Institution {
   id: string;
   name: string;
-  nameRu: string | null;
   country: string;
   city: string | null;
   websiteUrl: string | null;
-  /** Row number of the university in the Bolashak 2024-2026 list of recommended universities. */
-  listNo: number | null;
 }
 
-interface PilotRow {
-  universityId: string;
-  listNo: number;
+/** The universities that have at least one programme in the API, built from the programme list. */
+export function institutionsOf(entries: CatalogueEntry[]): Institution[] {
+  const seen = new Map<string, Institution>();
+  for (const { university: u } of entries) {
+    if (!seen.has(u.id)) seen.set(u.id, { id: u.id, name: u.name, country: u.country, city: u.city || null, websiteUrl: u.websiteUrl ?? null });
+  }
+  return Array.from(seen.values());
 }
 
-const listNo = new Map((pilot as PilotRow[]).map((p) => [p.universityId, p.listNo]));
+/** Programmes of this institution. */
+export const programsOf = (entries: CatalogueEntry[], id: string): Program[] => entries.filter((e) => e.university.id === id).map((e) => e.program);
 
-/** The universities of the pilot catalogue (DIP-53). */
-export const institutions: Institution[] = universities.map((u) => ({
-  id: u.id,
-  name: u.name,
-  nameRu: null,
-  country: u.country,
-  city: u.city || null,
-  websiteUrl: u.websiteUrl ?? null,
-  listNo: listNo.get(u.id) ?? null,
-}));
-
-export const getInstitution = (id: string) => institutions.find((i) => i.id === id);
-
-/** Programmes of this institution that Pathly has data for. */
-export const programsOf = (id: string): Program[] => programs.filter((p) => p.universityId === id);
-
-export function institutionCountries(): string[] {
+export function institutionCountries(institutions: Institution[]): string[] {
   return Array.from(new Set(institutions.map((i) => i.country))).sort((a, b) => a.localeCompare(b));
 }
 
