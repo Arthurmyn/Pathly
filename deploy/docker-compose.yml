@@ -1,0 +1,129 @@
+# Production: everything on one server behind Caddy. See deploy/README.md.
+# Only Caddy publishes ports; the database and the applications are reachable inside Docker only.
+name: pathly-prod
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+x-database: &database
+  DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    image: amacneil/dbmate:2
+    command: ["--no-dump-schema", "--wait", "up"]
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable
+      DBMATE_MIGRATIONS_DIR: /db/migrations
+    volumes:
+      - ../src/backend/db:/db:ro
+    depends_on:
+      db: { condition: service_healthy }
+
+  backend:
+    build: ../src/backend
+    image: pathly-backend
+    restart: unless-stopped
+    logging: *logging
+    # Only Caddy can reach this port, and it replaces X-Forwarded-For sent by a client. Without the
+    # flag every visitor would share one rate limit on log-in.
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--forwarded-allow-ips", "*"]
+    environment:
+      <<: *database
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      FRONTEND_ORIGIN: https://${SITE_DOMAIN}${EXTRA_ORIGINS:-}
+      RATE_LIMIT_AUTH_PER_MINUTE: ${RATE_LIMIT_AUTH_PER_MINUTE:-10}
+      RATE_LIMIT_ADVISOR_PER_MINUTE: ${RATE_LIMIT_ADVISOR_PER_MINUTE:-20}
+      # No value here: passed on only when set, because an empty LLM_PROVIDER is refused.
+      LLM_PROVIDER:
+      ANTHROPIC_API_KEY:
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health/db', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  # Daily: freshness of verified records, reminders, knowledge chunks.
+  jobs:
+    image: pathly-backend
+    restart: unless-stopped
+    logging: *logging
+    command: ["sh", "-c", "while true; do python -m app.jobs.freshness; python -m app.jobs.reminders; python -m app.jobs.knowledge; sleep 86400; done"]
+    environment:
+      <<: *database
+      REMINDER_OFFSETS_DAYS: ${REMINDER_OFFSETS_DAYS:-7,3,1}
+      EMAIL_BACKEND: ${EMAIL_BACKEND:-console}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_FROM: ${EMAIL_FROM:-noreply@localhost}
+    depends_on:
+      backend: { condition: service_healthy }
+
+  # The pilot dataset, loaded on request only (see deploy/README.md).
+  seed:
+    profiles: ["seed"]
+    image: pathly-backend
+    command: ["python", "-m", "app.jobs.seed"]
+    environment:
+      <<: *database
+      SEED_DATA_DIR: /seed/data
+      SEED_SNAPSHOT_DIR: /seed/snapshots
+    volumes:
+      - ../src/frontend/lib/data:/seed/data:ro
+      - ../docs/snapshots:/seed/snapshots:ro
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  frontend:
+    build:
+      context: ../src/frontend
+      args:
+        NEXT_PUBLIC_API_URL: https://${API_DOMAIN}
+    image: pathly-frontend
+    restart: unless-stopped
+    logging: *logging
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN}
+      WWW_DOMAIN: ${WWW_DOMAIN:-http://www.localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [backend, frontend]
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
