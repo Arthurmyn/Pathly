@@ -27,6 +27,21 @@ Create `deploy/.env` on the server, `chmod 600` it and never commit it.
 
 `POSTGRES_PASSWORD` is used when the database is first created; later it must be changed in PostgreSQL too. `API_DOMAIN` is built into the frontend: rebuild after changing it.
 
+## On a server that already has a Caddy
+Two programs cannot hold ports 80 and 443 of one address. If another project's Caddy has them, Pathly runs without its own:
+1. `docker network create pathly_edge`, once.
+2. Add to `deploy/.env`: `COMPOSE_FILE=docker-compose.yml:docker-compose.shared.yml`. The commands below stay the same.
+3. In the other project's compose file, attach only its Caddy to the external network `pathly_edge` (keep its `default` network), and add the site blocks of [Caddyfile](Caddyfile) to its Caddyfile with the real names and the targets `pathly-frontend:3000` and `pathly-backend:8000`.
+
+The projects share nothing else: Pathly has its own containers, networks, volumes and secrets. If the other project deploys its own copy of those two files, make the same change in its repository.
+
+To keep the build off the server, build on another computer and load the images, then start with `up -d --no-build`:
+```
+docker build --platform linux/amd64 -t pathly-backend src/backend
+docker build --platform linux/amd64 -t pathly-frontend --build-arg NEXT_PUBLIC_API_URL=https://API_DOMAIN src/frontend
+docker save pathly-backend pathly-frontend | gzip | ssh USER@SERVER 'gunzip | docker load'
+```
+
 ## Start and update
 From `deploy/`:
 ```
