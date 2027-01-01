@@ -38,6 +38,10 @@ services:
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
       RATE_LIMIT_AUTH_PER_MINUTE: ${RATE_LIMIT_AUTH_PER_MINUTE:-10}
       RATE_LIMIT_ADVISOR_PER_MINUTE: ${RATE_LIMIT_ADVISOR_PER_MINUTE:-20}
+      # No value here: passed on only when set in .env, because an empty LLM_PROVIDER is refused.
+      LLM_PROVIDER:
+      ANTHROPIC_API_KEY:
+      LLM_MODEL: ${LLM_MODEL:-claude-haiku-5-5}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     depends_on:

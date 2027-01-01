@@ -48,7 +48,7 @@ def check_url(url: str, resolve: Resolver = _resolve) -> None:
         raise FetchError("The host cannot be resolved")
     for address in addresses:
         ip = ipaddress.ip_address(address.split("%")[0])
-        if ip.version == 6 and ip.ipv4_mapped is not None:
+        if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
             ip = ip.ipv4_mapped  # ::ffff:127.0.0.1 is loopback too
         if not ip.is_global or ip.is_multicast:
             raise FetchError("The host resolves to a non-public address")
