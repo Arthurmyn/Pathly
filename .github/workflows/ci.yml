@@ -49,6 +49,14 @@ jobs:
       - name: Type check (mypy)
         working-directory: src/backend
         run: mypy app
+      # The backup scripts need pg_dump and pg_restore of the server's own major version (a newer
+      # pg_dump writes settings that PostgreSQL 16 refuses), and the runner's Ubuntu no longer
+      # offers postgresql-client-16. So the tests run the tools inside the service container.
+      - name: Point the backup tests at the PostgreSQL container
+        run: |
+          id="$(docker ps -q --filter ancestor=postgres:16 | head -n 1)"
+          test -n "$id"
+          echo "BACKUP_TEST_EXEC=docker exec -i $id" >> "$GITHUB_ENV"
       - name: Tests (pytest)
         env:
           TEST_DATABASE_URL: postgresql://postgres:ci-only@localhost:5432/pathly_test

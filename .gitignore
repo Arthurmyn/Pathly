@@ -32,3 +32,8 @@ documents/
 
 # Design tool state (local only)
 .impeccable/
+
+# Database backups and saved logs (contain personal data)
+deploy/backups/
+*.dump
+*.dump.counts

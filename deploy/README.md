@@ -69,12 +69,36 @@ curl -I https://API_DOMAIN/docs       # 200: the API documentation (Swagger UI);
 docker compose logs --tail 50 backend
 ```
 
-## Back up and restore
+## Back up and restore (DIP-78)
+**Schedule.** The `backup` service starts with everything else and makes a compressed `pg_dump` every day at 02:00 UTC (and one at start if the newest is older than 20 hours). Files go to `deploy/backups/` (change with `BACKUP_HOST_DIR`): `pathly-DATE.dump` and `pathly-DATE.dump.counts` (the row count of every table at that moment). A dump that cannot be read back is deleted, not kept. Files older than 14 days (`BACKUP_KEEP_DAYS`) are removed. The folder is in `.gitignore`: a dump holds personal data.
+
+**Copy off the server.** A backup on the same disk does not survive the disk. Add a line to the server's crontab, for example `30 2 * * * rsync -a --chmod=F600 /path/to/deploy/backups/ USER@OTHER:pathly-backups/`.
+
+**By hand**, from `deploy/` on the server (the scripts run `pg_dump` inside the `db` container):
 ```
-docker compose exec -T db sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > pathly-$(date +%F).dump
-docker compose exec -T db sh -c 'pg_restore --clean --if-exists -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < pathly-DATE.dump
+BACKUP_DIR=$PWD/backups backup/backup.sh            # one backup now, before every update
+BACKUP_DIR=$PWD/backups backup/check-backup.sh      # exit 1 if the newest is older than 26 hours
+BACKUP_DIR=$PWD/backups backup/restore-test.sh      # restore the newest into a scratch database and compare
 ```
-Back up before every update and keep a copy outside the server: the dump contains personal data.
+`restore-test.sh` restores into `POSTGRES_DB_restore_check`, compares the row count of every table with the `.counts` file and prints `restore test ok` or the difference, then drops the scratch database. The live data is not touched. Run it after the first backup and then about once a month; a backup that was never restored is not known to work. Proof that it works: [docs/backup-restore-demo.md](../docs/backup-restore-demo.md).
+
+**Restore for real** (the live database is replaced):
+```
+docker compose stop backend jobs
+BACKUP_DIR=$PWD/backups backup/restore-test.sh backups/pathly-DATE.dump     # is this dump good?
+BACKUP_DIR=$PWD/backups backup/restore.sh backups/pathly-DATE.dump --yes
+docker compose start backend jobs
+```
+What was written after the backup is lost: at most one day.
+
+## Monitoring and logs (DIP-78)
+**Health endpoints.** `GET /health` says the application runs; `GET /health/db` also runs a query and answers 503 when the database is down. The backend container has a Docker health check on `/health/db` (every 15 s, restarted by `restart: unless-stopped` only when the process exits; look at `docker compose ps`).
+
+**Uptime checks from outside.** `.github/workflows/uptime.yml` calls `API_URL/health`, `API_URL/health/db` and `SITE_URL/` every 10 minutes from GitHub. A failing run e-mails the people who watch the repository's Actions. One-time setup: *Settings > Secrets and variables > Actions > Variables*, add `SITE_URL` and `API_URL` (`https://...`, no trailing slash); until then the run fails with that message. The same check runs anywhere: `deploy/monitoring/check-health.sh https://API_DOMAIN` (and `CHECK_PATHS=/ ... https://SITE_DOMAIN`); it prints one line per address and exits 1 on any failure, so it fits cron (`*/5 * * * * ... || mail -s "Pathly down" ADDRESS`). GitHub may start a scheduled run a few minutes late.
+
+**Application logs.** The backend writes one JSON line per event to stderr: requests (method, route template, status, duration, `request_id`), jobs and errors with the exception class, never request bodies, tokens or personal data ([DIP-51](../src/backend/README.md)). Docker keeps the last 5 files of 10 MB per service (`docker compose logs --tail 100 backend`). To keep more, run `deploy/monitoring/save-logs.sh` daily from cron (`15 2 * * * /path/deploy/monitoring/save-logs.sh`): it saves the last 24 hours of every service to `LOG_DIR` (default `/var/log/pathly`) as `pathly-DATE.log.gz` and removes files older than 30 days (`LOG_KEEP_DAYS`). Find one failed request by its id: `zcat /var/log/pathly/pathly-DATE.log.gz | grep REQUEST_ID`; the id is in the `X-Request-ID` header and in the error body.
+
+What to look at when an alert arrives: `docker compose ps` (unhealthy or restarting), `docker compose logs --tail 100 backend db`, `df -h` (a full disk stops both PostgreSQL and the backups), then the last backup with `backup/check-backup.sh`.
 
 ## Roll back
 Check out the previous commit, then build and start again. Migrations are not undone by this; restore the backup if the old code cannot work with the new schema. `docker compose down` keeps the data; `down -v` deletes the database.
