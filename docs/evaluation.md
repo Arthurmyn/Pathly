@@ -218,3 +218,20 @@ The slowest page, the dashboard, waited for requests, not for SQL: it read the l
 - **The advisor's 10 seconds are not guaranteed.** One model request may take up to 60 seconds (`LLM_TIMEOUT_SECONDS`) and be retried twice (`LLM_MAX_RETRIES`), and the advisor may ask the model a second time when an answer fails the citation check. With a slow or failing provider, an answer can therefore take minutes. Once a key is configured, time the 20 questions with the real model, then choose the timeout and the number of retries.
 - Administrator pages were measured through the API only, not in the browser.
 - One location, one visitor at a time: there was no load test and no slow mobile network.
+
+## 9.8. Usability (DIP-75)
+
+**The SUS study is not complete: no score is reported.** The guide, the record format and the calculation are ready in [evaluation/usability](../evaluation/usability/README.md).
+
+On 1 January 2027 the live site was walked through eight times with the same invented applicant. The observations are in [walkthroughs.csv](../evaluation/usability/records/walkthroughs.csv). The reported times are approximate; the times of the saved profile, the two added programmes and the advisor's answer come from the database (UTC+5).
+
+Problems reported:
+
+| Problem | Walkthroughs |
+|---|---|
+| The advisor's answer is stored but is not visible or not readable on the page | 8 of 8 |
+| The advisor adds the TOEFL requirement to a question about IELTS | 3 of 8 |
+| Two profile fields, the degree programme and the specialty, are empty after returning to the account | 2 of 8 |
+| A score typed into the automatic overall IELTS field stops the profile from being saved, and the error is at the top of the page and in English | 1 of 8 |
+
+Limits: these are not the planned sessions. Time, errors and hints were not recorded for each task, all eight used the same wording of the question to the advisor, and it is not confirmed that eight different people outside the team took part. The problems come from the reports and have not been reproduced yet.
