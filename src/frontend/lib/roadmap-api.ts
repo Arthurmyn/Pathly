@@ -72,10 +72,15 @@ export function toPlan(app: Pick<Application, "id" | "programme">, roadmap: Road
 const ACTIVE: Application["status"][] = ["shortlisted", "preparing", "submitted"];
 
 export async function fetchPlans(token: string, client: Client = api, signal?: AbortSignal): Promise<Plan[]> {
-  const apps = await client.request("get", "/applications", { token, query: {}, signal });
-  const open = apps.filter((a) => ACTIVE.includes(a.status));
+  return plansOf(await client.request("get", "/applications", { token, query: {}, signal }), token, client, signal);
+}
+
+/** The plans of applications that are already loaded, so the list is not asked for twice. */
+export function plansOf(apps: Application[], token: string, client: Client = api, signal?: AbortSignal): Promise<Plan[]> {
   return Promise.all(
-    open.map(async (a) => toPlan(a, await client.request("get", "/applications/{application_id}/roadmap", { token, path: { application_id: a.id }, signal })))
+    apps
+      .filter((a) => ACTIVE.includes(a.status))
+      .map(async (a) => toPlan(a, await client.request("get", "/applications/{application_id}/roadmap", { token, path: { application_id: a.id }, signal }))),
   );
 }
 

@@ -8,5 +8,5 @@ import { useLoad, type Loaded } from "./use-catalogue";
 export function useWorkspace(enabled: boolean): [Loaded<WorkspaceCard[]>, () => void] {
   const token = useAuth().session?.token ?? "";
   const on = enabled && token !== "";
-  return useLoad(on ? token : "off", (signal) => (on ? loadWorkspace(token, signal) : Promise.resolve([])));
+  return useLoad(on ? token : "off", (signal) => (on ? loadWorkspace(token, undefined, signal) : Promise.resolve([])));
 }

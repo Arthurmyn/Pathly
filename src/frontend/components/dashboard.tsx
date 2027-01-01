@@ -22,7 +22,7 @@ export function Dashboard() {
   const { filled, total, percent } = completeness(profile);
 
   // Everything below is read from the API: the shortlist, the eligibility report and the plan of each application.
-  const [loaded, reload] = useLoad(token, (signal) => loadWorkspace(token, signal));
+  const [loaded, reload] = useLoad(token, (signal) => loadWorkspace(token, undefined, signal));
   const cards = loaded.status === "ready" ? loaded.data : [];
 
   const nextActions = cards
