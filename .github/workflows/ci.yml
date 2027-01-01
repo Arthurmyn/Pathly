@@ -45,7 +45,7 @@ jobs:
       - name: Install
         run: pip install -e "src/backend[dev]"
       - name: Lint (ruff)
-        run: ruff check --config src/backend/pyproject.toml src/backend tests src/frontend/scripts
+        run: ruff check --config src/backend/pyproject.toml src/backend tests src/frontend/scripts scripts
       - name: Type check (mypy)
         working-directory: src/backend
         run: mypy app
