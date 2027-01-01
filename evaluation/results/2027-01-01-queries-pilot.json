@@ -1,0 +1,164 @@
+{
+  "measured_at": "2027-01-01T09:57:15+00:00",
+  "commit": "9fdae31",
+  "model": "none (instant scripted reply)",
+  "day": "2027-01-01",
+  "programmes": 20,
+  "runs": 20,
+  "results": {
+    "GET /programs?limit=200": {
+      "status": [
+        200
+      ],
+      "p50_ms": 4.1,
+      "p95_ms": 5.0,
+      "statements_max": 4,
+      "sql_p95_ms": 2.5,
+      "slowest_statement_ms": 2.1,
+      "slowest_statement": "SELECT r.*, s.url, s.title, s.tier FROM requirements r JOIN sources s ON s.id = r.source_id WHERE r.programme_id = ANY(%s)"
+    },
+    "GET /programs/{id}": {
+      "status": [
+        200
+      ],
+      "p50_ms": 3.1,
+      "p95_ms": 5.2,
+      "statements_max": 3,
+      "sql_p95_ms": 2.4,
+      "slowest_statement_ms": 1.6,
+      "slowest_statement": "SELECT d.*, s.url, s.title, s.tier FROM deadlines d JOIN sources s ON s.id = d.source_id WHERE d.programme_id = %s ORDER BY d.pathway, d.id"
+    },
+    "POST /auth/login": {
+      "status": [
+        200
+      ],
+      "p50_ms": 128.7,
+      "p95_ms": 130.9,
+      "statements_max": 1,
+      "sql_p95_ms": 2.8,
+      "slowest_statement_ms": 3.1,
+      "slowest_statement": "SELECT id, email, role, created_at, password_hash FROM users WHERE email = %s"
+    },
+    "GET /profile": {
+      "status": [
+        200
+      ],
+      "p50_ms": 4.5,
+      "p95_ms": 5.7,
+      "statements_max": 2,
+      "sql_p95_ms": 3.4,
+      "slowest_statement_ms": 3.3,
+      "slowest_statement": "SELECT id, email, role, created_at FROM users WHERE id = %s"
+    },
+    "PUT /profile (3 applications)": {
+      "status": [
+        200
+      ],
+      "p50_ms": 12.3,
+      "p95_ms": 17.0,
+      "statements_max": 26,
+      "sql_p95_ms": 10.6,
+      "slowest_statement_ms": 2.1,
+      "slowest_statement": "INSERT INTO eligibility_results (application_id, requirement_id, outcome, status, explanation, evaluated_on) VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (applic"
+    },
+    "GET /applications": {
+      "status": [
+        200
+      ],
+      "p50_ms": 2.7,
+      "p95_ms": 2.9,
+      "statements_max": 2,
+      "sql_p95_ms": 0.9,
+      "slowest_statement_ms": 0.5,
+      "slowest_statement": "SELECT a.id, a.status, a.status_changed_at, a.created_at, p.id AS programme_id, p.slug, p.name, p.level, p.official_url, u.name AS university, u.country FROM ap"
+    },
+    "GET /applications/{id}/eligibility": {
+      "status": [
+        200
+      ],
+      "p50_ms": 3.5,
+      "p95_ms": 3.9,
+      "statements_max": 4,
+      "sql_p95_ms": 1.5,
+      "slowest_statement_ms": 0.5,
+      "slowest_statement": "SELECT id, email, role, created_at FROM users WHERE id = %s"
+    },
+    "GET /applications/{id}/checklist": {
+      "status": [
+        200
+      ],
+      "p50_ms": 3.5,
+      "p95_ms": 3.8,
+      "statements_max": 4,
+      "sql_p95_ms": 1.4,
+      "slowest_statement_ms": 0.5,
+      "slowest_statement": "SELECT a.id, a.status, a.status_changed_at, a.created_at, p.id AS programme_id, p.slug, p.name, p.level, p.official_url, u.name AS university, u.country FROM ap"
+    },
+    "GET /applications/{id}/roadmap": {
+      "status": [
+        200
+      ],
+      "p50_ms": 4.6,
+      "p95_ms": 5.7,
+      "statements_max": 7,
+      "sql_p95_ms": 2.9,
+      "slowest_statement_ms": 2.0,
+      "slowest_statement": "SELECT id, email, role, created_at FROM users WHERE id = %s"
+    },
+    "GET /onboarding/draft": {
+      "status": [
+        200
+      ],
+      "p50_ms": 3.2,
+      "p95_ms": 3.7,
+      "statements_max": 3,
+      "sql_p95_ms": 1.2,
+      "slowest_statement_ms": 1.1,
+      "slowest_statement": "SELECT current_degree, target_level, field, target_countries, gpa, gpa_scale, language_tests, exams, work_years, work_field, funding, documents_ready, intake, b"
+    },
+    "POST /advisor/ask (20 questions, no model)": {
+      "status": [
+        200
+      ],
+      "p50_ms": 6.5,
+      "p95_ms": 9.3,
+      "statements_max": 11,
+      "sql_p95_ms": 5.4,
+      "slowest_statement_ms": 1.9,
+      "slowest_statement": "SELECT c.id, c.body, c.source_id, c.programme_id, c.requirement_id, c.deadline_id, c.verified_at, c.valid_until, ts_rank_cd(c.search, q.query) AS rank, s.url, s"
+    },
+    "GET /admin/queue": {
+      "status": [
+        200
+      ],
+      "p50_ms": 4.2,
+      "p95_ms": 5.2,
+      "statements_max": 2,
+      "sql_p95_ms": 1.7,
+      "slowest_statement_ms": 1.2,
+      "slowest_statement": "SELECT r.id, p.slug, p.name AS programme_name, u.name AS university, r.kind, r.label, r.operator, r.pathway, r.status, r.value, r.test, r.section_min, r.unit, r"
+    },
+    "GET /admin/programmes": {
+      "status": [
+        200
+      ],
+      "p50_ms": 3.0,
+      "p95_ms": 3.5,
+      "statements_max": 2,
+      "sql_p95_ms": 1.0,
+      "slowest_statement_ms": 1.0,
+      "slowest_statement": "SELECT id, email, role, created_at FROM users WHERE id = %s"
+    },
+    "GET /admin/users": {
+      "status": [
+        200
+      ],
+      "p50_ms": 2.6,
+      "p95_ms": 3.6,
+      "statements_max": 2,
+      "sql_p95_ms": 1.7,
+      "slowest_statement_ms": 1.4,
+      "slowest_statement": "SELECT id, email, role, created_at FROM users ORDER BY id"
+    }
+  }
+}

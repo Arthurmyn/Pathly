@@ -1,0 +1,130 @@
+{
+  "measured_at": "2027-01-01T09:56:15.026Z",
+  "commit": "530ce19",
+  "model": "none (no key configured)",
+  "site": "https://stepup.website",
+  "runs": 20,
+  "limit_ms": 2000,
+  "results": [
+    {
+      "path": "/",
+      "p50_ms": 540,
+      "p95_ms": 596,
+      "max_ms": 597,
+      "api_requests": 0,
+      "slowest_api_p95_ms": 0
+    },
+    {
+      "path": "/how-it-works",
+      "p50_ms": 530,
+      "p95_ms": 596,
+      "max_ms": 598,
+      "api_requests": 0,
+      "slowest_api_p95_ms": 0
+    },
+    {
+      "path": "/programs",
+      "p50_ms": 802,
+      "p95_ms": 878,
+      "max_ms": 886,
+      "api_requests": 3,
+      "slowest_api_p95_ms": 268
+    },
+    {
+      "path": "/programs/p06-new-york-university-courant-ms-computer-science",
+      "p50_ms": 889,
+      "p95_ms": 971,
+      "max_ms": 998,
+      "api_requests": 3,
+      "slowest_api_p95_ms": 261
+    },
+    {
+      "path": "/institutions",
+      "p50_ms": 770,
+      "p95_ms": 819,
+      "max_ms": 865,
+      "api_requests": 1,
+      "slowest_api_p95_ms": 245
+    },
+    {
+      "path": "/login",
+      "p50_ms": 386,
+      "p95_ms": 760,
+      "max_ms": 818,
+      "api_requests": 0,
+      "slowest_api_p95_ms": 0
+    },
+    {
+      "path": "/register",
+      "p50_ms": 454,
+      "p95_ms": 759,
+      "max_ms": 764,
+      "api_requests": 0,
+      "slowest_api_p95_ms": 0
+    },
+    {
+      "path": "/app",
+      "p50_ms": 1527,
+      "p95_ms": 1599,
+      "max_ms": 1608,
+      "api_requests": 19,
+      "slowest_api_p95_ms": 294
+    },
+    {
+      "path": "/app/profile",
+      "p50_ms": 993,
+      "p95_ms": 1054,
+      "max_ms": 1081,
+      "api_requests": 4,
+      "slowest_api_p95_ms": 295
+    },
+    {
+      "path": "/app/onboarding",
+      "p50_ms": 1003,
+      "p95_ms": 1060,
+      "max_ms": 1075,
+      "api_requests": 5,
+      "slowest_api_p95_ms": 297
+    },
+    {
+      "path": "/app/applications",
+      "p50_ms": 999,
+      "p95_ms": 1080,
+      "max_ms": 1093,
+      "api_requests": 5,
+      "slowest_api_p95_ms": 298
+    },
+    {
+      "path": "/app/applications/p06-new-york-university-courant-ms-computer-science",
+      "p50_ms": 1305,
+      "p95_ms": 1364,
+      "max_ms": 1365,
+      "api_requests": 13,
+      "slowest_api_p95_ms": 291
+    },
+    {
+      "path": "/app/roadmap",
+      "p50_ms": 1168,
+      "p95_ms": 1203,
+      "max_ms": 1227,
+      "api_requests": 9,
+      "slowest_api_p95_ms": 292
+    },
+    {
+      "path": "/app/advisor",
+      "p50_ms": 996,
+      "p95_ms": 1055,
+      "max_ms": 1057,
+      "api_requests": 6,
+      "slowest_api_p95_ms": 300
+    },
+    {
+      "path": "/app/settings",
+      "p50_ms": 848,
+      "p95_ms": 914,
+      "max_ms": 925,
+      "api_requests": 2,
+      "slowest_api_p95_ms": 299
+    }
+  ]
+}
