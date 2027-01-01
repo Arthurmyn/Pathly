@@ -223,7 +223,7 @@ function ProfileEditor({ saved }: { saved: Profile }) {
           <Section title={pm.groups.education} badge={<CompleteBadge {...stat.education} />}>
             <div className="grid gap-4 sm:grid-cols-2">
               <SelectField label={pm.fields.current_degree} value={draft.currentDegree} options={DEGREES.map((d) => ({ value: d, label: pm.degree[d] }))} onChange={changeDegree} />
-              {isSchool ? null : <TextField label={pm.programme} value={draft.programme} placeholder={pm.programmeHint} onChange={(v) => set({ programme: v })} />}
+              {isSchool ? null : <TextField label={pm.programme} value={draft.programme} placeholder={pm.programmeHint} help={pm.programmeHelp} onChange={(v) => set({ programme: v })} />}
               <NumberField label={isSchool ? pm.schoolGpa : pm.fields.gpa} value={draft.gpa} min={0} max={draft.gpaScale} step={draft.gpaScale <= 5 ? 0.01 : 0.1} help={pm.gpaHelp} onCommit={(v) => set({ gpa: v })} />
               <SelectField label={pm.gpaScale} value={String(draft.gpaScale)} placeholder={pm.chooseScale} options={GPA_SCALES.map((s) => ({ value: String(s), label: tr.f(pm.outOf, { n: s }) }))} help={pm.scaleHelp} onChange={changeScale} />
               {isSchool ? null : <TextField label={pm.speciality} value={draft.field} help={pm.specialityHelp} onChange={(v) => set({ field: v })} />}
@@ -264,15 +264,15 @@ function ProfileEditor({ saved }: { saved: Profile }) {
                         <p className="text-xs text-muted">{pm.sectionsHelp}</p>
                         <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-5">
                           {SECTION_NAMES.map((n) => (
-                            <NumberField key={n} compact label={pm.sections[n]} value={lang.ielts.sections[n]} min={0} max={9} step={0.5} onCommit={(v) => setSection(n, v)} />
+                            <NumberField key={n} compact label={pm.sections[n]} value={lang.ielts.sections[n]} min={0} max={9} step={0.5} exact onCommit={(v) => setSection(n, v)} />
                           ))}
-                          <NumberField compact label={pm.overall} value={lang.ielts.score} min={0} max={9} step={0.5} help={ieltsOverall(lang.ielts.sections) != null ? pm.calculated : undefined} onCommit={(v) => patchTest("ielts", { score: v })} />
+                          <NumberField compact label={pm.overall} value={lang.ielts.score} min={0} max={9} step={0.5} exact help={ieltsOverall(lang.ielts.sections) != null ? pm.calculated : undefined} onCommit={(v) => patchTest("ielts", { score: v })} />
                         </div>
                       </div>
                     ) : null}
                     {st === "taken" && t === "toefl" ? (
                       <div className="mt-3 max-w-40">
-                        <NumberField compact label={pm.totalScore} value={lang.toefl.score} min={0} max={120} onCommit={(v) => patchTest("toefl", { score: v })} />
+                        <NumberField compact label={pm.totalScore} value={lang.toefl.score} min={0} max={120} exact onCommit={(v) => patchTest("toefl", { score: v })} />
                       </div>
                     ) : null}
                   </div>

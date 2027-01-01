@@ -12,6 +12,7 @@ import pytest
 from app.domain.advisor import (
     build_prompt,
     match_programme,
+    narrow_to_named_tests,
     requirement_types,
     retrieval_query,
 )
@@ -80,6 +81,21 @@ def test_the_prompt_holds_the_question_and_only_the_given_passages():
     assert "[C12] GPA at least 3.5." in message and "[C13] Apply by May." in message
     assert message.count("[C") == 2
     assert "ONLY" in system and "NO_ANSWER" in system and "[C12]" in system
+
+
+class _Passage:
+    def __init__(self, text):
+        self.text = text
+
+
+def test_a_question_about_one_language_test_drops_the_passages_about_the_other():
+    ielts, toefl, gpa = _Passage("IELTS at least 6.5"), _Passage("TOEFL iBT 90"), _Passage("GPA 3.5")
+    both = [ielts, toefl, gpa]
+    assert narrow_to_named_tests("What IELTS score do I need?", both) == [ielts, gpa]
+    assert narrow_to_named_tests("Is TOEFL accepted?", both) == [toefl, gpa]
+    assert narrow_to_named_tests("IELTS or TOEFL?", both) == both
+    assert narrow_to_named_tests("Which English test?", both) == both
+    assert narrow_to_named_tests("What IELTS score do I need?", [toefl]) == []
 
 
 # --- the endpoint -----------------------------------------------------------------------------
@@ -350,3 +366,18 @@ def test_responses_match_the_openapi_schema(client, me, built, llm):
         jsonschema.validate(
             body, {"$ref": "#/components/schemas/AdvisorReply", "components": spec["components"]}
         )
+
+
+def test_an_ielts_question_does_not_send_or_mention_the_toefl_record(
+    client, conn, me, built, llm, requirements
+):
+    from test_eligibility_endpoint import add_requirement
+
+    add_requirement(conn, built, "TOEFL iBT 90", "language_min", 90, test="toefl")
+    knowledge.sync(conn, TODAY)
+    llm._steps.append(cite_first("IELTS at least 6.5 [C{id}]."))
+    body = ask(client, me[1], "What IELTS score do I need for the MSc Data Science?")
+    ((request, _, _),) = llm.requests
+    text = request.messages[0].content
+    assert "IELTS" in text and "TOEFL" not in text
+    assert all("TOEFL" not in s["text"] for s in body["sources"])

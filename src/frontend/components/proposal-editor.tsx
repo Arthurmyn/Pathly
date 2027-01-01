@@ -75,7 +75,7 @@ export function ProposalEditor({ value, missing, today, onChange }: { value: Api
           <div className="mt-1 grid grid-cols-2 gap-3">
             {(["ielts", "toefl"] as const).map((k) => (
               <div key={k}>
-                <NumberField compact label={t.f(pm.testScore, { test: k.toUpperCase() })} value={test(k)?.score ?? null} min={0} max={TEST_RANGE[k].max} step={TEST_RANGE[k].step} onCommit={(v) => setTest(k, { score: v })} />
+                <NumberField compact label={t.f(pm.testScore, { test: k.toUpperCase() })} value={test(k)?.score ?? null} min={0} max={TEST_RANGE[k].max} step={TEST_RANGE[k].step} exact onCommit={(v) => setTest(k, { score: v })} />
                 <label className="mt-1.5 flex items-center gap-2 text-xs text-muted">
                   <input type="checkbox" checked={test(k)?.planned ?? false} onChange={(e) => setTest(k, { planned: e.target.checked })} />
                   {test(k)?.score != null ? pm.retakePlanned : pm.planning}

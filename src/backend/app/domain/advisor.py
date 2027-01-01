@@ -37,6 +37,29 @@ def requirement_types(question: str) -> Tuple[str, ...]:
     return tuple(kind for kind, pattern in _COMPILED if pattern.search(question))
 
 
+_TESTS = ("ielts", "toefl", "duolingo", "pte")
+
+
+def _tests_in(text: str) -> set:
+    return {t for t in _TESTS if re.search(r"\b%s\b" % t, text, re.IGNORECASE)}
+
+
+def narrow_to_named_tests(question: str, passages: list) -> list:
+    """Keep the passages about the language test the question names.
+
+    'What IELTS score do I need?' must not bring in the TOEFL passage: the model would mention it
+    (DIP-76). A passage that names no test is kept. A question that names no test changes nothing."""
+    named = _tests_in(question)
+    if not named:
+        return passages
+    kept = []
+    for passage in passages:
+        in_text = _tests_in(passage.text)
+        if not in_text or in_text & named:
+            kept.append(passage)
+    return kept
+
+
 def match_programme(question: str, programmes: Iterable[Tuple[int, str, str]]) -> Optional[int]:
     """The id of the one programme the question names (by name or slug), else None.
 
