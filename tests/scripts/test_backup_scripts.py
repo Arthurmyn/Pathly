@@ -20,7 +20,13 @@ from helpers import migrate_up  # noqa: E402
 
 
 def tool_dir():
-    """The directory of pg_dump and friends, or a skip when there is none or it is too old."""
+    """The directory of pg_dump and friends, or a skip when there is none.
+
+    The tools must be of the server's major version: pg_dump 18 writes `SET transaction_timeout`,
+    which a PostgreSQL 16 server refuses on restore. CI therefore sets BACKUP_TEST_EXEC to run
+    them inside the server's own container (`docker exec -i CONTAINER`)."""
+    if os.environ.get("BACKUP_TEST_EXEC"):
+        return None
     directory = os.environ.get("PG_BIN") or (str(Path(shutil.which("pg_dump")).parent) if shutil.which("pg_dump") else None)
     if not directory or not (Path(directory) / "pg_restore").exists():
         pytest.skip("PostgreSQL client tools are not installed")
@@ -50,8 +56,8 @@ def run(script, *args, database, backups, check=True):
     own, name, parts = database
     env = {
         **os.environ,
-        "PG_EXEC": "",
-        "PG_BIN": tool_dir(),
+        "PG_EXEC": os.environ.get("BACKUP_TEST_EXEC", ""),
+        "PG_BIN": tool_dir() or "",
         "PGHOST": parts.hostname or parse_qs(parts.query).get("host", ["localhost"])[0],
         "PGPORT": str(parts.port or 5432),
         "PGPASSWORD": parts.password or "",
