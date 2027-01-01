@@ -57,7 +57,7 @@ The 20 pilot programmes, their sources and gaps are described in [docs/dataset.m
 - YouTrack: [project DIP](https://udp.youtrack.cloud/dashboard?id=177-0) and [Scrum board](https://udp.youtrack.cloud/agiles/204-5/current)
 - Documentation index: [docs/README.md](docs/README.md)
   - [Project proposal](docs/proposal.md), [evidence log](docs/evidence.md), [literature review](docs/literature_review.md), [comparison with existing systems](docs/existing_system_comparison.md)
-  - [Technology comparison](docs/technology-comparison.md), [ADR-0001: technology stack](docs/decisions/ADR-0001-tech-stack.md), [architecture description](docs/architecture.md)
+  - [Technology comparison](docs/technology-comparison.md), [ADR-0001: technology stack](docs/decisions/ADR-0001-tech-stack.md), [ADR-0002: eligibility engine](docs/decisions/ADR-0002-eligibility-engine.md), [ADR-0003: grounded AI advisor](docs/decisions/ADR-0003-grounded-ai-advisor.md), [ADR-0004: authentication and RBAC](docs/decisions/ADR-0004-authentication-and-rbac.md), [architecture description](docs/architecture.md)
   - Diagrams: [diagrams/](diagrams/) (Mermaid sources) and [docs/img/](docs/img/) (SVG and PNG exports)
   - [Evaluation plan](docs/evaluation.md), [evaluation protocol](evaluation/README.md), [project management and risks](docs/project_management.md)
   - Working rules: see [Contributing](#contributing) below
