@@ -1,0 +1,37 @@
+# Uptime check of the deployed site (DIP-78): every 10 minutes from GitHub, so that it still
+# works when the server is down. A failed run sends GitHub's failure e-mail to the people who
+# watch the repository's Actions. Set the repository variables SITE_URL and API_URL
+# (Settings > Secrets and variables > Actions > Variables), without a trailing slash.
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Health endpoints
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: deploy/monitoring
+      - name: Check
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          if [ -z "$SITE_URL" ] || [ -z "$API_URL" ]; then
+            echo "::error::Set the repository variables SITE_URL and API_URL"
+            exit 1
+          fi
+          failed=0
+          deploy/monitoring/check-health.sh "$API_URL" || failed=1
+          CHECK_PATHS="/" deploy/monitoring/check-health.sh "$SITE_URL" || failed=1
+          exit $failed
