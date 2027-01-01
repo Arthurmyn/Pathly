@@ -27,7 +27,7 @@ router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(requir
 
 
 @router.get("/users", response_model=List[User])
-def list_users(conn: psycopg.Connection = Depends(get_conn)) -> List[User]:
+def list_users(conn: psycopg.Connection = Depends(get_conn, scope="function")) -> List[User]:
     """All accounts (no password hashes). Administrator only."""
     return UserRepository(conn).list_all()
 
@@ -55,7 +55,7 @@ def verification_queue(
     ),
     limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     today: date = Depends(get_today),
 ) -> Queue:
     """Records that cannot be used as facts today: conflict, stale, missing, unverified."""
@@ -91,7 +91,7 @@ def change_requirement_status(
     requirement_id: int,
     body: StatusChangeRequest,
     admin: User = Depends(require_administrator),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     today: date = Depends(get_today),
 ) -> StatusChangeResult:
     """Move a requirement to a new status; the change is written to the verification log.
@@ -122,7 +122,7 @@ def change_requirement_status(
 
 @router.get("/requirements/{requirement_id}/log", response_model=List[LogEntry])
 def requirement_log(
-    requirement_id: int, conn: psycopg.Connection = Depends(get_conn)
+    requirement_id: int, conn: psycopg.Connection = Depends(get_conn, scope="function")
 ) -> List[LogEntry]:
     """Every logged status change of one requirement, oldest first."""
     repository = VerificationQueueRepository(conn)

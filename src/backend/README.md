@@ -381,6 +381,23 @@ Unknown keys are refused. A 422 lists the field and the reason, without the subm
 
 In the same transaction PUT recomputes `eligibility_results` for every application of the applicant (`app/services/eligibility.py`) with the rules in `app/domain/eligibility.py`, a port of `src/frontend/lib/eligibility.ts`: a record that is not Verified today is Unknown with the reason; otherwise Met, Not met, Pending or Unknown with an explanation. New in the backend: a GPA on a scale other than 4.0 is Unknown, because scales are not converted automatically (like IELTS and TOEFL). Tests: `tests/backend/test_profile_api.py`, `tests/backend/test_eligibility_rules.py`.
 
+## Reliability and fault injection (DIP-74)
+`tests/backend/test_fault_injection.py` breaks the database, the language model and the input on purpose and checks that the API answers with a controlled error and loses nothing.
+
+| Fault | Answer |
+| --- | --- |
+| Database unreachable, connection lost, query cancelled, server shutdown, pool exhausted or closed (`psycopg.OperationalError`, `InterfaceError`, `PoolTimeout`, `PoolClosed`) | 503 `database_unavailable`, `Retry-After: 5`, "Nothing was saved. Try again shortly." `/health` and `/docs` keep answering. |
+| A value the database cannot store (`psycopg.DataError`, for example a NUL byte) | 422 `validation_error` |
+| Language model timeout, unavailable, rate limited, not configured | 503 (`timeout`, `unavailable`, `rate_limited`, `configuration`); nothing is stored |
+| Language model rejects the request or refuses | 502 (`invalid_output`, `refused`); nothing is stored |
+| Unusable model answer (no JSON, wrong types, `1e999`, invented citations) | Rejected values are listed for the applicant, or 502; a profile is never saved without the applicant's confirmation |
+
+How the database faults are made: a connection class raises the error at statement N (every position of every write is tried in turn) or when `COMMIT` runs. After each failed attempt a snapshot of every table must equal the one before it, and a retry must succeed.
+
+**Commit before the response.** Routes use `Depends(get_conn, scope="function")`. With the default scope (FastAPI 0.118+) the dependency exits after the response is sent, so a failed `COMMIT` still answered 200 and the data was lost; the fault test showed this for 12 of 13 write endpoints. Hence FastAPI >= 0.121 (the `scope` argument). Keep the argument on every new route; the write sweep fails without it.
+
+**Manual entry.** When the model is down the onboarding chat (`lib/onboarding.ts`, `extractionFailure`) shows that the model is unavailable and links to the profile form (`PUT /profile` still works, which the test checks). A database outage does not offer the form, because it could not save either.
+
 ## Layout
 | Path | Content |
 |---|---|

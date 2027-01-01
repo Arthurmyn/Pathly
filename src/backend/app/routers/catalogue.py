@@ -43,7 +43,7 @@ from app.services.catalogue import CatalogueService, InUse, NotFound
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_administrator)])
 
 
-def service(conn: psycopg.Connection = Depends(get_conn)) -> CatalogueService:
+def service(conn: psycopg.Connection = Depends(get_conn, scope="function")) -> CatalogueService:
     return CatalogueService(conn)
 
 
@@ -108,7 +108,7 @@ def list_universities(
 @router.post("/universities", response_model=UniversityOut, status_code=201)
 def create_university(
     body: UniversityIn,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> dict:
     with writes(conn):
@@ -118,7 +118,7 @@ def create_university(
 @router.get("/universities/{university_id}", response_model=UniversityOut)
 def get_university(
     university_id: int,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> dict:
     with writes(conn):
@@ -129,7 +129,7 @@ def get_university(
 def update_university(
     university_id: int,
     body: UniversityPatch,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> dict:
     with writes(conn):
@@ -139,7 +139,7 @@ def update_university(
 @router.delete("/universities/{university_id}", status_code=204)
 def delete_university(
     university_id: int,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> Response:
     """409 while the university has programmes."""
@@ -163,7 +163,7 @@ def list_sources(
 @router.post("/sources", response_model=SourceOut, status_code=201)
 def create_source(
     body: SourceIn,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> dict:
     with writes(conn):
@@ -173,7 +173,7 @@ def create_source(
 @router.get("/sources/{source_id}", response_model=SourceOut)
 def get_source(
     source_id: int,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> dict:
     with writes(conn):
@@ -184,7 +184,7 @@ def get_source(
 def update_source(
     source_id: int,
     body: SourcePatch,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> dict:
     """The URL and the tier can change only while no record, snapshot or passage uses the source."""
@@ -195,7 +195,7 @@ def update_source(
 @router.delete("/sources/{source_id}", status_code=204)
 def delete_source(
     source_id: int,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> Response:
     """409 while a requirement, deadline, snapshot or passage uses the source."""
@@ -220,7 +220,7 @@ def list_programmes(
 @router.post("/programmes", response_model=ProgrammeOut, status_code=201)
 def create_programme(
     body: ProgrammeIn,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> dict:
     with writes(conn):
@@ -230,7 +230,7 @@ def create_programme(
 @router.get("/programmes/{programme_id}", response_model=ProgrammeDetail)
 def get_programme(
     programme_id: int,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> dict:
     """The programme with all its requirements and deadlines."""
@@ -242,7 +242,7 @@ def get_programme(
 def update_programme(
     programme_id: int,
     body: ProgrammePatch,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> dict:
     with writes(conn):
@@ -252,7 +252,7 @@ def update_programme(
 @router.delete("/programmes/{programme_id}", status_code=204)
 def delete_programme(
     programme_id: int,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> Response:
     """Also deletes its requirements and deadlines. 409 if applications or a requirement's
@@ -271,7 +271,7 @@ def delete_programme(
 def create_requirement(
     programme_id: int,
     body: RequirementFields,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> dict:
     """Unverified with a value, Missing without one. Verify it with the status endpoint."""
@@ -282,7 +282,7 @@ def create_requirement(
 @router.get("/requirements/{requirement_id}", response_model=RequirementOut)
 def get_requirement(
     requirement_id: int,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> dict:
     with writes(conn):
@@ -294,7 +294,7 @@ def update_requirement(
     requirement_id: int,
     body: RequirementPatch,
     admin: User = Depends(require_administrator),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> dict:
     """Change a requirement. Editing what it says (value, operator, kind, test, section minimum,
@@ -311,7 +311,7 @@ def update_requirement(
 @router.delete("/requirements/{requirement_id}", status_code=204)
 def delete_requirement(
     requirement_id: int,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> Response:
     """409 once the requirement has verification history."""
@@ -327,7 +327,7 @@ def delete_requirement(
 def create_deadline(
     programme_id: int,
     body: DeadlineFields,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> dict:
     """Unverified with a date, Missing without one."""
@@ -338,7 +338,7 @@ def create_deadline(
 @router.get("/deadlines/{deadline_id}", response_model=DeadlineOut)
 def get_deadline(
     deadline_id: int,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> dict:
     with writes(conn):
@@ -349,7 +349,7 @@ def get_deadline(
 def update_deadline(
     deadline_id: int,
     body: DeadlinePatch,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> dict:
     """Editing the date, operator, kind or source takes away its verification (not logged)."""
@@ -364,7 +364,7 @@ def update_deadline(
 @router.delete("/deadlines/{deadline_id}", status_code=204)
 def delete_deadline(
     deadline_id: int,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     catalogue: CatalogueService = Depends(service),
 ) -> Response:
     with writes(conn, deleting=True):

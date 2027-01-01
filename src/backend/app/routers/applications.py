@@ -51,7 +51,7 @@ def _not_found(error: service.NotFound) -> HTTPException:
 def create_application(
     body: ApplicationCreate,
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     today: date = Depends(get_today),
 ) -> ApplicationOut:
     """The new application starts as `shortlisted`. Its eligibility results are computed at once;
@@ -74,7 +74,7 @@ def list_applications(
         None, alias="status", description="Keep only these statuses (repeat the parameter)"
     ),
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ) -> List[ApplicationOut]:
     """Newest first, each with its programme and the statuses it may change to. With
     `?status=shortlisted` this is the shortlist."""
@@ -90,7 +90,7 @@ def list_applications(
 def get_application(
     application_id: int,
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ) -> ApplicationOut:
     try:
         return service.get(conn, user.id, application_id)
@@ -111,7 +111,7 @@ def change_status(
     application_id: int,
     body: StatusChange,
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ) -> ApplicationOut:
     """Allowed changes: shortlisted -> preparing -> submitted -> accepted -> enrolled, submitted
     -> rejected, any open status -> withdrawn, and withdrawn or rejected -> shortlisted. Pathly
@@ -135,7 +135,7 @@ def change_status(
 def delete_application(
     application_id: int,
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ) -> Response:
     """Deletes the application with its eligibility results, roadmap and checklist ticks."""
     try:
@@ -155,7 +155,7 @@ def get_checklist(
     application_id: int,
     pathway: Optional[str] = Query(None, description="Only the requirements of this pathway"),
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     today: date = Depends(get_today),
 ) -> ChecklistOut:
     """Built from the programme's requirements on every read, so it follows them: one item per
@@ -178,7 +178,7 @@ def tick_item(
     item_key: str,
     body: ChecklistTick,
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     today: date = Depends(get_today),
 ) -> ChecklistItemOut:
     """Setting the same value twice is harmless. Only keys on the current checklist are taken."""
@@ -198,7 +198,7 @@ def get_eligibility(
     application_id: int,
     pathway: Optional[str] = Query(None, description="Only the requirements of this pathway"),
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     today: date = Depends(get_today),
 ) -> EligibilityReport:
     """One result per requirement, each with its outcome, the rule, the applicant's value, the

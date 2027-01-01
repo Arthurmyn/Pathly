@@ -113,7 +113,13 @@ export interface ExtractionFailure {
 /** What the chat says when a message could not be read; a model failure leads to manual entry. */
 export function extractionFailure(error: unknown, t: I18n = EN): ExtractionFailure {
   const o = t.m.onboarding;
-  if (!(error instanceof ApiError) || error.code === NETWORK_ERROR || ![429, 502, 503].includes(error.status)) {
+  // A database outage is not the model's fault and the manual form could not save either.
+  if (
+    !(error instanceof ApiError) ||
+    error.code === NETWORK_ERROR ||
+    error.code === "database_unavailable" ||
+    ![429, 502, 503].includes(error.status)
+  ) {
     return { text: profileErrorText(error, "read", t), manual: false };
   }
   // Our own hourly limit of extractions (the language model is not called).

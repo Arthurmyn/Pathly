@@ -91,7 +91,7 @@ def limit_auth(request: Request, settings: Settings = Depends(get_settings)) -> 
 )
 def register(
     body: RegisterRequest,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     settings: Settings = Depends(get_settings),
 ) -> TokenResponse:
     """Create an applicant account and sign it in. The role is never taken from the request."""
@@ -109,7 +109,7 @@ def register(
 @router.post("/login", response_model=TokenResponse, dependencies=[Depends(limit_auth)])
 def login(
     body: LoginRequest,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     settings: Settings = Depends(get_settings),
 ) -> TokenResponse:
     """Exchange an e-mail and password for a short-lived token."""
@@ -124,7 +124,7 @@ def login(
 
 def get_current_user(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(_bearer),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     settings: Settings = Depends(get_settings),
 ) -> User:
     """Dependency for protected endpoints: the account behind a valid bearer token."""
@@ -190,7 +190,7 @@ require_applicant_account = require_roles("applicant")
 def delete_me(
     body: DeleteAccountRequest,
     user: User = Depends(require_applicant_account),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     settings: Settings = Depends(get_settings),
 ) -> Response:
     """Deletes the applicant's account, profile, applications (with checklist, eligibility results,

@@ -148,7 +148,11 @@ def _reason(error: ValidationError) -> str:
 
 
 def _shown(value: Any) -> Any:
-    text = json.dumps(value, ensure_ascii=False, default=str)
+    try:
+        text = json.dumps(value, ensure_ascii=False, default=str, allow_nan=False)
+    except ValueError:  # inf or NaN cannot be stored as JSON: show it as text
+        text = json.dumps(str(value), ensure_ascii=False)
+        value = str(value)
     return value if len(text) <= _VALUE_LIMIT else text[:_VALUE_LIMIT] + "..."
 
 

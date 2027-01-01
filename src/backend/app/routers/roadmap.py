@@ -28,7 +28,7 @@ router = APIRouter(tags=["roadmap"])
 def get_roadmap(
     application_id: int,
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     today: date = Depends(get_today),
 ) -> RoadmapOut:
     """The tasks in order, each with its date (or `to_verify` when the deadline is not verified),
@@ -54,7 +54,7 @@ def patch_task(
     task_id: int,
     body: TaskPatch,
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     today: date = Depends(get_today),
 ) -> TaskChanged:
     """Save the flag, then recompute the roadmap. The answer is the task in the version that is

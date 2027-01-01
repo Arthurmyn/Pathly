@@ -59,6 +59,8 @@ async def request_context(
     else:
         level = logging.WARNING if response.status_code >= 500 else logging.INFO
     response.headers["X-Request-ID"] = request_id
+    if getattr(request.state, "error_type", None):  # an error the app answered itself (DIP-74)
+        fields["error_type"] = request.state.error_type
     fields.update(
         route=_route(request),
         status=response.status_code,

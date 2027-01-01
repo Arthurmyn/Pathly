@@ -27,7 +27,8 @@ def default_offsets() -> list:
 
 @router.get("", response_model=ReminderSettingsOut, summary="The applicant's reminder settings")
 def get_settings(
-    user: User = Depends(require_applicant), conn: psycopg.Connection = Depends(get_conn)
+    user: User = Depends(require_applicant),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ) -> ReminderSettingsOut:
     """The saved settings, or the defaults (`saved` false): on, with the job's intervals."""
     row = conn.execute(
@@ -48,7 +49,7 @@ def get_settings(
 def put_settings(
     body: ReminderSettingsIn,
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ) -> ReminderSettingsOut:
     """Replaces the settings. Intervals are de-duplicated and sorted, largest first."""
     row = conn.execute(

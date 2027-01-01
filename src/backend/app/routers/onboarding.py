@@ -48,7 +48,7 @@ _NO_DRAFT = {404: {"description": "No open draft"}}
 @router.get("/draft", response_model=DraftOut, summary="The onboarding draft")
 def get_draft(
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ) -> DraftOut:
     """Before the first extraction (`status` "not_started") the proposal is the saved profile and
     `questions` already asks for what is missing."""
@@ -72,7 +72,7 @@ def extract(
     request: Request,
     body: ExtractRequest,
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     llm: LLMClient = Depends(llm_client),
 ) -> DraftOut:
     """Valid values go into the draft's `proposal`; values out of range or of the wrong kind are
@@ -105,7 +105,7 @@ def extract(
 def confirm(
     body: ConfirmRequest,
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     today: date = Depends(get_today),
 ) -> ProfileOut:
     """Saves the proposal, or `profile` when the applicant corrected it, exactly like PUT
@@ -130,7 +130,7 @@ def confirm(
 )
 def discard(
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ) -> Response:
     try:
         service.discard(conn, user.id)
