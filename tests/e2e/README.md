@@ -6,7 +6,7 @@ Playwright runs the three key scenarios in Google Chrome against the built websi
 |---|---|---|
 | `s1-onboarding.spec.ts` | S1: a new applicant creates a profile | Sign-up; the chat fills the proposal and asks for what is missing; nothing is saved before confirmation; a corrected value is the one saved |
 | `s2-eligibility-roadmap.spec.ts` | S2: eligibility and roadmap | Requirements with status, source and date; the four outcomes; a record that is not Verified is never Met; a reason for each gap; dates counted from the Verified deadline; a finished task stays finished |
-| `s3-advisor.spec.ts` | S3: the advisor | An answer with its source and verification date; a refusal without a verified source; a refusal that names a record in Conflict |
+| `s3-advisor.spec.ts` | S3: the advisor | An answer with its source and verification date; a refusal without a verified source; a refusal that names a record in Conflict; the answer is readable in a 1280 x 620 window (DIP-76) |
 
 ## Run
 Needs Google Chrome, Node.js, Python 3.10 or newer with the backend installed (`pip install -e src/backend`) and PostgreSQL 16 on this computer:

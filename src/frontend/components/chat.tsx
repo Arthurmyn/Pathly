@@ -33,16 +33,20 @@ export function MessageList({ messages, typing, label, empty }: { messages: Chat
   const t = useI18n();
   useEffect(() => {
     const el = box.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    if (!el) return;
+    // A new answer is read from its first line, not from its last one.
+    const last = el.querySelector<HTMLElement>("ol > li:last-child[data-from='assistant']");
+    const top = last && !typing ? el.scrollTop + last.getBoundingClientRect().top - el.getBoundingClientRect().top : el.scrollHeight;
+    el.scrollTo({ top, behavior: "smooth" });
   }, [messages.length, typing]);
   return (
-    <div ref={box} tabIndex={0} role="region" aria-label={label} className="min-h-0 flex-1 overflow-y-auto pr-1">
+    <div ref={box} tabIndex={0} role="region" aria-label={label} className={MESSAGES_HEIGHT + " overflow-y-auto pr-1"}>
       {messages.length === 0 && empty ? (
         empty
       ) : (
         <ol className="space-y-4" aria-label={label}>
           {messages.map((m) => (
-            <li key={m.id} className={`pop flex items-start gap-3 ${m.from === "user" ? "flex-row-reverse" : ""}`}>
+            <li key={m.id} data-from={m.from} className={`pop flex items-start gap-3 ${m.from === "user" ? "flex-row-reverse" : ""}`}>
               <Avatar from={m.from} />
               <div className={`max-w-[85%] ${m.from === "user" ? "items-end text-right" : ""}`}>
                 <div className={`inline-block rounded-2xl px-3.5 py-2 text-left text-sm ${m.from === "user" ? "bg-primary text-primary-fg" : "bg-surface-2"}`}>{m.text}</div>
@@ -63,8 +67,14 @@ export function MessageList({ messages, typing, label, empty }: { messages: Chat
   );
 }
 
-/** Fixed-height frame for a chat card. */
-export const CHAT_FRAME = "flex h-[min(38rem,calc(100vh-13rem))] min-h-[28rem] flex-col";
+/**
+ * The conversation is never shorter than 16rem: on a laptop window the old fixed frame left a
+ * strip of about 125 px, too small to read an answer with its sources (DIP-76).
+ */
+const MESSAGES_HEIGHT = "h-[clamp(16rem,calc(100vh-24rem),32rem)]";
+
+/** Frame of a chat card; its height follows the conversation area. */
+export const CHAT_FRAME = "flex flex-col";
 
 export function Composer({ placeholder, label, button, onSend, disabled, maxLength }: { placeholder: string; label: string; button?: string; onSend: (text: string) => void; disabled?: boolean; maxLength?: number }) {
   const { m } = useI18n();

@@ -145,6 +145,7 @@ def ask(
                 )
             passages = knowledge.search(conn, query, today, scoped, PASSAGES)
             scope.widened = bool(passages)
+        passages = rules.narrow_to_named_tests(question, passages)
     if not passages:
         reason = guard.refusal_reason_for(notices)
         return _refusal(reason, scope, official_url, None, notices)

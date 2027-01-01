@@ -30,3 +30,18 @@ test("S3: an applicant asks the advisor", async ({ page }) => {
     await expect(refusal.locator('[data-refusal="record_conflict"]')).toContainText("[EC-R09] TOEFL iBT 92");
   });
 });
+
+// DIP-76: on a laptop window the conversation was a strip of about 125 px, and all eight people of
+// the walkthroughs could not read the answer.
+test("S3: the answer can be read in a small laptop window", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 620 });
+  await register(page, "s3-small");
+  await shortlist(page);
+  await page.goto("/app/advisor");
+  const answer = await say(page, "Question", "Ask", "What IELTS score do I need?");
+  await expect(answer).toContainText("IELTS at least 6.5, no section below 6 [1]");
+  const conversation = page.getByRole("region", { name: "Conversation" });
+  expect((await conversation.boundingBox())!.height).toBeGreaterThanOrEqual(250);
+  await expect(answer).toBeInViewport();
+  await expect(answer.getByRole("list", { name: "Sources" })).toBeVisible();
+});

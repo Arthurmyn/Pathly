@@ -187,7 +187,7 @@ export function SelectField({ label, value, options, placeholder, help, onChange
 }
 
 /** Number field: valid values commit immediately, out-of-range values show a message and are not committed. */
-export function NumberField({ label, value, min, max, step = 1, help, onCommit, compact = false }: { label: string; value: number | null; min: number; max: number; step?: number; help?: string; onCommit: (v: number | null) => void; compact?: boolean }) {
+export function NumberField({ label, value, min, max, step = 1, help, onCommit, compact = false, exact = false }: { label: string; value: number | null; min: number; max: number; step?: number; help?: string; exact?: boolean; onCommit: (v: number | null) => void; compact?: boolean }) {
   const { m, f } = useI18n();
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState<string | null>(null);
@@ -208,6 +208,8 @@ export function NumberField({ label, value, min, max, step = 1, help, onCommit, 
           if (raw.trim() === "") { setError(null); return onCommit(null); }
           const n = Number(raw);
           if (Number.isNaN(n) || n < min || n > max) return setError(f(m.form.range, { min, max }));
+          // Scores such as IELTS 6.7 are refused by the API; say so here, in the page's language.
+          if (exact && Math.abs(Math.round((n - min) / step) - (n - min) / step) > 1e-6) return setError(f(m.form.step, { step }));
           setError(null);
           onCommit(n);
         }}
