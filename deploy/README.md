@@ -32,7 +32,7 @@ Create `deploy/.env` on the server, `chmod 600` it and never commit it.
 Two programs cannot hold ports 80 and 443 of one address. If another project's Caddy has them, Pathly runs without its own:
 1. `docker network create pathly_edge`, once.
 2. Add to `deploy/.env`: `COMPOSE_FILE=docker-compose.yml:docker-compose.shared.yml`. The commands below stay the same.
-3. In the other project's compose file, attach only its Caddy to the external network `pathly_edge` (keep its `default` network), and add the site blocks of [Caddyfile](Caddyfile) to its Caddyfile with the real names and the targets `pathly-frontend:3000` and `pathly-backend:8000`.
+3. In the other project's compose file, attach only its Caddy to the external network `pathly_edge` (keep its `default` network), and add the site blocks of [Caddyfile](Caddyfile) to its Caddyfile with the real names and the targets `pathly-frontend:3000` and `pathly-backend:8000`. Copy the blocks whole, with their security headers, and copy them again when [Caddyfile](Caddyfile) changes. Check with `docker compose exec caddy caddy validate --config /etc/caddy/Caddyfile`, then apply with `docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile`; the path depends on that project's compose file.
 
 The projects share nothing else: Pathly has its own containers, networks, volumes and secrets. If the other project deploys its own copy of those two files, make the same change in its repository.
 
@@ -65,6 +65,7 @@ UPDATE users SET role = 'administrator' WHERE email = '...';
 ## Check
 ```
 curl https://API_DOMAIN/health/db     # {"status":"ok","database":"up"}
+curl -I https://API_DOMAIN/docs       # 200: the API documentation (Swagger UI); ReDoc is at /redoc
 docker compose logs --tail 50 backend
 ```
 
