@@ -18,7 +18,7 @@ def test_the_repository_has_no_secret():
 
 
 def test_finds_private_keys_and_provider_keys():
-    assert kinds("-----BEGIN RSA PRIVATE KEY-----") == ["private key"]
+    assert kinds("-----BEGIN RSA " + "PRIVATE KEY-----") == ["private key"]
     assert kinds("key = 'AKIA" + "ABCDEFGHIJKLMNOP'") == ["AWS access key id"]
     assert kinds("k = 'sk-ant-" + "a1b2c3d4e5f6g7h8i9j0k1l2'") == ["Anthropic or OpenAI style API key"]
     assert kinds("t = 'ghp_" + "a" * 36 + "'") == ["GitHub token"]
@@ -26,7 +26,7 @@ def test_finds_private_keys_and_provider_keys():
 
 
 def test_finds_a_signed_jwt():
-    jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJlLXZhbHVl"
+    jwt = ".".join(["eyJhbGciOiJIUzI1NiJ9", "eyJzdWIiOiIxIn0", "c2lnbmF0dXJlLXZhbHVl"])
     assert kinds("Authorization: Bearer " + jwt) == ["signed JWT"]
 
 
