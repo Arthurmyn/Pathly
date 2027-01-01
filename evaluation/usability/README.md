@@ -1,6 +1,6 @@
 # Usability sessions with the System Usability Scale (DIP-75)
 
-Status: **prepared, no session with a SUS score recorded yet.** Eight walkthroughs of the live site are in [`records/walkthroughs.csv`](records/walkthroughs.csv); they are not counted as sessions (see [docs/evaluation.md](../../docs/evaluation.md), section 9.8). This page is all a moderator needs. Text that participants hear or read is in Russian.
+Status: **prepared, the study is not complete.** Eight walkthroughs of the live site are in [`records/walkthroughs.csv`](records/walkthroughs.csv); they are not counted as sessions. The answers in [`records/sus-reported.csv`](records/sus-reported.csv) give only a preliminary score (see [docs/evaluation.md](../../docs/evaluation.md), section 9.8). This page is all a moderator needs. Text that participants hear or read is in Russian.
 
 - Goal: a mean SUS score of at least 70 (M5 in [evaluation/README.md](../README.md)), from at least 8 volunteers who are not team members.
 - Records: [`records/sessions.csv`](records/sessions.csv) (one row per participant, with the questionnaire) and [`records/tasks.csv`](records/tasks.csv) (five rows per participant).
