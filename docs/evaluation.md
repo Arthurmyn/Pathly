@@ -234,7 +234,11 @@ Problems reported:
 | Two profile fields, the degree programme and the specialty, are empty after returning to the account | 2 of 8 |
 | A score typed into the automatic overall IELTS field stops the profile from being saved, and the error is at the top of the page and in English | 1 of 8 |
 
-Limits: these are not the planned sessions. Time, errors and hints were not recorded for each task, all eight used the same wording of the question to the advisor, and some accounts were prepared by the moderator. The moderator reports that different people did the walkthroughs; this was not checked independently. The problems come from the reports and have not been reproduced yet.
+Results by task, as the moderator reported them afterwards ([walkthrough-tasks.csv](../evaluation/usability/records/walkthrough-tasks.csv)): all five tasks were done without a hint in all eight walkthroughs, with one error (task 1 in W1, the overall IELTS field). The time of each task was not measured.
+
+**Task 5 should not be read as a success.** It is correct only if the participant names the score, the source and the verification date, and the advisor's answer could not be read in any walkthrough. By the guide, such a failure of the site also counts as an error, so the reported number of errors is too low.
+
+Limits: these are not the planned sessions. The time of each task was not measured, and the results, errors and hints were reported after the walkthroughs, all eight used the same wording of the question to the advisor, and some accounts were prepared by the moderator. The moderator reports that different people did the walkthroughs; this was not checked independently. The problems come from the reports and have not been reproduced yet.
 
 ### Preliminary SUS score
 
