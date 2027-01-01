@@ -80,3 +80,54 @@ jobs:
         run: npm run typecheck
       - name: Tests (vitest)
         run: npm test
+
+  # Scenarios S1 to S3 in a browser (DIP-71): the built website, the API and PostgreSQL, with a
+  # scripted language model. See tests/e2e/README.md.
+  e2e:
+    name: End-to-end
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: pathly_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d pathly_e2e"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: src/backend/pyproject.toml
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+      - name: Install the backend
+        run: pip install -e src/backend
+      - name: Install the frontend
+        working-directory: src/frontend
+        run: npm ci
+      - name: Scenarios (Playwright, Google Chrome of the runner)
+        working-directory: src/frontend
+        env:
+          E2E_DATABASE_URL: postgresql://postgres:ci-only@localhost:5432/pathly_e2e
+        run: npm run e2e
+      - name: Keep traces and screenshots of a failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-failure
+          path: src/frontend/test-results
+          retention-days: 7
