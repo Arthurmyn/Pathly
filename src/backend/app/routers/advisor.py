@@ -73,7 +73,7 @@ def ask(
     body: AskRequest,
     user: User = Depends(require_applicant),
     _limit: None = Depends(limit_advisor),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     llm: LLMClient = Depends(llm_client),
     today: date = Depends(get_today),
 ) -> AdvisorReply:
@@ -116,7 +116,7 @@ _NO_CONVERSATION = {404: {"description": "The applicant has no conversation with
 )
 def list_conversations(
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ) -> List[ConversationSummary]:
     """Most recently used first, each titled with its first question."""
     return history.conversations(conn, user.id)
@@ -131,7 +131,7 @@ def list_conversations(
 def get_conversation(
     conversation_id: int,
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ) -> ConversationOut:
     try:
         return history.conversation(conn, user.id, conversation_id)
@@ -149,7 +149,7 @@ def get_conversation(
 def delete_conversation(
     conversation_id: int,
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ) -> Response:
     try:
         history.delete(conn, user.id, conversation_id)
@@ -166,7 +166,7 @@ def delete_conversation(
 )
 def delete_history(
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ) -> Response:
     """Deletes every advisor conversation of the applicant; nothing to delete is not an error."""
     history.delete_all(conn, user.id)

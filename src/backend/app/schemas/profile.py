@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 GPA_SCALES = (4, 4.3, 5, 10, 20, 100)
 INTAKE = re.compile(r"^(Spring|Summer|Fall) (20[2-9][0-9])$")
 
-_Strict = ConfigDict(extra="forbid", str_strip_whitespace=True)
+_Strict = ConfigDict(extra="forbid", str_strip_whitespace=True, allow_inf_nan=False)
 
 
 class Gpa(BaseModel):

@@ -32,7 +32,7 @@ def list_programmes(
     ),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     today: date = Depends(get_today),
 ) -> ProgrammeList:
     """Programmes that match all the filters that are given; the values of one filter are
@@ -48,7 +48,7 @@ def list_programmes(
 )
 def get_programme(
     programme_id: int,
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     today: date = Depends(get_today),
 ) -> ProgrammeWithRequirements:
     """Every requirement and deadline of the programme with its status today, its source (URL,

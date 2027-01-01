@@ -21,7 +21,7 @@ It registers a temporary account with an invented profile on that site and delet
 ## API and SQL
 Needs Python with the backend installed and PostgreSQL 16 on this computer. The schema `pathly_perf` is dropped and built again at every start.
 ```
-docker run -d --name pathly-perf-db -e POSTGRES_PASSWORD=perf-only -e POSTGRES_DB=pathly_perf -p 127.0.0.1:55433:5432 postgres:16
-PERF_DATABASE_URL=postgresql://postgres:perf-only@localhost:55433/pathly_perf python tests/performance/queries.py
+docker run -d --name pathly-perf-db -e POSTGRES_PASSWORD=ci-only -e POSTGRES_DB=pathly_perf -p 127.0.0.1:55433:5432 postgres:16
+PERF_DATABASE_URL=postgresql://postgres:ci-only@localhost:55433/pathly_perf python tests/performance/queries.py
 ```
 `--copies 49` measures with 1000 programmes, `--out FILE` saves the result. The language model is replaced by an instant reply, so the advisor's figure is Pathly's own share of the time.

@@ -135,6 +135,12 @@ describe("extractionFailure", () => {
     });
   });
 
+  it("does not send the applicant to the form when the database is down", () => {
+    const failure = extractionFailure(llm(503, "database_unavailable"));
+    expect(failure.manual).toBe(false);
+    expect(failure.text).not.toMatch(/by hand/);
+  });
+
   it("does not blame the model for a lost connection or an ended session", () => {
     expect(extractionFailure(new ApiError(0, NETWORK_ERROR, "x")).manual).toBe(false);
     expect(extractionFailure(llm(401, "unauthorized"))).toEqual({ text: "Your session has ended. Log in again to continue.", manual: false });

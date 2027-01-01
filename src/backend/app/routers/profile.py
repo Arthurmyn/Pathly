@@ -25,7 +25,7 @@ require_applicant = require_roles("applicant")
 @router.get("", response_model=ProfileOut, summary="The applicant's profile")
 def get_profile(
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ) -> ProfileOut:
     """The stored profile, or an empty one (`updated_at` null) if nothing is saved yet."""
     return ProfileRepository(conn).get(user.id) or ProfileOut()
@@ -40,7 +40,7 @@ def get_profile(
 def put_profile(
     profile: ProfileIn,
     user: User = Depends(require_applicant),
-    conn: psycopg.Connection = Depends(get_conn),
+    conn: psycopg.Connection = Depends(get_conn, scope="function"),
     today: date = Depends(get_today),
 ) -> ProfileOut:
     """Save the whole profile (fields left out become empty) and recompute eligibility."""
