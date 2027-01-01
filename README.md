@@ -34,15 +34,14 @@ Supervisor: Altynbek Seitenov. The allocation follows section 10.2 of the propos
 **In scope (MVP)**: applicant profiles and AI-assisted onboarding (Must); programme and university information with verified requirements (Must); eligibility matching and gap analysis (Must); personalised roadmaps (Must); source-grounded AI advisor and administrator verification workflow (Must); application checklist, deadline tracking and email reminders (Should).
 **Out of scope**: payments, live classes, community features, a mobile app, automatic scraping of university websites, document upload, and mentor, teacher and supervisor dashboards (future extension). The platform does not replace official application systems.
 
-**Status on 24 Oct 2026 (pre-defense preparation):**
-- Done: repository structure and workflow (branches, `DIP-<n>` commits, pull requests, templates); backend skeleton (FastAPI, PostgreSQL, SQL migrations, Docker Compose, tests); frontend demo with the public area, the applicant workspace and the administrator area (see [src/frontend/README.md](src/frontend/README.md)); import of the Bolashak 2024-2026 university list and the 2026 priority specialities; documentation (proposal, evidence log, literature review, comparison with existing systems, technology comparison, ADR-0001, architecture description, evaluation plan, project management and risks, supervisor feedback); six Mermaid diagrams (system context, use cases, components, ERD, activity, sequence) with SVG and PNG exports.
-- Open (tracked in YouTrack): the requirements document, the UX prototype link, and the consistency points between the proposal and the other documents ([architecture.md](docs/architecture.md), section 6); confirmation of the technology decisions by the supervisor.
-- Not started: connection of the frontend to the backend, authentication, the AI layer (extraction, retrieval, citations, refusal), email reminders, the pilot dataset of 20 verified programmes and the evaluation studies.
-- Limits of the demo: no programmes are loaded yet, state lives in the browser, sign-in is simulated and the chats use scripted replies.
+**Status on 1 January 2027:**
+- Done: applicant sign-up, log-in and roles; the applicant profile and the AI-assisted onboarding; the catalogue of the 20 pilot programmes with sources and verification dates; eligibility matching and gap analysis; roadmaps, shortlist, checklist and reminders; the source-grounded advisor with citations and refusals; the administrator verification workflow; end-to-end, security, performance and fault-injection tests; a production deployment with backups and health checks ([deploy/README.md](deploy/README.md)); documentation and diagrams.
+- Open: the planned usability sessions with measured times, the manual accessibility checks and the other known limitations in [docs/defects.md](docs/defects.md); confirmation of the technology decisions by the supervisor.
+- Limits: the data is the pilot dataset only; the AI advisor and AI onboarding need a language model key (see [Setup](#setup-run-and-test)), without it the applicant fills in the profile by hand and the advisor is unavailable.
 
 ## Pilot dataset
 
-The 20 pilot programmes, their sources and gaps are described in [docs/dataset.md](docs/dataset.md). To load them into a clean database: `docker compose --profile seed run --rm seed`.
+The 20 pilot programmes, their sources and gaps are described in [docs/dataset.md](docs/dataset.md). To load them into a clean database: [Setup, step 3](#3-load-the-pilot-data).
 
 Security review (roles, tokens, input validation, secrets, dependencies) with its results and open points: [docs/security-checklist.md](docs/security-checklist.md). Run the secret scan with `python3 scripts/secret_scan.py`.
 
@@ -83,41 +82,72 @@ Security review (roles, tokens, input validation, secrets, dependencies) with it
 Dependency definitions: `src/backend/pyproject.toml` and `src/frontend/package.json` (with `package-lock.json`).
 
 ## Setup, run and test
+Checked on 1 January 2027 on a clean clone of `main` (macOS, Docker Desktop, Node.js 24, Python 3.14): every command below was run in this order. Commands start in the repository root unless a `cd` says otherwise.
 
 ### Requirements
-Node.js 22.12 or newer, Docker Desktop (for the backend and database), Python 3.9 or newer (only to run the backend or its tests outside Docker).
+- Git, Docker Desktop (or Docker Engine with Compose 2.24 or newer), Node.js 22.12 or newer and npm.
+- Python 3.9 or newer, only to run the backend tests outside Docker. Use a virtual environment: on current macOS (Homebrew) and Linux `pip install` outside one is refused (PEP 668).
+- Free ports 5432 (PostgreSQL), 8000 (API) and 3000 (website). If one is taken, for example by PostgreSQL installed on your computer, set `POSTGRES_PORT` or `BACKEND_PORT` in `.env` (step 1) and use the same port in `DATABASE_URL` below.
 
-### Frontend (demo)
+### 1. Clone and configure
+```
+git clone https://github.com/Arthurmyn/Pathly.git
+cd Pathly
+cp .env.example .env
+```
+Edit `.env` (it is not committed):
+- `POSTGRES_PASSWORD` and the password inside `DATABASE_URL`: any local password, the same in both.
+- `JWT_SECRET`: a random string of at least 32 characters. The backend refuses to start with the placeholder `change-me`. Make one with `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`.
+- Optional, for the AI advisor and the AI onboarding: `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY=...`. Without them both answer "not configured" (503) and the profile form still works.
+
+### 2. Start the database, migrations and backend
+```
+docker compose up --build -d
+docker compose ps -a                   # db healthy, backend up, migrate exited (0)
+curl http://localhost:8000/health/db   # {"status":"ok","database":"up"}
+```
+The `migrate` service applies every SQL migration before the backend starts. The OpenAPI documentation is at <http://localhost:8000/docs>. Logs: `docker compose logs backend`. Stop with `docker compose down` (the data stays; `down -v` deletes it).
+
+### 3. Load the pilot data
+```
+docker compose --profile seed run --rm seed
+docker compose exec backend python -m app.jobs.knowledge     # the passages the advisor answers from
+curl "http://localhost:8000/programs?limit=1"                # "total": 20
+```
+The seed loads 20 universities, 20 programmes, 126 requirements and 20 deadlines ([docs/dataset.md](docs/dataset.md)). Running it again is safe. The `jobs` container repeats the knowledge step every day.
+
+### 4. Open the frontend
 ```
 cd src/frontend
-npm install
+npm ci
 npm run dev            # http://localhost:3000
 ```
-Open `/login` and continue as applicant or administrator (the sign-in is simulated). Production build: `npm run build && npm start`.
+`/programs` lists the 20 programmes from the API. Create an account at `/register` and log in at `/login`. The website calls the API at `http://localhost:8000`; to use another address set `NEXT_PUBLIC_API_URL` before `npm run dev` or `npm run build`. Production build: `npm run build && npm start`.
 
-### Backend and database
+To try the administrator area, make your account an administrator (from the repository root):
 ```
-cp .env.example .env   # then set a local password in .env
-docker compose up --build
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB" -c "UPDATE users SET role = '"'"'administrator'"'"' WHERE email = '"'"'you@example.com'"'"'"'
 ```
-The API is at <http://localhost:8000/health>, the OpenAPI documentation at <http://localhost:8000/docs>. Stop with `docker compose down`. More options, such as running without Docker: [src/backend/README.md](src/backend/README.md).
+then log in again.
 
-### Tests and checks
+### 5. Run the tests and checks
 ```
 # frontend: unit tests, lint, type check, production build
 cd src/frontend
 npm test && npm run lint && npm run typecheck && npm run build
+cd ../..
 
-# backend: needs PostgreSQL, for example `docker compose up -d db migrate`
+# backend: in a virtual environment, against the database of step 2
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e "src/backend[dev]"
-export DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/DBNAME
+export DATABASE_URL=postgresql://pathly:your-password@localhost:5432/pathly   # the values of .env
 pytest tests/backend tests/scripts
-ruff check --config src/backend/pyproject.toml src/backend tests src/frontend/scripts
+ruff check --config src/backend/pyproject.toml src/backend tests src/frontend/scripts scripts
 (cd src/backend && mypy app)
 ```
-Without a database the backend health and migration-file tests still run and the database tests are skipped.
+The tests create their own temporary schema and roll back what they write, so the seeded data is not touched. Without a database the health and migration-file tests still run and the database tests are skipped. The backup tests need PostgreSQL client tools (`pg_dump`, version 16 or newer) and are skipped without them. The end-to-end and accessibility tests are separate: [tests/README.md](tests/README.md).
 
-GitHub Actions runs these checks, except the production build, on every pull request and on `main` ([ci.yml](.github/workflows/ci.yml)): the jobs `Backend` (with a PostgreSQL 16 service) and `Frontend`.
+GitHub Actions runs these checks, except the production build, on every pull request and on `main` ([ci.yml](.github/workflows/ci.yml)): the jobs `Backend` (with a PostgreSQL 16 service) and `Frontend`. More options for the backend, such as running without Docker: [src/backend/README.md](src/backend/README.md).
 
 ## Contributing
 - Branches: `DIP-<n>-short-description`, for example `DIP-12-er-diagram`. Commits: `DIP-<n>: Imperative summary`.
