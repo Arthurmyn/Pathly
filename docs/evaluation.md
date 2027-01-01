@@ -234,4 +234,4 @@ Problems reported:
 | Two profile fields, the degree programme and the specialty, are empty after returning to the account | 2 of 8 |
 | A score typed into the automatic overall IELTS field stops the profile from being saved, and the error is at the top of the page and in English | 1 of 8 |
 
-Limits: these are not the planned sessions. Time, errors and hints were not recorded for each task, all eight used the same wording of the question to the advisor, and it is not confirmed that eight different people outside the team took part. The problems come from the reports and have not been reproduced yet.
+Limits: these are not the planned sessions. Time, errors and hints were not recorded for each task, all eight used the same wording of the question to the advisor, and some accounts were prepared by the moderator. The moderator reports that different people did the walkthroughs; this was not checked independently. No SUS score is given, because the original answers to the questionnaire are not available. The problems come from the reports and have not been reproduced yet.
