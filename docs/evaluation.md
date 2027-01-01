@@ -221,7 +221,7 @@ The slowest page, the dashboard, waited for requests, not for SQL: it read the l
 
 ## 9.8. Usability (DIP-75)
 
-**The SUS study is not complete: no score is reported.** The guide, the record format and the calculation are ready in [evaluation/usability](../evaluation/usability/README.md).
+**The SUS study is not complete: the score below is preliminary and does not confirm target M5.** The guide, the record format and the calculation are ready in [evaluation/usability](../evaluation/usability/README.md).
 
 On 1 January 2027 the live site was walked through eight times with the same invented applicant. The observations are in [walkthroughs.csv](../evaluation/usability/records/walkthroughs.csv). The reported times are approximate; the times of the saved profile, the two added programmes and the advisor's answer come from the database (UTC+5).
 
@@ -234,4 +234,16 @@ Problems reported:
 | Two profile fields, the degree programme and the specialty, are empty after returning to the account | 2 of 8 |
 | A score typed into the automatic overall IELTS field stops the profile from being saved, and the error is at the top of the page and in English | 1 of 8 |
 
-Limits: these are not the planned sessions. Time, errors and hints were not recorded for each task, all eight used the same wording of the question to the advisor, and some accounts were prepared by the moderator. The moderator reports that different people did the walkthroughs; this was not checked independently. No SUS score is given, because the original answers to the questionnaire are not available. The problems come from the reports and have not been reproduced yet.
+Limits: these are not the planned sessions. Time, errors and hints were not recorded for each task, all eight used the same wording of the question to the advisor, and some accounts were prepared by the moderator. The moderator reports that different people did the walkthroughs; this was not checked independently. The problems come from the reports and have not been reproduced yet.
+
+### Preliminary SUS score
+
+The moderator passed on the answers of eight participants: [sus-reported.csv](../evaluation/usability/records/sus-reported.csv). The score is calculated from them with the function in `score.py`.
+
+| Participants | Mean | Median | Standard deviation | Lowest | Highest |
+|---|---|---|---|---|---|
+| 8 | 80.0 | 86.25 | 13.4 | 60 | 92.5 |
+
+Per participant: P01 92.5, P02 85, P03 90, P04 75, P05 90, P06 87.5, P07 60, P08 60.
+
+Why it is preliminary: the moderator reports asking the participants again after the walkthroughs, and these answers replaced earlier, different ones. The original forms, with the time of each answer, are not available, so the answers could not be checked. It is also not confirmed that all participants are outside the team.
