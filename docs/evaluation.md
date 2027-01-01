@@ -24,7 +24,7 @@
 |---|---|---|
 | Unit | Matching rules, status transitions, roadmap ordering | pytest |
 | API and integration | Endpoints, role permissions, database constraints | pytest with a test database |
-| End-to-end | Scenarios S1 to S3 | Playwright |
+| End-to-end | Scenarios S1 to S3 | Playwright, [tests/e2e](../tests/e2e/README.md) |
 | AI evaluation | Agreed AI evaluation set, citation validation, refusal behaviour | Scripted run, results logged |
 | Security and usability | Access by the wrong role, secrets scan, five core tasks, and SUS questionnaire | Checklist; observation |
 
