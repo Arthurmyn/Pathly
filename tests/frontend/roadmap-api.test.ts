@@ -15,7 +15,7 @@ function task(id: number, key: string, over: Partial<Task> = {}): Task {
 
 /** Version 1: a language test, then the documents (waits for it), then the submission. */
 const v1: Roadmap = {
-  application_id: 7, roadmap_id: 100, version: 1, generated_on: "2026-12-28", deadline_id: 5, total: 3, done: 0,
+  application_id: 7, roadmap_id: 100, version: 1, generated_on: "2026-12-28", deadline_id: 5, deadline_date: "2027-02-14", total: 3, done: 0,
   tasks: [
     task(1, "language", { offset_days: 48, due_date: "2026-12-28", asap: true, title: "Take IELTS", reason: "Your IELTS is below the programme minimum" }),
     task(2, "documents", { offset_days: 20, due_date: "2027-01-25", depends_on: [1], title: "Prepare documents" }),
@@ -70,9 +70,15 @@ describe("roadmap plan", () => {
     expect(ticked.tasks[1].blockedBy).toEqual([]);
   });
 
+  it("shows the stored deadline when the first task is moved to today", () => {
+    // Planned 120 days before the deadline, so "due date plus offset" would be a date in April.
+    const late = toPlan(app, { ...v1, tasks: [task(1, "language", { offset_days: 120, due_date: "2026-12-28", asap: true }), ...v1.tasks.slice(1)] });
+    expect(late.deadline).toBe("2027-02-14");
+  });
+
   it("counts back to the deadline and invents no date without one", () => {
     expect(plan.deadline).toBe("2027-02-14");
-    const undated = toPlan(app, { ...v1, deadline_id: null, tasks: v1.tasks.map((t) => ({ ...t, due_date: null, date_status: "to_verify" as const })) });
+    const undated = toPlan(app, { ...v1, deadline_id: null, deadline_date: null, tasks: v1.tasks.map((t) => ({ ...t, due_date: null, date_status: "to_verify" as const })) });
     expect(undated.deadline).toBeNull();
     expect(undated.tasks.every((t) => t.dueDate === null)).toBe(true);
   });

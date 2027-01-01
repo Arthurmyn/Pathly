@@ -56,8 +56,6 @@ export function toPlan(app: Pick<Application, "id" | "programme">, roadmap: Road
       dependsOn: t.depends_on,
       blockedBy: t.depends_on.filter((d) => byId.get(d) && !byId.get(d)!.done).map((d) => byId.get(d)!.title),
     }));
-  const dated = roadmap.tasks.find((t) => t.due_date);
-  const deadline = dated?.due_date ? shift(dated.due_date, dated.offset_days) : null;
   return {
     applicationId: app.id,
     slug: app.programme.slug,
@@ -65,15 +63,9 @@ export function toPlan(app: Pick<Application, "id" | "programme">, roadmap: Road
     roadmapId: roadmap.roadmap_id,
     version: roadmap.version,
     generatedOn: roadmap.generated_on,
-    deadline,
+    deadline: roadmap.deadline_date ?? null,
     tasks,
   };
-}
-
-function shift(iso: string, days: number): string {
-  const d = new Date(iso + "T00:00:00Z");
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
 }
 
 /** The applications that can have a plan; a withdrawn or finished one is left out. */
