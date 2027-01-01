@@ -1,0 +1,30 @@
+# For a server where another project's Caddy already holds ports 80 and 443 (see README.md).
+# Pathly then starts no Caddy and opens no ports. The network pathly_edge holds only that Caddy, the
+# frontend and the backend, so Pathly and the other project cannot reach each other.
+services:
+  db:
+    mem_limit: 512m
+
+  backend:
+    mem_limit: 512m
+    networks:
+      default:
+      edge:
+        aliases: [pathly-backend]
+
+  jobs:
+    mem_limit: 512m
+
+  frontend:
+    mem_limit: 512m
+    networks:
+      edge:
+        aliases: [pathly-frontend]
+
+  caddy:
+    profiles: ["own-caddy"]
+
+networks:
+  edge:
+    external: true
+    name: pathly_edge
