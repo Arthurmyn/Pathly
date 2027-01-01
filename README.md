@@ -103,7 +103,7 @@ Edit `.env` (it is not committed):
 ### 2. Start the database, migrations and backend
 ```
 docker compose up --build -d
-docker compose ps                      # db healthy, backend up, migrate exited (0)
+docker compose ps -a                   # db healthy, backend up, migrate exited (0)
 curl http://localhost:8000/health/db   # {"status":"ok","database":"up"}
 ```
 The `migrate` service applies every SQL migration before the backend starts. The OpenAPI documentation is at <http://localhost:8000/docs>. Logs: `docker compose logs backend`. Stop with `docker compose down` (the data stays; `down -v` deletes it).
@@ -140,7 +140,7 @@ cd ../..
 # backend: in a virtual environment, against the database of step 2
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e "src/backend[dev]"
-export DATABASE_URL=postgresql://pathly:YOUR_PASSWORD@localhost:5432/pathly   # the values of .env
+export DATABASE_URL=postgresql://pathly:your-password@localhost:5432/pathly   # the values of .env
 pytest tests/backend tests/scripts
 ruff check --config src/backend/pyproject.toml src/backend tests src/frontend/scripts scripts
 (cd src/backend && mypy app)
