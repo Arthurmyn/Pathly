@@ -23,6 +23,7 @@ Create `deploy/.env` on the server, `chmod 600` it and never commit it.
 | `WWW_DOMAIN` | Optional: redirects to `SITE_DOMAIN`; set it only when its DNS record points here |
 | `EXTRA_ORIGINS` | Optional: more origins that may call the API, with a leading comma: `,https://example.org` |
 | `LLM_PROVIDER`, `ANTHROPIC_API_KEY` | Optional: `anthropic` and the key. Without them the AI advisor and onboarding are unavailable. Leave `LLM_PROVIDER` out rather than empty |
+| `LLM_MODEL`, `LLM_REFUSAL_FALLBACK` | Optional: `claude-haiku-5-5` and `false` by default. Claude Haiku 5.5 has no server-side fallback for refused requests; set the second to `true` only for a model that has one |
 | `EMAIL_BACKEND`, `SMTP_*`, `EMAIL_FROM` | Optional: `smtp` and the mail server. By default reminders are only logged |
 
 `POSTGRES_PASSWORD` is used when the database is first created; later it must be changed in PostgreSQL too. `API_DOMAIN` is built into the frontend: rebuild after changing it.

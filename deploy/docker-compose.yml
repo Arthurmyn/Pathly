@@ -54,6 +54,9 @@ services:
       # No value here: passed on only when set, because an empty LLM_PROVIDER is refused.
       LLM_PROVIDER:
       ANTHROPIC_API_KEY:
+      LLM_MODEL: ${LLM_MODEL:-claude-haiku-5-5}
+      # Claude Haiku 5.5 has no server-side fallback; set to true only for a model that has one.
+      LLM_REFUSAL_FALLBACK: ${LLM_REFUSAL_FALLBACK:-false}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health/db', timeout=3)"]
       interval: 15s
