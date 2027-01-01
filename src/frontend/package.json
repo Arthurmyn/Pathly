@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p ../../tests/frontend && tsc --noEmit -p ../../tests/e2e",
     "api:types": "openapi-typescript lib/api/openapi.json -o lib/api/schema.ts",
     "a11y": "node ../../tests/a11y/audit.mjs",
+    "perf:pages": "node ../../tests/performance/pages.mjs",
     "e2e": "playwright test"
   },
   "dependencies": {
