@@ -18,11 +18,15 @@
 		X-Content-Type-Options nosniff
 		X-Frame-Options DENY
 		Referrer-Policy no-referrer
-		# The API only answers JSON: nothing on it may be framed or run as a page.
-		Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
 		Cache-Control "no-store"
 		-Server
 	}
+	# The API answers JSON: nothing on it may be framed or run as a page.
+	@json not path /docs /docs/* /redoc
+	header @json Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+	# Except the API documentation, which loads Swagger UI and ReDoc from public CDNs.
+	@docs path /docs /docs/* /redoc
+	header @docs Content-Security-Policy "default-src 'none'; script-src https://cdn.jsdelivr.net 'unsafe-inline'; style-src https://cdn.jsdelivr.net https://fonts.googleapis.com 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: https://fastapi.tiangolo.com https://cdn.redoc.ly; connect-src 'self'; worker-src blob:; frame-ancestors 'none'"
 	request_body {
 		max_size 1MB
 	}
