@@ -1888,6 +1888,11 @@ export interface components {
             /** Application Id */
             application_id: number;
             /**
+             * Deadline Date
+             * @description The date of that deadline
+             */
+            deadline_date?: string | null;
+            /**
              * Deadline Id
              * @description The verified deadline the dates count back from, if there is one
              */

@@ -283,6 +283,9 @@ def _read(conn: psycopg.Connection, roadmap: dict) -> RoadmapOut:
             "ORDER BY depends_on_id",
             (roadmap["id"],),
         ).fetchall()
+        deadline = cur.execute(
+            "SELECT due_date FROM deadlines WHERE id = %s", (roadmap["deadline_id"],)
+        ).fetchone()
     deps: Dict[int, List[int]] = {}
     for edge in edges:
         deps.setdefault(edge["task_id"], []).append(edge["depends_on_id"])
@@ -293,6 +296,7 @@ def _read(conn: psycopg.Connection, roadmap: dict) -> RoadmapOut:
         version=roadmap["version"],
         generated_on=roadmap["generated_on"],
         deadline_id=roadmap["deadline_id"],
+        deadline_date=deadline["due_date"] if deadline else None,
         total=len(out),
         done=sum(1 for t in out if t.done),
         tasks=out,
