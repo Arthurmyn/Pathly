@@ -3168,6 +3168,19 @@
             "title": "Application Id",
             "type": "integer"
           },
+          "deadline_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The date of that deadline",
+            "title": "Deadline Date"
+          },
           "deadline_id": {
             "anyOf": [
               {

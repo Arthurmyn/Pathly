@@ -34,6 +34,7 @@ class RoadmapOut(BaseModel):
     deadline_id: Optional[int] = Field(
         None, description="The verified deadline the dates count back from, if there is one"
     )
+    deadline_date: Optional[date] = Field(None, description="The date of that deadline")
     total: int
     done: int
     tasks: List[TaskOut]

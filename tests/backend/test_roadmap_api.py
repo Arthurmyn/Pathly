@@ -1,7 +1,7 @@
 """GET /applications/{id}/roadmap and PATCH /roadmap/tasks/{id}: versions, completed tasks kept,
 and recomputation when the profile, a task or a requirement status changes (DIP-41)."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 import jsonschema
 import pytest
@@ -92,6 +92,9 @@ def test_the_first_read_creates_version_one_with_dated_tasks_and_dependencies(
     assert planned["version"] == 1
     assert planned["application_id"] == world["application"]
     assert planned["deadline_id"] is not None
+    submit = by_key(planned)["submit"]
+    counted = date.fromisoformat(submit["due_date"]) + timedelta(days=submit["offset_days"])
+    assert planned["deadline_date"] == counted.isoformat()
     assert planned["total"] == len(planned["tasks"]) > 0
     assert planned["done"] == 0
     tasks = by_key(planned)
@@ -107,7 +110,7 @@ def test_the_first_read_creates_version_one_with_dated_tasks_and_dependencies(
 def test_without_a_verified_deadline_no_date_is_invented(client, me, world, requirements):
     save_profile(client, me[1], PROFILE)
     body = roadmap(client, me[1], world["application"])
-    assert body["deadline_id"] is None
+    assert body["deadline_id"] is None and body["deadline_date"] is None
     assert all(t["due_date"] is None and t["date_status"] == "to_verify" for t in body["tasks"])
 
 
