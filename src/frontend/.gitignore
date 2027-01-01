@@ -46,3 +46,7 @@ CLAUDE.md
 
 # Local design tool state
 .impeccable/
+
+# Playwright: traces and screenshots of failed end-to-end tests
+/test-results/
+/playwright-report/
