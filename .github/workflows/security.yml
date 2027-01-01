@@ -1,0 +1,56 @@
+# Dependency audits (DIP-72). Runs on pull requests and on main, and every Monday, because a new
+# advisory can appear for a package that did not change. The secret scan runs inside the Backend job
+# of ci.yml (tests/scripts/test_secret_scan.py). This workflow is not a required check of `main`.
+name: Security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-dependencies:
+    name: Backend dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: List the runtime dependencies
+        # In a clean environment, so the list holds only what the server installs: not pip, not the
+        # auditor, not the development tools.
+        run: |
+          python -m venv /tmp/runtime
+          /tmp/runtime/bin/pip install ./src/backend
+          /tmp/runtime/bin/pip freeze --exclude pathly-backend > runtime-requirements.txt
+      - name: Audit (pip-audit)
+        run: |
+          pip install pip-audit
+          pip-audit -r runtime-requirements.txt --progress-spinner off
+
+  frontend-dependencies:
+    name: Frontend dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: src/frontend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Audit (npm audit, high and critical fail the job)
+        run: npm audit --audit-level=high

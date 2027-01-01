@@ -44,6 +44,8 @@ Supervisor: Altynbek Seitenov. The allocation follows section 10.2 of the propos
 
 The 20 pilot programmes, their sources and gaps are described in [docs/dataset.md](docs/dataset.md). To load them into a clean database: `docker compose --profile seed run --rm seed`.
 
+Security review (roles, tokens, input validation, secrets, dependencies) with its results and open points: [docs/security-checklist.md](docs/security-checklist.md). Run the secret scan with `python3 scripts/secret_scan.py`.
+
 ## Selected technologies
 | Layer | Choice |
 |---|---|
