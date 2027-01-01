@@ -218,3 +218,36 @@ The slowest page, the dashboard, waited for requests, not for SQL: it read the l
 - **The advisor's 10 seconds are not guaranteed.** One model request may take up to 60 seconds (`LLM_TIMEOUT_SECONDS`) and be retried twice (`LLM_MAX_RETRIES`), and the advisor may ask the model a second time when an answer fails the citation check. With a slow or failing provider, an answer can therefore take minutes. Once a key is configured, time the 20 questions with the real model, then choose the timeout and the number of retries.
 - Administrator pages were measured through the API only, not in the browser.
 - One location, one visitor at a time: there was no load test and no slow mobile network.
+
+## 9.8. Usability (DIP-75)
+
+**The SUS study is not complete: the score below is preliminary and does not confirm target M5.** The guide, the record format and the calculation are ready in [evaluation/usability](../evaluation/usability/README.md).
+
+On 1 January 2027 the live site was walked through eight times with the same invented applicant. The observations are in [walkthroughs.csv](../evaluation/usability/records/walkthroughs.csv). The reported times are approximate; the times of the saved profile, the two added programmes and the advisor's answer come from the database (UTC+5).
+
+Problems reported:
+
+| Problem | Walkthroughs |
+|---|---|
+| The advisor's answer is stored but is not visible or not readable on the page | 8 of 8 |
+| The advisor adds the TOEFL requirement to a question about IELTS | 3 of 8 |
+| Two profile fields, the degree programme and the specialty, are empty after returning to the account | 2 of 8 |
+| A score typed into the automatic overall IELTS field stops the profile from being saved, and the error is at the top of the page and in English | 1 of 8 |
+
+Results by task, as the moderator reported them afterwards ([walkthrough-tasks.csv](../evaluation/usability/records/walkthrough-tasks.csv)): all five tasks were done without a hint in all eight walkthroughs, with one error (task 1 in W1, the overall IELTS field). The time of each task was not measured.
+
+**Task 5 should not be read as a success.** It is correct only if the participant names the score, the source and the verification date, and the advisor's answer could not be read in any walkthrough. By the guide, such a failure of the site also counts as an error, so the reported number of errors is too low.
+
+Limits: these are not the planned sessions. The time of each task was not measured, and the results, errors and hints were reported after the walkthroughs, all eight used the same wording of the question to the advisor, and some accounts were prepared by the moderator. The moderator reports that different people did the walkthroughs; this was not checked independently. The problems come from the reports and have not been reproduced yet.
+
+### Preliminary SUS score
+
+The moderator passed on the answers of eight participants: [sus-reported.csv](../evaluation/usability/records/sus-reported.csv). The score is calculated from them with the function in `score.py`.
+
+| Participants | Mean | Median | Standard deviation | Lowest | Highest |
+|---|---|---|---|---|---|
+| 8 | 80.0 | 86.25 | 13.4 | 60 | 92.5 |
+
+Per participant: P01 92.5, P02 85, P03 90, P04 75, P05 90, P06 87.5, P07 60, P08 60.
+
+Why it is preliminary: the moderator reports asking the participants again after the walkthroughs, and these answers replaced earlier, different ones. The original forms, with the time of each answer, are not available, so the answers could not be checked. It is also not confirmed that all participants are outside the team.
