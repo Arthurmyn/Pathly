@@ -1,0 +1,9 @@
+walkthrough,date,reported_start,reported_end,profile_saved,nyu_added,jhu_added,advisor_answered,observation
+W1,2027-01-01,16:51,16:55,16:53:17,16:53:42,16:54:08,16:54:51,"Profile not saved at the first try: the score was typed into the automatic overall IELTS field, and the error appeared at the top and in English. Advisor answer not visible. After returning to the account, the fields for the degree programme and the specialty were empty."
+W2,2027-01-01,18:03,18:06,18:04:54,18:05:12,18:05:28,18:06:00,"Advisor answer not visible."
+W3,2027-01-01,18:11,18:13,18:12:11,18:12:28,18:12:41,18:13:07,"Advisor answer visible only as a narrow strip, not readable. After signing in again, the same two profile fields were empty."
+W4,2027-01-01,18:16,18:18,18:16:55,18:17:11,18:17:26,18:17:50,"Advisor answer not visible. The answer added TOEFL although the question was about IELTS."
+W5,2027-01-01,18:20,18:22,18:21:26,18:21:40,18:21:53,18:22:18,"Advisor answer not visible. The answer added TOEFL again."
+W6,2027-01-01,18:23,18:25,18:24:18,18:24:35,18:24:46,18:25:13,"Advisor answer not visible."
+W7,2027-01-01,18:26,18:28,18:27:21,18:27:41,18:27:52,18:28:17,"Advisor answer not visible."
+W8,2027-01-01,18:29,18:31,18:30:29,18:30:42,18:30:54,18:31:19,"Advisor answer not visible. The answer added TOEFL."

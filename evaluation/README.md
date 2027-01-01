@@ -3,7 +3,7 @@
 ## Tests
 1. **AI grounding:** 50 questions answerable from the verified knowledge base + 10 unanswerable questions. The assistant must cite sources for the first set and refuse for the second.
 2. **Requirement accuracy:** 30 program-requirement samples compared with official sources.
-3. **Usability:** SUS questionnaire with at least 8 participants.
+3. **Usability:** five tasks and the SUS questionnaire with at least 8 participants. Session guide and records: [usability](usability/README.md) (DIP-75; no session held yet).
 4. **Performance:** page load and AI response timing.
 
 ## Targets
