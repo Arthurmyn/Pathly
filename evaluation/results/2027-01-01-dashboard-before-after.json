@@ -1,0 +1,55 @@
+{
+  "note": "Local builds against the pilot data, 62 ms added to every request. before = origin/main 8e1e00a; after = 51dcdd1",
+  "before": {
+    "measured_at": "2027-01-01T09:57:50.816Z",
+    "commit": "8e1e00a",
+    "site": "http://localhost:3178",
+    "added_latency_ms": 62,
+    "runs": 20,
+    "limit_ms": 2000,
+    "results": [
+      {
+        "path": "/app",
+        "p50_ms": 655,
+        "p95_ms": 666,
+        "max_ms": 667,
+        "api_requests": 19,
+        "slowest_api_p95_ms": 70
+      },
+      {
+        "path": "/app/profile",
+        "p50_ms": 444,
+        "p95_ms": 449,
+        "max_ms": 453,
+        "api_requests": 4,
+        "slowest_api_p95_ms": 69
+      }
+    ]
+  },
+  "after": {
+    "measured_at": "2027-01-01T09:58:20.666Z",
+    "commit": "51dcdd1",
+    "site": "http://localhost:3178",
+    "added_latency_ms": 62,
+    "runs": 20,
+    "limit_ms": 2000,
+    "results": [
+      {
+        "path": "/app",
+        "p50_ms": 524,
+        "p95_ms": 582,
+        "max_ms": 587,
+        "api_requests": 17,
+        "slowest_api_p95_ms": 137
+      },
+      {
+        "path": "/app/profile",
+        "p50_ms": 445,
+        "p95_ms": 452,
+        "max_ms": 455,
+        "api_requests": 4,
+        "slowest_api_p95_ms": 69
+      }
+    ]
+  }
+}

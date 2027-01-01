@@ -19,6 +19,8 @@
 
 M3 and M4 thresholds are not specified in the brief; confirm with the source document.
 
+M6 was measured on 1 January 2027; M7 still needs a run with a real model. See [docs/evaluation.md, section 9.7](../docs/evaluation.md#97-performance-nfr-06).
+
 ## Data rules
 Use only public information and synthetic applicant data. No real applicant data or documents in the repository.
 
