@@ -243,12 +243,10 @@ def main() -> int:
             "GET /profile": [get("/profile", me)] * RUNS,
             "PUT /profile (3 applications)": [save(i) for i in range(RUNS)],
             "GET /applications": [get("/applications", me)] * RUNS,
-            "GET /applications/{id}/eligibility": [
-                get("/applications/%d/eligibility" % first, me)
-            ] * RUNS,
-            "GET /applications/{id}/checklist": [
-                get("/applications/%d/checklist" % first, me)
-            ] * RUNS,
+            "GET /applications/{id}/eligibility": [get("/applications/%d/eligibility" % first, me)]
+            * RUNS,
+            "GET /applications/{id}/checklist": [get("/applications/%d/checklist" % first, me)]
+            * RUNS,
             "GET /applications/{id}/roadmap": [get("/applications/%d/roadmap" % first, me)] * RUNS,
             "GET /onboarding/draft": [get("/onboarding/draft", me)] * RUNS,
             "POST /advisor/ask (20 questions, no model)": [ask(*q) for q in QUESTIONS],
