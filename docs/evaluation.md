@@ -153,3 +153,68 @@ AP-01 also shows that a record that is not Verified gives Unknown even for an ap
 - the loader's refusal of non-synthetic data.
 
 The expected outcomes are the platform's own rules applied to invented data. They are not measured results; EQ2 and EQ5 results are recorded separately when the evaluation is run.
+
+## 9.7. Performance (NFR-06)
+
+Targets: pages load within 2 seconds and the advisor answers within 10 seconds, 95th percentile (p95). Measured on 1 January 2027 (DIP-73). How to repeat it: [tests/performance](../tests/performance/README.md). Result files: [evaluation/results](../evaluation/results).
+
+| Target | Result |
+|---|---|
+| Pages within 2 s | Met for all 15 measured pages: the slowest p95 is 1599 ms (`/app`) |
+| Advisor within 10 s | Not confirmed: no language model key is configured, so a real answer has not been timed. Pathly's own share is 9.3 ms. See the deviations below |
+| Slow queries | None found, on the pilot data or on 50 times as many programmes |
+
+### Page load
+
+The deployed website (version 530ce19), Google Chrome, 20 loads per page, one at a time, with an empty cache. A page counts as loaded when its content from the API is visible. Measured from one computer, about 62 ms (round trip) from the server.
+
+| Page | p50, ms | p95, ms | API requests |
+|---|---|---|---|
+| `/` | 540 | 596 | 0 |
+| `/how-it-works` | 530 | 596 | 0 |
+| `/programs` | 802 | 878 | 3 |
+| `/programs/{slug}` | 889 | 971 | 3 |
+| `/institutions` | 770 | 819 | 1 |
+| `/login` | 386 | 760 | 0 |
+| `/register` | 454 | 759 | 0 |
+| `/app` | 1527 | 1599 | 19 |
+| `/app/profile` | 993 | 1054 | 4 |
+| `/app/onboarding` | 1003 | 1060 | 5 |
+| `/app/applications` | 999 | 1080 | 5 |
+| `/app/applications/{slug}` | 1305 | 1364 | 13 |
+| `/app/roadmap` | 1168 | 1203 | 9 |
+| `/app/advisor` | 996 | 1055 | 6 |
+| `/app/settings` | 848 | 914 | 2 |
+
+### API and SQL
+
+20 calls per endpoint inside one process, without a network. The last column repeats the measurement with 1000 programmes.
+
+| Endpoint | p95, ms | SQL statements | SQL p95, ms | p95 with 1000 programmes, ms |
+|---|---|---|---|---|
+| `GET /programs?limit=200` | 5.0 | 4 | 2.5 | 15.6 |
+| `GET /programs/{id}` | 5.2 | 3 | 2.4 | 3.9 |
+| `POST /auth/login` | 130.9 | 1 | 2.8 | 142.6 |
+| `GET /profile` | 5.7 | 2 | 3.4 | 6.0 |
+| `PUT /profile (3 applications)` | 17.0 | 26 | 10.6 | 18.4 |
+| `GET /applications` | 2.9 | 2 | 0.9 | 3.4 |
+| `GET /applications/{id}/eligibility` | 3.9 | 4 | 1.5 | 4.4 |
+| `GET /applications/{id}/checklist` | 3.8 | 4 | 1.4 | 4.6 |
+| `GET /applications/{id}/roadmap` | 5.7 | 7 | 2.9 | 5.2 |
+| `GET /onboarding/draft` | 3.7 | 3 | 1.2 | 4.1 |
+| `POST /advisor/ask (20 questions, no model)` | 9.3 | 11 | 5.4 | 17.7 |
+| `GET /admin/queue` | 5.2 | 2 | 1.7 | 61.4 |
+| `GET /admin/programmes` | 3.5 | 2 | 1.0 | 4.8 |
+| `GET /admin/users` | 3.6 | 2 | 1.7 | 3.4 |
+
+Login takes most of its time in password hashing (scrypt), which is slow on purpose. No index or query was changed, because no statement needed it.
+
+### What was tuned
+
+The slowest page, the dashboard, waited for requests, not for SQL: it read the list of applications twice and asked for the eligibility reports only after all plans had arrived. It now reads the list once and asks for both together. On local builds with 62 ms added to every request, its p95 fell from 666 to 582 ms (p50 from 655 to 524 ms). This change is not in the live figures above.
+
+### Deviations and limits
+
+- **The advisor's 10 seconds are not guaranteed.** One model request may take up to 60 seconds (`LLM_TIMEOUT_SECONDS`) and be retried twice (`LLM_MAX_RETRIES`), and the advisor may ask the model a second time when an answer fails the citation check. With a slow or failing provider, an answer can therefore take minutes. Once a key is configured, time the 20 questions with the real model, then choose the timeout and the number of retries.
+- Administrator pages were measured through the API only, not in the browser.
+- One location, one visitor at a time: there was no load test and no slow mobile network.
